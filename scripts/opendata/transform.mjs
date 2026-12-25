@@ -52,7 +52,10 @@ export function simplifyLine(line, toleranceM = TOLERANCE_M) {
   ];
 }
 
-/** Drops any height and rounds to 5 decimal places (about 1 m). */
+/**
+ * Drops any height and rounds to 5 decimal places (about 1 m).
+ * @param {number[]} point [lng, lat] or [lng, lat, height]
+ */
 export const roundPoint = ([x, y]) => [Number(x.toFixed(5)), Number(y.toFixed(5))];
 
 /** "ALEXANDRA  PC" -> "Alexandra Park Connector". */

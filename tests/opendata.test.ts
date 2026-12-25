@@ -10,7 +10,7 @@ type Props = Record<string, string | undefined>;
 // A short line in Singapore, near the Southern Ridges.
 const line = (dx = 0): number[][] => [[103.8 + dx, 1.28], [103.801 + dx, 1.28], [103.802 + dx, 1.281]];
 
-const feature = (properties: Props, coordinates = line(), type = 'LineString') => ({
+const feature = (properties: Props, coordinates: unknown = line(), type = 'LineString') => ({
   type: 'Feature',
   properties,
   geometry: { type, coordinates },
