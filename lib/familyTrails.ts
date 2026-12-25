@@ -1,4 +1,5 @@
 import type { Trail, TrailMeta } from '@/types/trail';
+import { trailImage } from '@/lib/buildTrailData';
 
 // What the home page shows parents. Everything here is derived from the
 // trails table and trail-metadata.json, so the page never claims more than
@@ -30,7 +31,7 @@ export interface TrailFacts {
 export const FAMILY_MAX_KM = 6;
 
 function hasRealImage(meta: TrailMeta | undefined): boolean {
-  return Boolean(meta && meta.imageUrl && !meta.imageUrl.includes('placeholder'));
+  return trailImage(meta) !== null;
 }
 
 function isClosed(trail: Trail, meta: TrailMeta | undefined): boolean {

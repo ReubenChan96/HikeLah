@@ -1,4 +1,4 @@
-import type { Trail, TrailCardData } from '@/types/trail';
+import type { Trail } from '@/types/trail';
 
 export function makeTrail(overrides: Partial<Trail> = {}): Trail {
   return {
@@ -35,20 +35,7 @@ export function makeTrail(overrides: Partial<Trail> = {}): Trail {
   };
 }
 
-export function makeCard(trailId: number, cardClasses: string): TrailCardData {
-  return {
-    trailId,
-    cardClasses,
-    cardLink: `/trails/${trailId}`,
-    cardImage: '',
-    cardAltText: '',
-    cardHeaderSubtext: '',
-    cardTitle: `Trail ${trailId}`,
-    cardPills: [],
-    cardDistance: '',
-    cardSightings: [],
-    cardDescription: '',
-    difficulty: null,
-    nearestMRT: null,
-  };
+/** The smallest thing lib/filters can filter. */
+export function makeCard(trailId: number, cardClasses: string): { trailId: number; cardClasses: string } {
+  return { trailId, cardClasses };
 }

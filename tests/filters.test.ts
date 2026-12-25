@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { filterLabel, filterTrails } from '@/lib/filters';
+import { filterLabel, filterTrails, knownFilters } from '@/lib/filters';
 import { makeCard } from './fixtures';
 
 const trails = [
@@ -28,6 +28,11 @@ describe('filterTrails', () => {
     expect(ids(filterTrails(trails, ['region-north', 'region-east', 'trail-walk']))).toEqual([2, 3]);
   });
 
+  it('filters by difficulty as its own group', () => {
+    const withDifficulty = [makeCard(1, 'region-north difficulty-easy'), makeCard(2, 'region-north difficulty-hard')];
+    expect(ids(filterTrails(withDifficulty, ['difficulty-easy', 'region-north']))).toEqual([1]);
+  });
+
   it('returns nothing when no trail matches every group', () => {
     expect(filterTrails(trails, ['region-west', 'type-park'])).toEqual([]);
   });
@@ -35,10 +40,19 @@ describe('filterTrails', () => {
 
 describe('filterLabel', () => {
   it('finds the label for a filter value', () => {
-    expect(filterLabel('trail-forest')).toBe('Gravel/Off-road Trails');
+    expect(filterLabel('trail-forest')).toBe('Off-road');
   });
 
   it('falls back to the raw value', () => {
     expect(filterLabel('unknown')).toBe('unknown');
+  });
+});
+
+describe('knownFilters', () => {
+  it('drops unknown values and duplicates from a shared link', () => {
+    expect(knownFilters(['region-north', 'nonsense', 'region-north', 'difficulty-easy'])).toEqual([
+      'region-north',
+      'difficulty-easy',
+    ]);
   });
 });

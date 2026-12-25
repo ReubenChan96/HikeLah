@@ -1,5 +1,3 @@
-import type { TrailCardData } from '@/types/trail';
-
 export interface FilterOption {
   value: string;
   label: string;
@@ -12,6 +10,14 @@ export interface FilterGroup {
 
 // Option values match the classes buildCardClasses() puts on each card.
 export const FILTER_GROUPS: FilterGroup[] = [
+  {
+    label: 'Difficulty',
+    options: [
+      { value: 'difficulty-easy', label: 'Easy' },
+      { value: 'difficulty-moderate', label: 'Moderate' },
+      { value: 'difficulty-hard', label: 'Hard' },
+    ],
+  },
   {
     label: 'Region',
     options: [
@@ -33,8 +39,8 @@ export const FILTER_GROUPS: FilterGroup[] = [
   {
     label: 'Terrain',
     options: [
-      { value: 'trail-walk', label: 'Paved Trails' },
-      { value: 'trail-forest', label: 'Gravel/Off-road Trails' },
+      { value: 'trail-walk', label: 'Paved' },
+      { value: 'trail-forest', label: 'Off-road' },
     ],
   },
 ];
@@ -50,11 +56,11 @@ export function filterLabel(value: string, groups: FilterGroup[] = FILTER_GROUPS
 // Faceted filtering: options inside one group widen the results (OR),
 // different groups narrow them (AND). "North + Nature Park" means
 // nature parks in the north, not everything in the north plus every park.
-export function filterTrails(
-  trails: TrailCardData[],
+export function filterTrails<T extends { cardClasses: string }>(
+  trails: T[],
   activeFilters: string[],
   groups: FilterGroup[] = FILTER_GROUPS,
-): TrailCardData[] {
+): T[] {
   if (activeFilters.length === 0) return trails;
 
   const activeByGroup = groups
@@ -65,4 +71,10 @@ export function filterTrails(
     const classes = new Set(trail.cardClasses.split(' '));
     return activeByGroup.every(values => values.some(v => classes.has(v)));
   });
+}
+
+/** Keeps only values that are real filter options, e.g. from a shared link. */
+export function knownFilters(values: string[], groups: FilterGroup[] = FILTER_GROUPS): string[] {
+  const known = new Set(groups.flatMap(g => g.options.map(o => o.value)));
+  return [...new Set(values)].filter(v => known.has(v));
 }

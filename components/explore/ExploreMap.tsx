@@ -1,0 +1,267 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { useGoogleMap } from '@/lib/useGoogleMap';
+import { MAP_STYLES } from '@/lib/mapStyle';
+import { trailLineColour } from '@/lib/trailLines';
+import type { Bounds, LatLng } from '@/lib/geo';
+import { trailBounds, type TrailTrackCollection } from '@/lib/trailTracks';
+import type { ExploreTrail } from '@/lib/explore';
+
+const SINGAPORE_CENTRE = { lat: 1.3521, lng: 103.8198 };
+const TRAIL_TRACKS_URL = '/api/trail-tracks';
+const ALL_PATHS_URL = '/data/merged-NParks-tracks.geojson';
+
+const COLOURS = {
+  pin: '#3D550C',
+  selected: '#D9480F',
+  line: '#4A7212',
+  you: '#1A73E8',
+};
+
+export interface MapInsets {
+  top: number;
+  bottom: number;
+}
+
+interface ExploreMapProps {
+  apiKey: string;
+  trails: ExploreTrail[];
+  visibleIds: Set<number>;
+  pins: Record<number, LatLng | null>;
+  selected: ExploreTrail | null;
+  trailLines: Record<string, Bounds>;
+  /** Space the bottom sheet and floating buttons cover, so fitted views stay visible. */
+  insets: MapInsets;
+  userLocation: LatLng | null;
+  showAllPaths: boolean;
+  onSelect: (id: number) => void;
+  onTrailLines: (bounds: Record<string, Bounds>) => void;
+}
+
+function pinIcon(maps: typeof google.maps, selected: boolean): google.maps.Symbol {
+  return {
+    path: maps.SymbolPath.CIRCLE,
+    scale: selected ? 11 : 8,
+    fillColor: selected ? COLOURS.selected : COLOURS.pin,
+    fillOpacity: 1,
+    strokeColor: '#FFFFFF',
+    strokeWeight: selected ? 3 : 2,
+  };
+}
+
+function trailsOf(feature: google.maps.Data.Feature): string[] {
+  const trails = feature.getProperty('trails');
+  return Array.isArray(trails) ? trails.filter((t): t is string => typeof t === 'string') : [];
+}
+
+export default function ExploreMap({
+  apiKey,
+  trails,
+  visibleIds,
+  pins,
+  selected,
+  trailLines,
+  insets,
+  userLocation,
+  showAllPaths,
+  onSelect,
+  onTrailLines,
+}: ExploreMapProps) {
+  const [map, setMap] = useState<google.maps.Map | null>(null);
+  const mapsRef = useRef<typeof google.maps | null>(null);
+  const markersRef = useRef(new Map<number, google.maps.Marker>());
+  const onSelectRef = useRef(onSelect);
+  onSelectRef.current = onSelect;
+  const onTrailLinesRef = useRef(onTrailLines);
+  onTrailLinesRef.current = onTrailLines;
+  const lookupRef = useRef({ trails, visibleIds });
+  lookupRef.current = { trails, visibleIds };
+
+  const containerRef = useGoogleMap(
+    apiKey,
+    (maps, element) => {
+      mapsRef.current = maps;
+      const desktop = window.matchMedia('(min-width: 1024px)').matches;
+      setMap(
+        new maps.Map(element, {
+          center: SINGAPORE_CENTRE,
+          zoom: 11,
+          styles: MAP_STYLES,
+          disableDefaultUI: true,
+          zoomControl: desktop,
+          clickableIcons: false,
+          // The map fills the screen on phones, so one finger pans it.
+          // There is no page scroll for it to fight with.
+          gestureHandling: 'greedy',
+        }),
+      );
+    },
+    [],
+  );
+
+  // Our trails' lines: a small file built from the NParks Tracks dataset.
+  useEffect(() => {
+    if (!map) return;
+    let cancelled = false;
+    fetch(TRAIL_TRACKS_URL)
+      .then(response => (response.ok ? response.json() : Promise.reject(new Error(`HTTP ${response.status}`))))
+      .then((collection: TrailTrackCollection) => {
+        if (cancelled) return;
+        map.data.addGeoJson(collection);
+        onTrailLinesRef.current(trailBounds(collection));
+      })
+      .catch(err => console.error('Trail lines failed to load', err));
+    const listener = map.data.addListener('click', (event: google.maps.Data.MouseEvent) => {
+      const names = trailsOf(event.feature);
+      const { trails: all, visibleIds: visible } = lookupRef.current;
+      const trail = all.find(t => names.includes(t.name) && visible.has(t.id)) ?? all.find(t => names.includes(t.name));
+      if (trail) onSelectRef.current(trail.id);
+    });
+    return () => {
+      cancelled = true;
+      listener.remove();
+    };
+  }, [map]);
+
+  // Line colours follow the filters and the selected trail.
+  useEffect(() => {
+    if (!map) return;
+    const visibleNames = new Set(trails.filter(t => visibleIds.has(t.id)).map(t => t.name));
+    map.data.setStyle(feature => {
+      const names = trailsOf(feature);
+      if (selected && names.includes(selected.name)) {
+        return { strokeColor: COLOURS.selected, strokeWeight: 6, strokeOpacity: 0.95, zIndex: 3 };
+      }
+      const visible = names.some(name => visibleNames.has(name));
+      return {
+        visible,
+        strokeColor: COLOURS.line,
+        strokeWeight: selected ? 2.5 : 3.5,
+        strokeOpacity: selected ? 0.5 : 0.85,
+        zIndex: 2,
+      };
+    });
+  }, [map, trails, visibleIds, selected]);
+
+  // One pin per trail.
+  useEffect(() => {
+    const maps = mapsRef.current;
+    if (!map || !maps) return;
+    const markers = markersRef.current;
+    for (const trail of trails) {
+      const marker = new maps.Marker({ map, title: trail.name, icon: pinIcon(maps, false), visible: false });
+      marker.addListener('click', () => onSelectRef.current(trail.id));
+      markers.set(trail.id, marker);
+    }
+    return () => {
+      for (const marker of markers.values()) marker.setMap(null);
+      markers.clear();
+    };
+  }, [map, trails]);
+
+  useEffect(() => {
+    const maps = mapsRef.current;
+    if (!map || !maps) return;
+    for (const [id, marker] of markersRef.current) {
+      const pin = pins[id];
+      const isSelected = selected?.id === id;
+      marker.setVisible(Boolean(pin) && (visibleIds.has(id) || isSelected));
+      if (pin) marker.setPosition(pin);
+      marker.setIcon(pinIcon(maps, isSelected));
+      marker.setZIndex(isSelected ? 10 : 1);
+    }
+  }, [map, pins, visibleIds, selected]);
+
+  // Move the camera to the selected trail, keeping it clear of the sheet.
+  const selectedId = selected?.id ?? null;
+  const selectedBounds = selected ? trailLines[selected.name] : undefined;
+  const selectedPin = selectedId !== null ? pins[selectedId] : null;
+  useEffect(() => {
+    if (!map || selectedId === null) return;
+    const padding = { top: insets.top + 16, right: 24, bottom: insets.bottom + 24, left: 24 };
+    if (selectedBounds) {
+      map.fitBounds(
+        { south: selectedBounds.south, west: selectedBounds.west, north: selectedBounds.north, east: selectedBounds.east },
+        padding,
+      );
+    } else if (selectedPin) {
+      map.setZoom(15);
+      map.panTo(selectedPin);
+      map.panBy(0, (insets.bottom - insets.top) / 2);
+    }
+    // Refit only when the selection or its lines change, not on every sheet move.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [map, selectedId, selectedBounds, selectedPin?.lat, selectedPin?.lng]);
+
+  // With nothing selected, show every visible pin.
+  const visibleKey = [...visibleIds].sort((a, b) => a - b).join(',');
+  const pinsReady = Object.keys(trailLines).length > 0;
+  useEffect(() => {
+    const maps = mapsRef.current;
+    if (!map || !maps || selectedId !== null) return;
+    const bounds = new maps.LatLngBounds();
+    let count = 0;
+    for (const id of visibleIds) {
+      const pin = pins[id];
+      if (pin) {
+        bounds.extend(pin);
+        count++;
+      }
+    }
+    if (count === 0) return;
+    map.fitBounds(bounds, { top: insets.top + 24, right: 32, bottom: insets.bottom + 24, left: 32 });
+    if (count === 1) map.setZoom(Math.min(map.getZoom() ?? 15, 15));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [map, visibleKey, selectedId, pinsReady]);
+
+  // Where the user is, once they ask.
+  useEffect(() => {
+    const maps = mapsRef.current;
+    if (!map || !maps || !userLocation) return;
+    const marker = new maps.Marker({
+      map,
+      position: userLocation,
+      title: 'You are here',
+      zIndex: 20,
+      icon: {
+        path: maps.SymbolPath.CIRCLE,
+        scale: 7,
+        fillColor: COLOURS.you,
+        fillOpacity: 1,
+        strokeColor: '#FFFFFF',
+        strokeWeight: 3,
+      },
+    });
+    return () => marker.setMap(null);
+  }, [map, userLocation]);
+
+  // Every NParks path and park connector, only when asked for (1.5 MB).
+  useEffect(() => {
+    const maps = mapsRef.current;
+    if (!map || !maps || !showAllPaths) return;
+    const layer = new maps.Data({ map });
+    layer.loadGeoJson(ALL_PATHS_URL);
+    layer.setStyle(feature => {
+      const type = feature.getProperty('type');
+      return {
+        strokeColor: trailLineColour(typeof type === 'string' ? type : ''),
+        strokeWeight: 1.5,
+        strokeOpacity: 0.7,
+        zIndex: 1,
+        clickable: false,
+      };
+    });
+    return () => layer.setMap(null);
+  }, [map, showAllPaths]);
+
+  if (!apiKey) {
+    return (
+      <div className="flex h-full w-full items-center justify-center bg-brand-pale p-6 text-center text-sm text-brand-dark">
+        The map needs a Google Maps key, so it can&apos;t show here. The trail list still works.
+      </div>
+    );
+  }
+
+  return <div ref={containerRef} className="h-full w-full" aria-label="Map of trails" role="region" />;
+}

@@ -75,13 +75,13 @@ export default async function HomePage() {
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <Link
-                  href="/explore"
+                  href="/explore?f=difficulty-easy"
                   className="inline-flex min-h-12 items-center justify-center rounded-full bg-sun px-7 text-lg font-semibold text-brand-deep hover:bg-sun-light focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-brand-bg"
                 >
                   Find a family trail
                 </Link>
                 <Link
-                  href="/map"
+                  href="/explore"
                   className="inline-flex min-h-12 items-center justify-center rounded-full border-2 border-brand-bg/60 px-7 text-lg font-semibold hover:bg-brand-bg/10 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-sun"
                 >
                   Open the trail map
@@ -148,7 +148,7 @@ export default async function HomePage() {
           </div>
           <div className="flex flex-col gap-3 sm:flex-row">
             <Link
-              href="/map"
+              href="/explore"
               className="inline-flex min-h-12 items-center justify-center rounded-full bg-brand-dark px-6 font-semibold text-white hover:bg-brand-mid focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-sun"
             >
               Open the trail map

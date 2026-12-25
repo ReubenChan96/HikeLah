@@ -1,0 +1,47 @@
+import type { ExploreTrail } from '@/lib/explore';
+import TrailPhoto from './TrailPhoto';
+import { difficultyBadge } from './difficulty';
+
+export default function TrailListItem({
+  trail,
+  away,
+  onSelect,
+}: {
+  trail: ExploreTrail;
+  /** "2.4 km away", once we know where the user is. */
+  away: string | null;
+  onSelect: (id: number) => void;
+}) {
+  const facts = [trail.distance, trail.duration].filter(Boolean).join(' · ');
+  return (
+    <li>
+      <button
+        type="button"
+        onClick={() => onSelect(trail.id)}
+        className="flex w-full items-center gap-3 rounded-2xl p-2 text-left hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-dark"
+      >
+        <TrailPhoto src={trail.image} sizes="72px" className="h-[72px] w-[72px] flex-none rounded-xl" />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate font-semibold text-ink">{trail.name}</span>
+          <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-gray-600">
+            {trail.difficulty && (
+              <span className={`rounded px-1.5 py-0.5 text-xs font-semibold ${difficultyBadge(trail.difficulty)}`}>
+                {trail.difficulty}
+              </span>
+            )}
+            {facts && <span>{facts}</span>}
+            {away && <span className="font-medium text-brand-dark">{away}</span>}
+          </span>
+          {(trail.note || trail.nearestMRT) && (
+            <span className="mt-0.5 block truncate text-xs text-gray-500">
+              {trail.note && <span className={trail.closed || /closed/i.test(trail.note) ? 'text-red-700' : ''}>{trail.note}</span>}
+              {trail.note && trail.nearestMRT && ' · '}
+              {trail.nearestMRT}
+            </span>
+          )}
+        </span>
+        <i className="fas fa-chevron-right flex-none text-xs text-gray-400" aria-hidden="true" />
+      </button>
+    </li>
+  );
+}

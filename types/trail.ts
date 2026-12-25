@@ -37,24 +37,3 @@ export interface TrailMeta {
   distanceText: string;
   extraPills: string[];
 }
-
-export interface TrailSighting {
-  icon: string;
-  tooltiptext: string;
-}
-
-export interface TrailCardData {
-  trailId: number;
-  cardClasses: string;
-  cardLink: string;
-  cardImage: string;
-  cardAltText: string;
-  cardHeaderSubtext: string;
-  cardTitle: string;
-  cardPills: string[];
-  cardDistance: string;
-  cardSightings: TrailSighting[];
-  cardDescription: string;
-  difficulty: string | null;
-  nearestMRT: string | null;
-}

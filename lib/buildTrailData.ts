@@ -1,4 +1,4 @@
-import type { Trail, TrailMeta, TrailCardData, TrailSighting } from '@/types/trail';
+import type { Trail, TrailMeta } from '@/types/trail';
 import { regionLabel, trailRegions } from '@/lib/regions';
 
 export function buildCardClasses(trail: Trail): string {
@@ -16,6 +16,9 @@ export function buildCardClasses(trail: Trail): string {
   if (trail.casualWalk)    classes.push('trail-walk');
   if (trail.floraFaunaSpotting) classes.push('sight-ff');
   if (trail.wildlifeSpotting)   classes.push('sight-animal');
+
+  const difficulty = trail.difficulty?.trim().toLowerCase();
+  if (difficulty) classes.push(`difficulty-${difficulty}`);
 
   return classes.join(' ');
 }
@@ -43,27 +46,9 @@ export function buildPills(trail: Trail, meta: TrailMeta | undefined): string[] 
   return pills;
 }
 
-export function buildSightings(trail: Trail): TrailSighting[] {
-  const sightings: TrailSighting[] = [];
-  if (trail.floraFaunaSpotting) sightings.push({ icon: 'fa-leaf', tooltiptext: 'Flora & Fauna' });
-  if (trail.wildlifeSpotting)   sightings.push({ icon: 'fa-paw',  tooltiptext: 'Wildlife' });
-  return sightings;
-}
-
-export function buildCardData(trail: Trail, meta: TrailMeta | undefined): TrailCardData {
-  return {
-    trailId:          trail.id,
-    cardClasses:      buildCardClasses(trail),
-    cardLink:         `/trails/${trail.id}`,
-    cardImage:        meta?.imageUrl || '/assets/img/explore-banner.png',
-    cardAltText:      trail.name,
-    cardHeaderSubtext: meta?.headerSubtext || '',
-    cardTitle:        trail.name,
-    cardPills:        buildPills(trail, meta),
-    cardDistance:     meta?.distanceText || (trail.lengthKm ? `${trail.lengthKm}km` : ''),
-    cardSightings:    buildSightings(trail),
-    cardDescription:  trail.description || '',
-    difficulty:       trail.difficulty || null,
-    nearestMRT:       trail.nearestMRT || null,
-  };
+/** The trail's photo, or null when it has none (empty or a placeholder path). */
+export function trailImage(meta: TrailMeta | undefined): string | null {
+  const url = meta?.imageUrl?.trim();
+  if (!url || url.includes('placeholder')) return null;
+  return url;
 }
