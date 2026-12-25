@@ -1,6 +1,6 @@
 // HikeLah's custom Google Maps style, restored from commit 6b78c88.
 // Applies only to maps created without a mapId.
-export const MAP_STYLES = [
+export const MAP_STYLES: google.maps.MapTypeStyle[] = [
   { elementType: 'geometry', stylers: [{ color: '#ebe3cd' }] },
   { elementType: 'labels.text.fill', stylers: [{ color: '#523735' }] },
   { elementType: 'labels.text.stroke', stylers: [{ color: '#f5f1e6' }] },

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { formatPeriod, nearestArea, weatherIcon, type NowcastArea } from '@/lib/weather';
 
 interface WeatherWidgetProps {
   lat: number | null;
@@ -8,54 +9,15 @@ interface WeatherWidgetProps {
   regionKey: string;
 }
 
-interface NowcastArea {
-  name: string;
-  label_location: { latitude: number; longitude: number };
-}
-
 interface ForecastPeriod {
   timePeriod: { start: string; end: string };
   regions: Record<string, string>;
 }
 
-const FORECAST_ICONS: Record<string, string> = {
-  'fair':                   'fas fa-sun',
-  'sunny':                  'fas fa-sun',
-  'partly cloudy':          'fas fa-cloud-sun',
-  'cloudy':                 'fas fa-cloud',
-  'overcast':               'fas fa-cloud',
-  'hazy':                   'fas fa-smog',
-  'light showers':          'fas fa-cloud-rain',
-  'showers':                'fas fa-cloud-showers-heavy',
-  'heavy showers':          'fas fa-cloud-showers-heavy',
-  'thundery showers':       'fas fa-bolt',
-  'heavy thundery showers': 'fas fa-bolt',
-  'windy':                  'fas fa-wind',
-  'light rain':             'fas fa-cloud-rain',
-  'moderate rain':          'fas fa-cloud-rain',
-  'heavy rain':             'fas fa-cloud-showers-heavy',
-};
-
-function getWeatherIcon(forecast: string): string {
-  const lower = forecast.toLowerCase();
-  for (const [key, cls] of Object.entries(FORECAST_ICONS)) {
-    if (lower.includes(key)) return cls;
-  }
-  return 'fas fa-cloud-sun';
-}
-
-function haversine(lat1: number, lng1: number, lat2: number, lng2: number): number {
-  const R = 6371;
-  const dLat = (lat2 - lat1) * Math.PI / 180;
-  const dLng = (lng2 - lng1) * Math.PI / 180;
-  const a = Math.sin(dLat / 2) ** 2 +
-    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLng / 2) ** 2;
-  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
-
-function formatPeriod(start: string, end: string): string {
-  const fmt = (t: Date) => t.toLocaleTimeString('en-SG', { hour: 'numeric', hour12: true });
-  return `${fmt(new Date(start))} – ${fmt(new Date(end))}`;
+async function fetchJson(url: string, signal: AbortSignal): Promise<unknown> {
+  const res = await fetch(url, { signal });
+  if (!res.ok) throw new Error(`${url} returned ${res.status}`);
+  return res.json();
 }
 
 export default function WeatherWidget({ lat, lng, regionKey }: WeatherWidgetProps) {
@@ -69,39 +31,29 @@ export default function WeatherWidget({ lat, lng, regionKey }: WeatherWidgetProp
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 8000);
       try {
-        const [r1, r2] = await Promise.all([
-          fetch('https://api-open.data.gov.sg/v2/real-time/api/two-hr-weather', { signal: controller.signal }),
-          fetch('https://api-open.data.gov.sg/v2/real-time/api/24hr-weather', { signal: controller.signal }),
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- data.gov.sg responses are untyped JSON
+        const [nowcast, forecast]: any[] = await Promise.all([
+          fetchJson('https://api-open.data.gov.sg/v2/real-time/api/two-hr-weather', controller.signal),
+          fetchJson('https://api-open.data.gov.sg/v2/real-time/api/24hr-weather', controller.signal),
         ]);
-        const nowcast = await r1.json();
-        const forecast = await r2.json();
 
-        // Nowcast — find nearest area
+        // Nowcast for the area nearest the trail
         const items = nowcast?.data?.items?.[0];
-        const areaMeta: NowcastArea[] = nowcast?.data?.area_metadata ?? [];
-        let nearestArea = '';
-        let nearestForecast = '';
+        const areas: NowcastArea[] = nowcast?.data?.area_metadata ?? [];
+        const area = items && lat != null && lng != null ? nearestArea(lat, lng, areas) : null;
+        const areaNowcast = area
+          ? (items.forecasts as { area: string; forecast: string }[]).find(f => f.area === area)?.forecast ?? ''
+          : '';
 
-        if (items && lat && lng) {
-          let minDist = Infinity;
-          for (const area of areaMeta) {
-            const d = haversine(lat, lng, area.label_location.latitude, area.label_location.longitude);
-            if (d < minDist) { minDist = d; nearestArea = area.name; }
-          }
-          const match = (items.forecasts as { area: string; forecast: string }[])
-            .find(f => f.area === nearestArea);
-          if (match) nearestForecast = match.forecast;
-        }
-
-        setAreaName(nearestArea);
-        setAreaForecast(nearestForecast);
+        setAreaName(area ?? '');
+        setAreaForecast(areaNowcast);
 
         // 24hr forecast periods
         const record = forecast?.data?.records?.[0];
         if (record?.periods) {
           setPeriods((record.periods as ForecastPeriod[]).map(p => ({
             time:  formatPeriod(p.timePeriod.start, p.timePeriod.end),
-            icon:  getWeatherIcon(p.regions?.[regionKey] ?? p.regions?.central ?? ''),
+            icon:  weatherIcon(p.regions?.[regionKey] ?? p.regions?.central ?? ''),
             label: p.regions?.[regionKey] ?? p.regions?.central ?? '—',
           })));
         }
@@ -132,7 +84,7 @@ export default function WeatherWidget({ lat, lng, regionKey }: WeatherWidgetProp
         <>
           {/* Nowcast card */}
           <div className="flex items-center gap-4 bg-gradient-to-br from-brand-pale to-[#f0f7e6] rounded-xl p-4 mb-3">
-            <i className={`${getWeatherIcon(areaForecast)} text-4xl text-brand-dark`} />
+            <i className={`${weatherIcon(areaForecast)} text-4xl text-brand-dark`} />
             <div>
               <div className="font-bold text-brand-dark text-sm">{areaName}</div>
               <div className="text-[#4a5568] text-sm mt-0.5">{areaForecast || '—'}</div>

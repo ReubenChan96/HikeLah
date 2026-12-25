@@ -7,20 +7,25 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "npm run lint && npm run typecheck && npm test",
     "postinstall": "prisma generate",
     "data:tracks": "node scripts/update-tracks.mjs"
   },
   "dependencies": {
     "@prisma/client": "^5.14.0",
-    "commander": "^12.1.0",
     "next": "15.5.31",
     "posthog-js": "^1.369.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@types/node": "^20",
+    "@eslint/eslintrc": "^3.3.7",
+    "@types/google.maps": "^3.67.1",
+    "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "autoprefixer": "^10.4.20",
@@ -29,9 +34,10 @@
     "postcss": "^8.5.35",
     "prisma": "^5.14.0",
     "tailwindcss": "^3.4.17",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^5.1.2"
   },
   "overrides": {
-    "postcss": "$postcss"
+    "postcss": "^8.5.35"
   }
 }

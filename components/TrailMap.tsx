@@ -1,7 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
-import { GMAPS_CALLBACK, gmaps, buildScriptSrc } from '@/lib/gmaps';
+import { useGoogleMap } from '@/lib/useGoogleMap';
 import { MAP_STYLES } from '@/lib/mapStyle';
 
 interface TrailMapProps {
@@ -11,28 +10,12 @@ interface TrailMapProps {
   apiKey: string;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type GoogleMaps = any;
-
-declare global {
-  interface Window {
-    google?: { maps: GoogleMaps };
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    [key: string]: any;
-  }
-}
-
 export default function TrailMap({ lat, lng, trailName, apiKey }: TrailMapProps) {
-  const mapRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    function initMap() {
-      if (cancelled || !mapRef.current || !window.google) return;
-      const G = window.google.maps;
+  const mapRef = useGoogleMap(
+    apiKey,
+    (maps, container) => {
       const position = { lat, lng };
-      const map = new G.Map(mapRef.current, {
+      const map = new maps.Map(container, {
         center: position,
         zoom: 15,
         styles: MAP_STYLES,
@@ -40,48 +23,10 @@ export default function TrailMap({ lat, lng, trailName, apiKey }: TrailMapProps)
         streetViewControl: false,
         fullscreenControl: true,
       });
-      new G.Marker({ position, map, title: trailName });
-    }
-
-    if (gmaps.state === 'loaded' || window.google?.maps) {
-      initMap();
-      return () => { cancelled = true; };
-    }
-
-    gmaps.pendingInits.push(initMap);
-
-    if (gmaps.state === 'loading') {
-      return () => {
-        cancelled = true;
-        const i = gmaps.pendingInits.indexOf(initMap);
-        if (i > -1) gmaps.pendingInits.splice(i, 1);
-      };
-    }
-
-    gmaps.state = 'loading';
-    window[GMAPS_CALLBACK] = () => {
-      gmaps.state = 'loaded';
-      const cbs = gmaps.pendingInits.splice(0);
-      cbs.forEach(cb => cb());
-    };
-
-    const script = document.createElement('script');
-    script.src = buildScriptSrc(apiKey);
-    script.async = true;
-    script.defer = true;
-    document.head.appendChild(script);
-
-    return () => {
-      cancelled = true;
-      const i = gmaps.pendingInits.indexOf(initMap);
-      if (i > -1) gmaps.pendingInits.splice(i, 1);
-    };
-  }, [lat, lng, trailName, apiKey]);
-
-  return (
-    <div
-      ref={mapRef}
-      className="w-full h-[300px] lg:h-[360px] rounded-xl overflow-hidden"
-    />
+      new maps.Marker({ position, map, title: trailName });
+    },
+    [lat, lng, trailName],
   );
+
+  return <div ref={mapRef} className="w-full h-[300px] lg:h-[360px] rounded-xl overflow-hidden" />;
 }
