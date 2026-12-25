@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { GMAPS_CALLBACK, gmaps, buildScriptSrc, MAP_ID } from '@/lib/gmaps';
+import { GMAPS_CALLBACK, gmaps, buildScriptSrc } from '@/lib/gmaps';
+import { MAP_STYLES } from '@/lib/mapStyle';
 
 interface TrailMapProps {
   lat: number;
@@ -30,29 +31,16 @@ export default function TrailMap({ lat, lng, trailName, apiKey }: TrailMapProps)
     function initMap() {
       if (cancelled || !mapRef.current || !window.google) return;
       const G = window.google.maps;
-      // AdvancedMarkerElement requires mapId — styles array is ignored when mapId is set;
-      // configure map appearance via Google Cloud Console Map Styles for production.
-      const { AdvancedMarkerElement, PinElement } = G.marker;
       const position = { lat, lng };
       const map = new G.Map(mapRef.current, {
         center: position,
         zoom: 15,
-        mapId: MAP_ID,
+        styles: MAP_STYLES,
         mapTypeControl: false,
         streetViewControl: false,
         fullscreenControl: true,
       });
-      const pin = new PinElement({
-        background: '#3D550C',
-        borderColor: '#ffffff',
-        glyphColor: '#ffffff',
-      });
-      new AdvancedMarkerElement({
-        position,
-        map,
-        title: trailName,
-        content: pin.element,
-      });
+      new G.Marker({ position, map, title: trailName });
     }
 
     if (gmaps.state === 'loaded' || window.google?.maps) {

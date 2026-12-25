@@ -1,16 +1,11 @@
 import type { Metadata } from 'next';
 import InteractiveMap from '@/components/InteractiveMap';
 import { prisma } from '@/lib/prisma';
+import { TRAIL_LINE_STYLES } from '@/lib/trailLines';
 
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = { title: 'Trail Map — Hikelah!' };
-
-const TRAIL_LINE_LEGEND = [
-  { colour: '#3D550C', label: 'Footpath' },
-  { colour: '#4A7212', label: 'Other Trail' },
-  { colour: '#4682B4', label: 'Bikeway' },
-];
 
 const REGIONS = ['north', 'south', 'east', 'west', 'central'] as const;
 
@@ -34,7 +29,7 @@ export default async function MapPage() {
 
       {/* Trail line legend */}
       <div className="flex flex-wrap gap-4 mb-4 text-sm text-[#2D3748]" aria-label="Trail line colour legend">
-        {TRAIL_LINE_LEGEND.map(item => (
+        {TRAIL_LINE_STYLES.map(item => (
           <span key={item.label} className="flex items-center gap-2">
             <span
               className="inline-block w-6 h-1 rounded"

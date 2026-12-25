@@ -1,7 +1,9 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { GMAPS_CALLBACK, gmaps, buildScriptSrc, MAP_ID } from '@/lib/gmaps';
+import { GMAPS_CALLBACK, gmaps, buildScriptSrc } from '@/lib/gmaps';
+import { MAP_STYLES } from '@/lib/mapStyle';
+import { trailLineColour } from '@/lib/trailLines';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type GMaps = any;
@@ -31,16 +33,11 @@ export default function InteractiveMap({ apiKey }: { apiKey: string }) {
       if ((mapRef.current as HTMLElement & { _mapInitialized?: boolean })._mapInitialized) return;
       (mapRef.current as HTMLElement & { _mapInitialized?: boolean })._mapInitialized = true;
       const G = window.google.maps;
-      // AdvancedMarkerElement lives in the marker library (pre-loaded via libraries=marker).
-      // Note: mapId is required for AdvancedMarkerElement. When mapId is set,
-      // the styles array below is ignored — configure map styling via Google Cloud Console.
-      const { AdvancedMarkerElement } = G.marker;
-
       const map = new G.Map(mapRef.current, {
         center: { lat: 1.291806, lng: 103.8495 },
         zoom: 11,
         mapTypeId: G.MapTypeId.TERRAIN,
-        mapId: MAP_ID,
+        styles: MAP_STYLES,
         streetViewControl: true,
       });
 
@@ -48,8 +45,7 @@ export default function InteractiveMap({ apiKey }: { apiKey: string }) {
       map.data.loadGeoJson('/data/merged-NParks-tracks.geojson');
       map.data.setStyle((feature: GMaps) => {
         const type = feature.getProperty('type');
-        const color = type === 'Footpath' ? '#3D550C' : type === 'Bikeway' ? '#4682B4' : '#4A7212';
-        return { strokeWeight: 2, strokeColor: color };
+        return { strokeWeight: 2, strokeColor: trailLineColour(type) };
       });
 
       const infoWindow = new G.InfoWindow();
@@ -90,7 +86,7 @@ export default function InteractiveMap({ apiKey }: { apiKey: string }) {
 
       // Hard-coded markers
       POINTS.forEach(pt => {
-        const marker = new AdvancedMarkerElement({ position: pt, map, title: pt.info });
+        const marker = new G.Marker({ position: pt, map, title: pt.info });
         const iw = new G.InfoWindow({ content: pt.info });
         marker.addListener('click', () => iw.open(map, marker));
       });
