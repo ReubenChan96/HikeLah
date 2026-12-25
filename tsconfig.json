@@ -26,7 +26,11 @@
         "./*"
       ]
     },
-    "target": "ES2017"
+    "target": "ES2022",
+    "types": [
+      "node",
+      "google.maps"
+    ]
   },
   "include": [
     "next-env.d.ts",

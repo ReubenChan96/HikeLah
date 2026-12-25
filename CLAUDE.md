@@ -15,13 +15,18 @@ HikeLah is a hiking trail discovery web app for Singapore. Built with Next.js 15
 
 ```bash
 npm run dev                # Run dev server on http://localhost:3000
-npm run build              # Production build (runs type-check)
+npm run check              # Lint + typecheck + unit tests (run before every PR)
+npm test                   # Vitest unit tests (tests/)
+npm run build              # Production build
 npm run data:tracks        # Refresh the NParks tracks GeoJSON from data.gov.sg (then update the date on /map)
 npm start                  # Serve production build locally
-npx prisma migrate dev     # Create and apply a new DB migration
 npx prisma studio          # Open Prisma DB GUI in browser
-npx prisma db push         # Push schema changes without creating a migration file
 ```
+
+Database migrations: read `docs/database.md`. Never run `prisma db push`,
+`migrate deploy` or `migrate resolve` against the live database; a person does that.
+
+CI (`.github/workflows/ci.yml`) runs lint, typecheck, tests and build on every pull request.
 
 ## Architecture
 
@@ -36,7 +41,6 @@ app/                        → Next.js App Router pages (server components by d
   useful-links/page.tsx
   api/
     trails/route.ts         → GET /api/trails → prisma.trail.findMany()
-    claude/route.ts         → POST /api/claude (501 stub, ready for Phase 3)
 components/                 → React components ('use client' where interactivity needed)
   Navbar.tsx                → Mobile toggle via useState
   Footer.tsx                → Dynamic year
@@ -48,7 +52,15 @@ components/                 → React components ('use client' where interactivi
 lib/
   prisma.ts                 → Singleton PrismaClient (globalForPrisma pattern)
   buildTrailData.ts         → Derives CSS filter classes and pill labels from DB fields
+  regions.ts                → The only place that reads the five region columns
+  filters.ts                → Explore filter groups; OR within a group, AND across groups
+  weather.ts                → Weather icon, nearest forecast area, time formatting
+  gmaps.ts / useGoogleMap.ts → Typed one-time Google Maps loader and map hook
   trailMetadata.ts          → Typed import of trail-metadata.json
+tests/                      → Vitest unit tests for lib/ (fixtures in tests/fixtures.ts)
+docs/
+  database.md               → Migrations, planned schema changes, RLS note
+  discovery/                → Research, competitor and data findings (discovery agents write here)
 types/
   trail.ts                  → Trail, TrailMeta, TrailSighting, TrailCardData interfaces
 public/
@@ -57,7 +69,7 @@ public/
     trail-metadata.json           → Display-only fields (images, links, pills) keyed by trail name
 prisma/
   schema.prisma             → Trail model
-  seed.js                   → Seed script
+  migrations/0_init         → Baseline matching the live table (see docs/database.md)
 ```
 
 ### Data Flow
@@ -68,11 +80,11 @@ prisma/
 
 ### Trail Model (Prisma)
 
-Boolean fields for region (`north`, `south`, `east`, `west`, `central`) and terrain (`casualWalk`, `forestedTrail`, `floraFaunaSpotting`, `wildlifeSpotting`). `buildTrailData.ts` derives CSS filter classes from these. Display-only data (images, guide URLs, pills) lives in `trail-metadata.json`, keyed by trail `name`.
+Boolean fields for region (`north`, `south`, `east`, `west`, `central`, read only through `lib/regions.ts`) and terrain (`casualWalk`, `forestedTrail`, `floraFaunaSpotting`, `wildlifeSpotting`). `buildTrailData.ts` derives CSS filter classes from these. Display-only data (images, guide URLs, pills) lives in `trail-metadata.json`, keyed by trail `name`.
 
 ### Google Maps Loading
 
-Both `InteractiveMap` and `TrailMap` use a module-level singleton (`gmapsState`, `pendingInits`, `GMAPS_CALLBACK`) to prevent double-loading Google Maps across React Strict Mode's double-invoke of `useEffect`. Never use `next/script` inside client components for Google Maps — it causes hydration issues.
+Maps load once per page through `loadGoogleMaps()` in `lib/gmaps.ts`; components use the `useGoogleMap()` hook in `lib/useGoogleMap.ts`, which is Strict Mode safe and typed with `@types/google.maps`. Never use `next/script` inside client components for Google Maps — it causes hydration issues.
 
 Maps are styled in code (`lib/mapStyle.ts`). Do not add a `mapId` to a map: Google then ignores the `styles` array, which is why markers use `google.maps.Marker`. Track line colours and the map legend share `lib/trailLines.ts`.
 
@@ -85,10 +97,38 @@ Maps are styled in code (`lib/mapStyle.ts`). Do not add a `mapId` to a map: Goog
 Required in `.env`:
 - `DATABASE_URL` — PostgreSQL connection string (Supabase)
 - `GOOGLE_MAPS_API_KEY` — used server-side in `app/map/page.tsx` and `app/trails/[id]/page.tsx`
-- `ANTHROPIC_API_KEY` — for Phase 3 Claude AI integration
+- `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN`, `NEXT_PUBLIC_POSTHOG_HOST` — PostHog analytics
 
 ## Tailwind Brand Colours
 
 Defined in `tailwind.config.ts`:
 - `brand-dark: #3D550C`, `brand-mid: #4A7212`, `brand-light: #6BA51A`
 - `brand-pale: #f0f7e6`, `brand-bg: #FFF9EC`
+
+## Software factory (Claude Code subagents)
+
+HikeLah is built with a small team of subagents in `.claude/agents/`. The main
+Claude Code session is the lead: it plans, dispatches agents, merges their
+work on a feature branch and opens the pull request. The owner reviews and merges.
+
+| Stage | Agent | Writes to |
+| --- | --- | --- |
+| Discover | `user-research-synthesiser` | `docs/discovery/research/` |
+| Discover | `competitor-scout` | `docs/discovery/competitors/` |
+| Discover | `trail-data-scout` | `docs/discovery/data/` |
+| Design review | `ux-ia-advisor` | review notes, its own memory |
+| Build | `frontend-dev` (worktree) | `app/`, `components/`, `lib/` |
+| Build | `data-dev` (worktree) | `prisma/`, `app/api/`, `scripts/`, `lib/` |
+| Test | `test-engineer` | `tests/` |
+| Review | `code-reviewer` (read-only) | review report |
+
+How work flows:
+
+1. **Discover:** for a new problem, run the discovery agents in parallel and read their findings in `docs/discovery/`.
+2. **Spec:** the lead writes a short spec (problem, user, outcome metric, scope) in the PR description or `docs/specs/`.
+3. **Build:** dispatch `frontend-dev` and `data-dev` in parallel when their files don't overlap; each works in its own worktree.
+4. **Test:** `test-engineer` adds or fixes tests until `npm run check` passes.
+5. **Review:** `code-reviewer` (and `ux-ia-advisor` for UI) review the branch; fix Blockers before opening the PR.
+6. **Ship:** open a pull request. Only the owner merges to `main`, because that deploys the live site.
+
+Rules every agent follows: work on a branch, never push to `main`, never change Vercel or Supabase settings, never touch the live database, never commit secrets.

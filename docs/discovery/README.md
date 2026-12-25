@@ -1,0 +1,26 @@
+# Discovery
+
+What we know about HikeLah's users, competitors and data, and what we still
+need to find out. The discovery agents (`user-research-synthesiser`,
+`competitor-scout`, `trail-data-scout`) write here; people read it before a
+feature is specced.
+
+## Direction (Dec 2026)
+
+Use HikeLah as the base for a simpler, Singapore-only alternative to AllTrails
+for families, young parents and people curious about Singapore's trails.
+
+## Open questions
+
+1. What do families check before choosing a trail, and where do they look now?
+2. Which practical details decide the outing (toilets, shade and shelter,
+   stroller access, MRT, food nearby, how long it really takes with kids)?
+3. What would make them come back to HikeLah instead of searching again?
+4. Which of those details can come from open data, and which need people
+   (reviews, photos, recent conditions)?
+
+## Index
+
+| Date | Type | File | Summary |
+| --- | --- | --- | --- |
+| | | | |

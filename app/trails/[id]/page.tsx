@@ -5,12 +5,13 @@ import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
 import { trailMetadata } from '@/lib/trailMetadata';
 
+import { primaryRegion } from '@/lib/regions';
+import TrailMap from '@/components/TrailMap';
+import WeatherWidget from '@/components/WeatherWidget';
+
 const getTrail = cache((id: number) =>
   prisma.trail.findUnique({ where: { id } })
 );
-import TrailMap from '@/components/TrailMap';
-import WeatherWidget from '@/components/WeatherWidget';
-import type { Trail } from '@/types/trail';
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -45,9 +46,8 @@ export default async function TrailPage({ params }: Props) {
   const trail = await getTrail(numId);
   if (!trail) notFound();
 
-  const meta = trailMetadata[(trail as Trail).name] ?? {};
-  const regionKey = (['north', 'south', 'east', 'west', 'central'] as const)
-    .find(r => (trail as Trail)[r]) ?? 'central';
+  const meta = trailMetadata[trail.name] ?? {};
+  const regionKey = primaryRegion(trail);
 
   const apiKey = process.env.GOOGLE_MAPS_API_KEY ?? '';
 

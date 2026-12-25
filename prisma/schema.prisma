@@ -8,6 +8,8 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// Migrations: prisma/migrations/0_init is the baseline of the live Supabase
+// database (Mar 2026). Read docs/database.md before changing this file.
 model Trail {
   id                 Int     @id @default(autoincrement())
   name               String
@@ -41,7 +43,7 @@ model Trail {
   // Status
   isActive           Boolean   @default(true)
   closureReason      String?
-  closureUntil       DateTime?
+  closureUntil       DateTime? @db.Timestamptz(6)
 
   // Coordinates
   lat                Float?

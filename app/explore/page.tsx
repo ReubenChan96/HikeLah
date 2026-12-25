@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Let's Hike! — Hikelah!" };
 
 export default async function ExplorePage() {
   const dbTrails = await prisma.trail.findMany({ orderBy: { id: 'asc' } });
-  const trails = dbTrails.map(t => buildCardData(t as Parameters<typeof buildCardData>[0], trailMetadata[t.name]));
+  const trails = dbTrails.map(t => buildCardData(t, trailMetadata[t.name]));
 
   return (
     <div>

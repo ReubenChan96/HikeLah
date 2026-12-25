@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import InteractiveMap from '@/components/InteractiveMap';
 import { prisma } from '@/lib/prisma';
 import { TRAIL_LINE_STYLES } from '@/lib/trailLines';
+import { REGIONS, regionLabel } from '@/lib/regions';
 
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = { title: 'Trail Map — Hikelah!' };
-
-const REGIONS = ['north', 'south', 'east', 'west', 'central'] as const;
 
 export default async function MapPage() {
   const apiKey = process.env.GOOGLE_MAPS_API_KEY ?? '';
@@ -17,7 +17,7 @@ export default async function MapPage() {
   });
 
   const byRegion = REGIONS.map(region => ({
-    region: region.charAt(0).toUpperCase() + region.slice(1),
+    region: regionLabel(region),
     trails: trails.filter(t => t[region]),
   })).filter(g => g.trails.length > 0);
 
@@ -60,12 +60,12 @@ export default async function MapPage() {
               <ul className="space-y-1">
                 {group.trails.map(trail => (
                   <li key={trail.id}>
-                    <a
+                    <Link
                       href={`/trails/${trail.id}`}
                       className="text-sm text-[#2D3748] hover:text-brand-dark hover:underline"
                     >
                       {trail.name}
-                    </a>
+                    </Link>
                   </li>
                 ))}
               </ul>

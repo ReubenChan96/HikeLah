@@ -1,12 +1,9 @@
 import type { Trail, TrailMeta, TrailCardData, TrailSighting } from '@/types/trail';
+import { regionLabel, trailRegions } from '@/lib/regions';
 
 export function buildCardClasses(trail: Trail): string {
   const classes: string[] = [];
-  if (trail.north)   classes.push('region-north');
-  if (trail.south)   classes.push('region-south');
-  if (trail.east)    classes.push('region-east');
-  if (trail.west)    classes.push('region-west');
-  if (trail.central) classes.push('region-central');
+  for (const region of trailRegions(trail)) classes.push(`region-${region}`);
 
   const typeMap: Record<string, string> = {
     'Challenge Trails': 'type-challenge',
@@ -26,9 +23,7 @@ export function buildCardClasses(trail: Trail): string {
 export function buildPills(trail: Trail, meta: TrailMeta | undefined): string[] {
   const pills: string[] = [];
 
-  const regions = (['north', 'south', 'east', 'west', 'central'] as const)
-    .filter(r => trail[r])
-    .map(r => r.charAt(0).toUpperCase() + r.slice(1));
+  const regions = trailRegions(trail).map(regionLabel);
   if (regions.length) pills.push(regions.join('-'));
 
   const typeLabel: Record<string, string> = {
