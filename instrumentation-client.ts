@@ -7,5 +7,5 @@ posthog.init(process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN!, {
   capture_exceptions: true,
   debug: process.env.NODE_ENV === "development",
   advanced_disable_feature_flags: true,
-  advanced_disable_surveys: true,
+  disable_surveys: true,
 });
