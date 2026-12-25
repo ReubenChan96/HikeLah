@@ -19,6 +19,26 @@
   .difficulty-hard     { color: #C62828; }
 }
 
+/* Home page hero: the trail draws itself, then each stop appears */
+@keyframes trail-draw {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes trail-stop-in {
+  from { opacity: 0; transform: scale(0.6); }
+  to   { opacity: 1; transform: scale(1); }
+}
+.trail-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: trail-draw 2.4s cubic-bezier(0.45, 0, 0.25, 1) 0.2s forwards;
+}
+.trail-stop {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: trail-stop-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
 /* Respect user motion preferences */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -26,4 +46,9 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trail-draw { animation: none; stroke-dashoffset: 0; }
+  .trail-stop { animation: none; opacity: 1; transform: none; }
 }

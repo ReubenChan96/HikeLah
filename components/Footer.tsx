@@ -5,8 +5,8 @@ export default function Footer() {
     <>
       <hr className="border-[#ACACAC] mt-8" />
       <div className="container mx-auto px-4">
-        <p className="text-right text-[16px] text-black mb-1">A TechUp Project by: Reuben Chan</p>
-        <p className="text-right text-[#767676]">Last Updated: {year}</p>
+        <p className="md:text-right text-[16px] text-black mb-1">A TechUp Project by: Reuben Chan</p>
+        <p className="md:text-right text-[#767676]">Last Updated: {year}</p>
       </div>
       <br />
       <div className="container mx-auto px-4 pb-6">
