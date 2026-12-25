@@ -19,3 +19,5 @@ node_modules/
 
 # Claude Code internals
 .claude/worktrees/
+# TypeScript build cache
+*.tsbuildinfo
