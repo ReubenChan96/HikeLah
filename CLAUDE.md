@@ -16,6 +16,7 @@ HikeLah is a hiking trail discovery web app for Singapore. Built with Next.js 15
 ```bash
 npm run dev                # Run dev server on http://localhost:3000
 npm run build              # Production build (runs type-check)
+npm run data:tracks        # Refresh the NParks tracks GeoJSON from data.gov.sg (then update the date on /map)
 npm start                  # Serve production build locally
 npx prisma migrate dev     # Create and apply a new DB migration
 npx prisma studio          # Open Prisma DB GUI in browser
@@ -72,6 +73,8 @@ Boolean fields for region (`north`, `south`, `east`, `west`, `central`) and terr
 ### Google Maps Loading
 
 Both `InteractiveMap` and `TrailMap` use a module-level singleton (`gmapsState`, `pendingInits`, `GMAPS_CALLBACK`) to prevent double-loading Google Maps across React Strict Mode's double-invoke of `useEffect`. Never use `next/script` inside client components for Google Maps — it causes hydration issues.
+
+Maps are styled in code (`lib/mapStyle.ts`). Do not add a `mapId` to a map: Google then ignores the `styles` array, which is why markers use `google.maps.Marker`. Track line colours and the map legend share `lib/trailLines.ts`.
 
 ### CSP
 

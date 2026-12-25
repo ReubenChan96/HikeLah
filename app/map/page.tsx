@@ -43,6 +43,12 @@ export default async function MapPage() {
 
       <h1 className="text-4xl font-extrabold text-brand-dark mb-4">Our Parks, Our Trails</h1>
       <InteractiveMap apiKey={apiKey} />
+      <p className="mt-2 text-xs text-gray-500">
+        Contains information from NParks Tracks accessed on 25 December 2026 from data.gov.sg under the
+        terms of the{' '}
+        <a href="https://data.gov.sg/open-data-licence" className="underline">Singapore Open Data Licence</a>.
+        Track locations are indicative.
+      </p>
 
       {/* Text alternative for keyboard and screen reader users */}
       <section className="mt-8" aria-label="Text alternative: trail list by region">

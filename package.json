@@ -8,7 +8,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "data:tracks": "node scripts/update-tracks.mjs"
   },
   "dependencies": {
     "@prisma/client": "^5.14.0",
