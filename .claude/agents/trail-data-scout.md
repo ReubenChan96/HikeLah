@@ -22,8 +22,10 @@ the database or the app code.
 - **Fit:** which family question it answers (Is there a toilet? Can I bring a
   stroller? How do I get there by MRT?) and how it would map onto the Trail
   model in `prisma/schema.prisma` or a new table.
-- **Cost to keep fresh:** can `scripts/` refresh it automatically, like
-  `scripts/update-tracks.mjs` does for NParks tracks?
+- **Cost to keep fresh:** can the open data pipeline refresh it
+  automatically? Adding a dataset means an entry in
+  `scripts/opendata/datasets.mjs` and a builder in
+  `scripts/opendata/transform.mjs` (see `docs/opendata.md`).
 
 Write to `docs/discovery/data/<dataset>.md` and add a line to
 `docs/discovery/README.md`. Put downloaded samples in a temporary folder

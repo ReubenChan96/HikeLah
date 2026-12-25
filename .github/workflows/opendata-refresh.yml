@@ -1,0 +1,66 @@
+name: Open data refresh
+
+# Checks data.gov.sg every Monday at 10am Singapore time. When NParks has
+# published a new version of a dataset HikeLah uses, it rebuilds the map data
+# and opens (or updates) one pull request. It never merges, deploys or touches
+# the database: merging the pull request is what ships the new data.
+
+on:
+  schedule:
+    - cron: '0 2 * * 1'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Rebuild even if data.gov.sg reports no update
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: opendata-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DATA_GOV_SG_API_KEY: ${{ secrets.DATA_GOV_SG_API_KEY }}
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Has a dataset changed?
+        id: check
+        run: npm run data:check
+
+      - name: Rebuild map data
+        if: steps.check.outputs.changed == 'true' || inputs.force
+        run: npm run data:build -- --summary "$RUNNER_TEMP/summary.md"
+
+      # Pull requests opened by this workflow don't start the CI workflow,
+      # so the same checks run here before the pull request is opened.
+      - name: Lint, typecheck and test
+        if: steps.check.outputs.changed == 'true' || inputs.force
+        run: |
+          npm ci
+          npm run check
+
+      - name: Open or update the pull request
+        if: steps.check.outputs.changed == 'true' || inputs.force
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: opendata/refresh
+          delete-branch: true
+          commit-message: 'data: refresh NParks open data from data.gov.sg'
+          title: 'Refresh NParks open data from data.gov.sg'
+          body-path: ${{ runner.temp }}/summary.md
+          add-paths: public/data/
