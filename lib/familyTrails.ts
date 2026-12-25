@@ -1,0 +1,102 @@
+import type { Trail, TrailMeta } from '@/types/trail';
+
+// What the home page shows parents. Everything here is derived from the
+// trails table and trail-metadata.json, so the page never claims more than
+// the data says.
+
+export interface FamilyTrail {
+  id: number;
+  name: string;
+  imageUrl: string;
+  lengthKm: number | null;
+  duration: string | null;
+  nearestMRT: string | null;
+  toilets: boolean;
+  shelters: boolean;
+  stepFree: boolean;
+}
+
+export interface TrailFacts {
+  total: number;
+  easy: number;
+  withToilets: number;
+  stepFree: number;
+  dogFriendly: number;
+  withMRT: number;
+  withClosures: number;
+}
+
+// Longest walk we would put in front of a family with small children.
+export const FAMILY_MAX_KM = 6;
+
+function hasRealImage(meta: TrailMeta | undefined): boolean {
+  return Boolean(meta && meta.imageUrl && !meta.imageUrl.includes('placeholder'));
+}
+
+function isClosed(trail: Trail, meta: TrailMeta | undefined): boolean {
+  if (!trail.isActive || trail.closureReason) return true;
+  return /closed/i.test(meta?.headerSubtext ?? '');
+}
+
+/** Easy, open, short, paved-or-casual trails with toilets and a real photo. */
+export function isFamilyFriendly(trail: Trail, meta: TrailMeta | undefined): boolean {
+  return (
+    trail.difficulty?.toLowerCase() === 'easy' &&
+    trail.casualWalk &&
+    trail.toilets &&
+    trail.lengthKm !== null &&
+    trail.lengthKm <= FAMILY_MAX_KM &&
+    !isClosed(trail, meta) &&
+    hasRealImage(meta)
+  );
+}
+
+/** "1h 30min", "30min", "2h". Null when the trail has no estimate. */
+export function formatDuration(hours: number | null): string | null {
+  if (hours === null || !Number.isFinite(hours) || hours <= 0) return null;
+  const totalMinutes = Math.round(hours * 60);
+  const h = Math.floor(totalMinutes / 60);
+  const m = totalMinutes % 60;
+  if (h === 0) return `${m}min`;
+  if (m === 0) return `${h}h`;
+  return `${h}h ${m}min`;
+}
+
+/**
+ * Picks up to `limit` family-friendly trails. Trails with a shelter come
+ * first (shade and somewhere to sit matter with kids), then shorter ones.
+ */
+export function pickFamilyTrails(
+  trails: Trail[],
+  metaByName: Record<string, TrailMeta>,
+  limit = 3,
+): FamilyTrail[] {
+  return trails
+    .filter(t => isFamilyFriendly(t, metaByName[t.name]))
+    .sort((a, b) => Number(b.shelters) - Number(a.shelters) || (a.lengthKm ?? 0) - (b.lengthKm ?? 0))
+    .slice(0, limit)
+    .map(t => ({
+      id: t.id,
+      name: t.name,
+      imageUrl: metaByName[t.name].imageUrl,
+      lengthKm: t.lengthKm,
+      duration: formatDuration(t.estimatedHours),
+      nearestMRT: t.nearestMRT,
+      toilets: t.toilets,
+      shelters: t.shelters,
+      stepFree: t.wheelchairAccess,
+    }));
+}
+
+export function countTrailFacts(trails: Trail[]): TrailFacts {
+  const count = (fn: (t: Trail) => boolean) => trails.filter(fn).length;
+  return {
+    total: trails.length,
+    easy: count(t => t.difficulty?.toLowerCase() === 'easy'),
+    withToilets: count(t => t.toilets),
+    stepFree: count(t => t.wheelchairAccess),
+    dogFriendly: count(t => t.dogFriendly),
+    withMRT: count(t => Boolean(t.nearestMRT?.trim())),
+    withClosures: count(t => !t.isActive || Boolean(t.closureReason)),
+  };
+}

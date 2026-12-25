@@ -14,10 +14,18 @@ const config: Config = {
           light: '#6BA51A',
           pale:  '#f0f7e6',
           bg:    '#FFF9EC',
+          deep:  '#24380A',
         },
+        sun: {
+          DEFAULT: '#F6B93B',
+          light:   '#FAD27A',
+        },
+        ink: '#1F2A14',
       },
       fontFamily: {
         sans: ['Inter', 'sans-serif'],
+        // Set by next/font on pages that load Baloo 2 (the home page)
+        display: ['var(--font-display)', 'Inter', 'sans-serif'],
       },
     },
   },

@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 HikeLah is a hiking trail discovery web app for Singapore. Built with Next.js 15 (App Router) + TypeScript + Tailwind CSS, deployed on Vercel, with trail data stored in a PostgreSQL database via Supabase.
 
-- **Live URL:** https://hike-lah.vercel.app
+- **Live URL:** https://hikelah.vercel.app
 - **GitHub:** https://github.com/ReubenChan96/HikeLah
 - **Vercel project ID:** `prj_O4eG5ULoThSyo7Fck9golV1QwyDU` (team: `team_RgrIWjJuw9a5qcAyY43PZoTT`)
 - **Deployment:** Push to `main` → Vercel auto-deploys
@@ -33,7 +33,7 @@ CI (`.github/workflows/ci.yml`) runs lint, typecheck, tests and build on every p
 ```
 app/                        → Next.js App Router pages (server components by default)
   layout.tsx                → Root layout: Navbar, Footer, GA4, Google Fonts
-  page.tsx                  → Home page
+  page.tsx                  → Home page: family hero, featured trails and facts from the DB (lib/familyTrails.ts)
   explore/page.tsx          → Fetches trails from Prisma, passes to FilterPanel
   trails/[id]/page.tsx      → Trail detail: hero, stats, map, weather widget
   map/page.tsx              → Passes GOOGLE_MAPS_API_KEY to InteractiveMap
