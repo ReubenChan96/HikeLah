@@ -19,6 +19,7 @@ import { LEVELS, levelOf } from '@/lib/levels';
 import { LEVEL_STYLES } from '@/components/levelStyles';
 import { walksOf } from '@/lib/walks';
 import TrailWalks from '@/components/TrailWalks';
+import ComePrepared from '@/components/ComePrepared';
 import { trailNavigation, trailPin } from '@/lib/trailNavigation';
 import WeatherWidget from '@/components/WeatherWidget';
 import NearbyAttractions from '@/components/NearbyAttractions';
@@ -87,6 +88,8 @@ export default async function TrailPage({ params }: Props) {
   const apiKey = process.env.GOOGLE_MAPS_API_KEY ?? '';
 
   const level = levelOf(trail.difficulty);
+  const walks = walksOf(trail.name);
+  const advancedWalk = walks.find(walk => walk.level === 'advanced')?.name ?? null;
 
   const closures = currentClosures(trail.name);
   const closure = closureLevel(trail);
@@ -174,6 +177,8 @@ export default async function TrailPage({ params }: Props) {
         )}
       </div>
 
+      {(level === 'advanced' || advancedWalk) && <ComePrepared walk={advancedWalk} />}
+
       {/* Getting there: hands off to Google Maps on the phone */}
       <div className="container mx-auto px-4 mb-6">
         <section className="bg-white border border-gray-200 rounded-xl p-4 sm:p-6" aria-labelledby="get-there">
@@ -207,7 +212,7 @@ export default async function TrailPage({ params }: Props) {
               </section>
             )}
 
-            <TrailWalks walks={walksOf(trail.name)} />
+            <TrailWalks walks={walks} />
 
             {/* What to expect */}
             <section className="bg-white border border-gray-200 rounded-xl p-6">

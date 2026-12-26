@@ -15,6 +15,18 @@ who can finish this walk, and how much do they need to prepare?
 - 6 km is also the longest walk the home page suggests to families
   (`FAMILY_MAX_KM` in `lib/familyTrails.ts`).
 
+## What an Advanced trail shows
+
+A "Come prepared" box (`components/ComePrepared.tsx`): water, an early start,
+breaks, ways out, phone, storms, and when to stop. It shows on Advanced trails
+and on trails with one Advanced walk. Keep it to advice with a source, and don't
+add a figure for litres or rest minutes unless a health authority publishes one.
+
+Sources, read in December 2026: NParks' hiking page (water, storms, opening
+hours), the National Youth Council's outdoor heat advisory (11am to 3pm), the
+Singapore Red Cross (heat illness signs), the Meteorological Service, quoted in
+the news (30 minutes after thunder), and the police (power bank, out by 7pm).
+
 ## In the code
 
 The level is stored in the `difficulty` column of the `trails` table and read
