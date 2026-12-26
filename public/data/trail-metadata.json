@@ -1,7 +1,7 @@
 {
   "Punggol Promenade Nature Walk": {
     "imageUrl": "/assets/img/punggol-promenade.jpeg",
-    "trailGuideUrl": "https://www.punggol.com/punggol-promenade.html",
+    "trailGuideUrl": "https://pcn.nparks.gov.sg/explore-park-connectors/punggol-promenade-nature-walk/",
     "headerSubtext": "Partially Closed",
     "distanceText": "2.5km | Est. 1h 00min",
     "extraPills": ["Family-friendly", "Bike-friendly"]
@@ -36,21 +36,21 @@
   },
   "Bukit Batok Nature Park Walking Trail": {
     "imageUrl": "/assets/img/bukit-batok-nature.jpeg",
-    "trailGuideUrl": "https://www.nparks.gov.sg/~/media/nparks-real-content/gardens-parks-and-nature/diy-walk/diy-walk-pdf-files/bukit-batok-nature-park-walking-trail.pdf?la=en",
+    "trailGuideUrl": "https://www.nparks.gov.sg/visit/parks/bukit-batok-nature-park/activities/hiking-nature-walks",
     "headerSubtext": "",
     "distanceText": "2km | Est. 1hr 30min",
     "extraPills": ["Family-friendly"]
   },
   "TreeTop Walk (From Windsor Nature Park)": {
     "imageUrl": "/assets/img/treetop-walk.jpeg",
-    "trailGuideUrl": "https://www.nparks.gov.sg/-/media/nparks-real-content/gardens-parks-and-nature/diy-walk/diy-walk-pdf-files/treetop_walk_eguide_lres.pdf",
+    "trailGuideUrl": "https://www.nparks.gov.sg/visit/parks/windsor-nature-park/activities/hiking-nature-walks",
     "headerSubtext": "",
     "distanceText": "5km | Est. 2h 10min",
     "extraPills": ["Family-friendly"]
   },
   "Coney Island Park": {
     "imageUrl": "/assets/img/coney-island-park.jpeg",
-    "trailGuideUrl": "https://www.nparks.gov.sg/-/media/nparks-real-content/gardens-parks-and-nature/diy-walk/diy-walk-pdf-files/diy-coney-island-brochure.pdf",
+    "trailGuideUrl": "https://www.nparks.gov.sg/visit/parks/park-detail/coney-island-park",
     "headerSubtext": "Recommended by Hikelah",
     "distanceText": "6km | Est. 1h 30min",
     "extraPills": ["Bike-friendly"]
@@ -64,14 +64,14 @@
   },
   "Western Adventure Loop": {
     "imageUrl": "/assets/img/western-adventure-loop.jpeg",
-    "trailGuideUrl": "https://www.nparks.gov.sg/~/media/nparks-real-content/gardens-parks-and-nature/diy-walk/diy-walk-pdf-files/western-adventure-loop.pdf?la=en",
+    "trailGuideUrl": "https://pcn.nparks.gov.sg/the-pcn-experience/wal/",
     "headerSubtext": "",
     "distanceText": "20km | Est. 3h 30min",
     "extraPills": ["Bike-friendly"]
   },
   "Southern Ridges": {
     "imageUrl": "/assets/img/southern-ridges.webp",
-    "trailGuideUrl": "https://beta.nparks.gov.sg/docs/default-source/parks-docs/shared/hortpark-southern-ridges-diy-walk.pdf",
+    "trailGuideUrl": "https://www.nparks.gov.sg/docs/default-source/parks-docs/shared/hortpark-southern-ridges-diy-walk.pdf",
     "headerSubtext": "Partially Closed",
     "distanceText": "10km | Est. 3h 30min",
     "extraPills": ["Family-friendly"]

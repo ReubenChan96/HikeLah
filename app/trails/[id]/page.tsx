@@ -16,6 +16,7 @@ import WeatherWidget from '@/components/WeatherWidget';
 import NearbyAttractions from '@/components/NearbyAttractions';
 import { attractionsNearTrail } from '@/lib/attractionSource';
 import { datasetUpdatedMonth } from '@/lib/openDataSources';
+import { guideLabel, linkSource } from '@/lib/usefulLinks';
 
 const getTrail = cache((id: number) =>
   prisma.trail.findUnique({ where: { id } })
@@ -283,20 +284,33 @@ export default async function TrailPage({ params }: Props) {
               updated={datasetUpdatedMonth('attractions')}
             />
 
-            {/* Guide link */}
-            {meta.trailGuideUrl && (
-              <section className="bg-white border border-gray-200 rounded-xl p-6">
-                <a
-                  href={meta.trailGuideUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-5 py-2 rounded-[15px] bg-brand-dark text-white font-medium hover:bg-brand-mid transition-colors"
+            {/* Guide link: "official" only when NParks, PCN, NEA or Sentosa publish it */}
+            <section className="bg-white border border-gray-200 rounded-xl p-6" aria-labelledby="plan-more">
+              <h2 id="plan-more" className="text-xl font-bold text-brand-dark border-b-2 border-brand-pale pb-2 mb-4">
+                <i className="fas fa-book-open mr-2" aria-hidden="true" />Plan your visit
+              </h2>
+              <div className="flex flex-wrap items-center gap-3">
+                {meta.trailGuideUrl && (
+                  <a
+                    href={meta.trailGuideUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-11 items-center gap-2 px-5 py-2 rounded-[15px] bg-brand-dark text-white font-medium hover:bg-brand-mid transition-colors"
+                  >
+                    <i className="fas fa-external-link-alt" aria-hidden="true" />
+                    {guideLabel(meta.trailGuideUrl)}
+                    <span className="text-white/70 text-sm">· {linkSource(meta.trailGuideUrl).publisher}</span>
+                    <span className="sr-only">(opens in a new tab)</span>
+                  </a>
+                )}
+                <Link
+                  href="/useful-links"
+                  className="inline-flex min-h-11 items-center gap-2 px-5 py-2 rounded-[15px] border-2 border-brand-dark text-brand-dark font-medium hover:bg-brand-pale transition-colors"
                 >
-                  <i className="fas fa-external-link-alt" aria-hidden="true" />Official Trail Guide
-                  <span className="sr-only">(opens in a new tab)</span>
-                </a>
-              </section>
-            )}
+                  <i className="fas fa-link" aria-hidden="true" />Weather, closures and more
+                </Link>
+              </div>
+            </section>
           </div>
 
           {/* Right column */}
