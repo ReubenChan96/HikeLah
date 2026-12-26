@@ -49,11 +49,10 @@ export const CLOSURES: Closure[] = [
   {
     trail: 'Rail Corridor',
     kind: 'closed',
-    what: 'The southern stretch between Jalan Kilang Barat and Blk 138 Jalan Bukit Merah is closed, including its access points.',
-    detour: 'Use the alternative routes on the closure notice.',
-    from: '2025-11-07',
+    what: 'The southern stretch between the Henderson Road and Spooner Road access points is closed for trail improvement works.',
+    from: '2026-03-02',
     until: '2027-07-31',
-    source: { name: 'NParks: Rail Corridor closure notice', url: 'https://railcorridor.nparks.gov.sg/closure-notice' },
+    source: { name: 'NParks: Rail Corridor closure notice', url: 'https://railcorridor.nparks.gov.sg/latest-news/important-notices/closure-notice-feb' },
     checkedOn: '2026-12-26',
   },
   {
@@ -98,6 +97,16 @@ export const CLOSURES: Closure[] = [
     from: '2025-01-14',
     until: null,
     source: { name: 'NParks: Mount Faber Park', url: 'https://www.nparks.gov.sg/visit/parks/park-detail/mount-faber-park' },
+    checkedOn: '2026-12-26',
+  },
+  {
+    trail: 'Southern Ridges',
+    kind: 'closed',
+    what: 'A section of footpath below the Therapeutic Garden at Telok Blangah Hill Park is closed for slope works.',
+    detour: 'Use the alternative route on the notice.',
+    from: '2025-06-13',
+    until: '2028-03-31',
+    source: { name: 'NParks: Telok Blangah Hill Park', url: 'https://www.nparks.gov.sg/visit/parks/park-detail/telok-blangah-hill-park' },
     checkedOn: '2026-12-26',
   },
   {
@@ -150,6 +159,91 @@ export const CLOSURES: Closure[] = [
     checkedOn: '2026-12-26',
   },
   {
+    trail: 'Coney Island Park',
+    kind: 'closed',
+    what: 'A section of the main track is closed.',
+    detour: 'Use the alternative route on the notice.',
+    from: '2026-12-14',
+    until: '2027-03-31',
+    source: { name: 'NParks: Coney Island Park', url: 'https://www.nparks.gov.sg/visit/parks/park-detail/coney-island-park' },
+    checkedOn: '2026-12-26',
+  },
+  {
+    trail: 'Coney Island Park',
+    kind: 'closed',
+    what: 'The mangrove boardwalk is closed for upgrading.',
+    detour: 'Use the alternative route on the notice.',
+    from: '2026-11-10',
+    until: '2027-02-28',
+    source: { name: 'NParks: Coney Island Park', url: 'https://www.nparks.gov.sg/visit/parks/park-detail/coney-island-park' },
+    checkedOn: '2026-12-26',
+  },
+  {
+    trail: 'Punggol Promenade Nature Walk',
+    kind: 'closed',
+    what: 'Punggol Point Park, at the Punggol Point end of this walk, is closed for upgrading, and so is its car park. The toilets there stay open.',
+    detour: 'Follow the temporary footpath marked on the closure map.',
+    from: '2026-08-11',
+    until: '2027-12-31',
+    source: { name: 'NParks: Punggol Point Park', url: 'https://www.nparks.gov.sg/visit/parks/park-detail/punggol-point-park/' },
+    checkedOn: '2026-12-26',
+  },
+  {
+    trail: 'Labrador Nature Park',
+    kind: 'closed',
+    what: 'The Berlayar Creek boardwalk is closed for improvement works.',
+    from: '2026-06-03',
+    until: '2027-03-31',
+    source: { name: 'NParks: Labrador Nature Park', url: 'https://www.nparks.gov.sg/visit/parks/park-detail/labrador-nature-reserve/' },
+    checkedOn: '2026-12-26',
+  },
+  {
+    trail: 'Labrador Nature Park',
+    kind: 'closed',
+    what: 'Some parts of the nature reserve are closed for slope works.',
+    from: '2023-03-01',
+    until: null,
+    source: { name: 'NParks: Labrador Nature Park', url: 'https://www.nparks.gov.sg/visit/parks/park-detail/labrador-nature-reserve/' },
+    checkedOn: '2026-12-26',
+  },
+  {
+    trail: 'Sungei Buloh Wetland Reserve',
+    kind: 'closed',
+    what: 'A section of the boardwalk to Eagle Point is closed for maintenance.',
+    detour: 'Use the alternative route on the notice.',
+    from: '2026-12-08',
+    until: '2027-02-28',
+    source: { name: 'NParks: Sungei Buloh Wetland Reserve', url: 'https://www.nparks.gov.sg/visit/parks/park-detail/sungei-buloh-wetland-reserve' },
+    checkedOn: '2026-12-26',
+  },
+  {
+    trail: 'Bishan-Ang Mo Kio Park',
+    kind: 'closed',
+    what: 'The bridge nearest Bishan Park Condominium is closed for improvement works.',
+    from: '2026-09-16',
+    until: '2026-12-31',
+    source: { name: 'NParks: Bishan-Ang Mo Kio Park', url: 'https://www.nparks.gov.sg/visit/parks/park-detail/bishan-ang-mo-kio-park' },
+    checkedOn: '2026-12-26',
+  },
+  {
+    trail: 'Bishan-Ang Mo Kio Park',
+    kind: 'closed',
+    what: 'The bridge near the foot reflexology path is closed.',
+    from: '2026-12-14',
+    until: '2027-02-13',
+    source: { name: 'NParks: Bishan-Ang Mo Kio Park', url: 'https://www.nparks.gov.sg/visit/parks/park-detail/bishan-ang-mo-kio-park' },
+    checkedOn: '2026-12-26',
+  },
+  {
+    trail: 'Bishan-Ang Mo Kio Park',
+    kind: 'closed',
+    what: 'The bridge near the Butterfly Habitat is closed for improvement works.',
+    from: '2027-01-04',
+    until: '2027-03-03',
+    source: { name: 'NParks: Bishan-Ang Mo Kio Park', url: 'https://www.nparks.gov.sg/visit/parks/park-detail/bishan-ang-mo-kio-park' },
+    checkedOn: '2026-12-26',
+  },
+  {
     trail: 'Bukit Timah Nature Reserve',
     kind: 'works',
     what: 'Demolition works are under way at the summit. Check the notice for any path changes before you go.',
@@ -189,13 +283,23 @@ export function currentClosures(trailName: string, now: Date = new Date(), list 
     .sort((a, b) => Number(b.kind === 'closed') - Number(a.kind === 'closed'));
 }
 
+/** How much of a trail is shut. Every closure badge, label and weather card goes by this. */
+export type ClosureLevel = 'none' | 'part' | 'whole';
+
 /**
- * True when part of the trail is shut: the database marks it closed or gives
- * a reason, or NParks lists a closure today. Works nearby don't count.
+ * 'whole' only when the database marks the trail inactive. A database reason
+ * on an active trail, or a closure NParks lists today, shuts 'part' of it.
+ * Works nearby don't count.
  */
+export function closureLevel(trail: Pick<Trail, 'name' | 'isActive' | 'closureReason'>, now: Date = new Date(), list = CLOSURES): ClosureLevel {
+  if (!trail.isActive) return 'whole';
+  if (trail.closureReason) return 'part';
+  return currentClosures(trail.name, now, list).some(c => c.kind === 'closed') ? 'part' : 'none';
+}
+
+/** True when any of the trail is shut. */
 export function hasClosure(trail: Pick<Trail, 'name' | 'isActive' | 'closureReason'>, now: Date = new Date(), list = CLOSURES): boolean {
-  if (!trail.isActive || trail.closureReason) return true;
-  return currentClosures(trail.name, now, list).some(c => c.kind === 'closed');
+  return closureLevel(trail, now, list) !== 'none';
 }
 
 /** "31 July 2027", for an end date shown to people. */
