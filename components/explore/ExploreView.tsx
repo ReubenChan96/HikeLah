@@ -173,7 +173,7 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
   const toolbar = selected ? null : (
     <div className="border-b border-brand-dark/10 pb-3">
       <div
-        className="flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:flex-wrap lg:overflow-visible"
         role="group"
         aria-label="Filter trails"
       >
@@ -222,7 +222,7 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
   );
 
   return (
-    <div className="relative h-[calc(100dvh-89px)] overflow-hidden lg:grid lg:grid-cols-[400px_minmax(0,1fr)]">
+    <div className="relative h-[calc(100dvh-89px)] overflow-hidden lg:grid lg:grid-cols-[400px_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
       <div ref={sheetAreaRef} className="absolute inset-0 lg:static lg:order-2">
         <ExploreMap
           apiKey={apiKey}
