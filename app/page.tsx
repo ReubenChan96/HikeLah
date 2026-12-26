@@ -6,14 +6,17 @@ import { trailMetadata } from '@/lib/trailMetadata';
 import { countTrailFacts, pickFamilyTrails, type TrailFacts } from '@/lib/familyTrails';
 import type { Trail } from '@/types/trail';
 import TrailLineHero from '@/components/TrailLineHero';
+import JsonLd from '@/components/JsonLd';
+import { SITE_DESCRIPTION } from '@/lib/site';
+import { websiteJsonLd } from '@/lib/structuredData';
 import FamilyTrailCard from '@/components/FamilyTrailCard';
 
 const display = Baloo_2({ subsets: ['latin'], weight: ['600', '700', '800'], variable: '--font-display' });
 
 export const metadata: Metadata = {
-  title: 'Hikelah! Easy Singapore trails for families',
-  description:
-    'Find easy Singapore walks the whole family can finish, with toilets, shelters and the nearest MRT marked before you go.',
+  title: { absolute: 'Hikelah! Easy Singapore trails for families' },
+  description: SITE_DESCRIPTION,
+  alternates: { canonical: '/' },
 };
 
 // Rebuild the page at most once an hour; the trail list changes rarely.
@@ -162,6 +165,7 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+      <JsonLd data={websiteJsonLd()} />
     </div>
   );
 }

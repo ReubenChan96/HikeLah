@@ -2,11 +2,16 @@ import type { Metadata } from 'next';
 import Script from 'next/script';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Hikelah!',
-  description: 'Discover Singapore hiking trails',
+  metadataBase: new URL(SITE_URL),
+  // Pages set a short title; the template adds the site name.
+  title: { default: SITE_NAME, template: `%s — ${SITE_NAME}` },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  openGraph: { siteName: SITE_NAME, locale: 'en_SG', type: 'website' },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

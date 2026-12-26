@@ -7,7 +7,7 @@ import { trailMetadata } from '@/lib/trailMetadata';
 const display = Baloo_2({ subsets: ['latin'], weight: ['600', '700', '800'], variable: '--font-display' });
 
 export const metadata: Metadata = {
-  title: 'Useful Links — Hikelah!',
+  title: 'Useful links',
   description:
     'Checked, official links for a family walk in Singapore: weather, closures, guided walks, wildlife tips and a guide for every Hikelah trail.',
 };

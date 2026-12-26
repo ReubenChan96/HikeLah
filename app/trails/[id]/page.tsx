@@ -17,6 +17,9 @@ import NearbyAttractions from '@/components/NearbyAttractions';
 import { attractionsNearTrail } from '@/lib/attractionSource';
 import { datasetUpdatedMonth } from '@/lib/openDataSources';
 import { guideLabel, linkSource } from '@/lib/usefulLinks';
+import { summarise } from '@/lib/site';
+import { trailJsonLd } from '@/lib/structuredData';
+import JsonLd from '@/components/JsonLd';
 
 const getTrail = cache((id: number) =>
   prisma.trail.findUnique({ where: { id } })
@@ -31,7 +34,12 @@ export const revalidate = 3600;
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const trail = await getTrail(parseInt(id));
-  return { title: trail ? `${trail.name} — Hikelah!` : 'Trail Not Found' };
+  if (!trail) return { title: 'Trail not found', robots: { index: false } };
+  return {
+    title: trail.name,
+    description: summarise(trail.description),
+    alternates: { canonical: `/trails/${trail.id}` },
+  };
 }
 
 const DIFFICULTY_CLASSES: Record<string, string> = {
@@ -83,6 +91,7 @@ export default async function TrailPage({ params }: Props) {
 
   return (
     <div>
+      <JsonLd data={trailJsonLd(trail, mapPoint, heroImage)} />
       {/* Breadcrumb */}
       <div className="container mx-auto px-4 mb-2">
         <nav aria-label="breadcrumb">

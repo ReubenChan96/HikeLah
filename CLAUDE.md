@@ -41,6 +41,7 @@ app/                        → Next.js App Router pages (server components by d
   trails/[id]/page.tsx      → Trail detail: hero, stats, map, weather widget
   map/page.tsx              → Redirects to /explore (the old map page)
   about-me/page.tsx
+  sitemap.ts / robots.ts    → /sitemap.xml (pages + open trails, hourly) and /robots.txt
   useful-links/page.tsx    → Useful links: grouped, checked links (lib/usefulLinks.ts) + a guide for every trail
   api/
     trails/route.ts         → GET /api/trails → prisma.trail.findMany()
@@ -79,6 +80,8 @@ lib/
   openDataSources.ts        → Map data credit on /explore, from opendata-sources.json
   nearbyAttractions.ts      → Picks the attractions near a trail's NParks lines (pure, tested)
   attractionSource.ts       → Server only: reads attractions.geojson and our trails' lines once
+  site.ts                   → SITE_URL (NEXT_PUBLIC_SITE_URL), name, description, absoluteUrl, summarise
+  structuredData.ts         → schema.org JSON-LD: WebSite (home), TouristAttraction (trail pages)
   usefulLinks.ts            → /useful-links groups, who publishes a link (official or not), trail guide list
 scripts/
   opendata.mjs              → check / build commands for the open data pipeline
