@@ -45,6 +45,7 @@ app/                        → Next.js App Router pages (server components by d
   api/
     trails/route.ts         → GET /api/trails → prisma.trail.findMany()
     trail-tracks/route.ts   → Static: our trails' lines only, cut from the NParks Tracks GeoJSON at build
+    routes/route.ts         → Static: linked routes (line, gaps, stops, km), traced at build
 components/                 → React components ('use client' where interactivity needed)
   Navbar.tsx                → Mobile toggle via useState
   Footer.tsx                → Dynamic year
@@ -63,6 +64,9 @@ lib/
   explore.ts                → Builds ExploreTrail (what the list and map need) from a Trail + metadata
   trailNavigation.ts        → Google Maps URLs: start place per trail, curated routes, pin placement
   trailTracks.ts            → Links NParks track lines to our trails by park name; simplifies them
+  routes.ts                 → Linked routes: the walks people do, as stops (docs/routes.md)
+  routeGraph.ts             → Repairs the NParks lines into one walkable network; shortest paths
+  buildRoutes.ts            → Traces each route stop to stop into one line with distance and gaps
   geo.ts / sheet.ts         → Line simplification and bounds; bottom sheet stops
   weather.ts                → Weather icon, nearest forecast area, time formatting
   gmaps.ts / useGoogleMap.ts → Typed one-time Google Maps loader and map hook

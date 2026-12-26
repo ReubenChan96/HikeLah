@@ -13,6 +13,7 @@ import BottomSheet from './BottomSheet';
 import ExploreMap, { type MapInsets } from './ExploreMap';
 import TrailListItem from './TrailListItem';
 import TrailPreview from './TrailPreview';
+import type { RouteSummary } from '@/lib/buildRoutes';
 
 interface ExploreViewProps {
   trails: ExploreTrail[];
@@ -43,6 +44,12 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
   const [selectedId, setSelectedId] = useState<number | null>(initialTrailId);
   const [snap, setSnap] = useState<SheetSnap>(initialTrailId !== null ? 'half' : 'peek');
   const [trailLines, setTrailLines] = useState<Record<string, Bounds>>({});
+  // Linked routes (lib/routes.ts): a trail with one is framed by its route.
+  const [routes, setRoutes] = useState<{ byTrail: Record<string, RouteSummary>; bounds: Record<string, Bounds> }>({
+    byTrail: {},
+    bounds: {},
+  });
+  const framing = useMemo(() => ({ ...trailLines, ...routes.bounds }), [trailLines, routes.bounds]);
   const [userLocation, setUserLocation] = useState<LatLng | null>(null);
   const [locating, setLocating] = useState<Locating>('idle');
   const [showPaths, setShowPaths] = useState(true);
@@ -231,12 +238,13 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
           visibleIds={visibleIds}
           pins={pins}
           selected={selected}
-          trailLines={trailLines}
+          trailLines={framing}
           insets={insets}
           userLocation={userLocation}
           showPaths={showPaths}
           onSelect={select}
           onTrailLines={setTrailLines}
+          onRoutes={(byTrail, bounds) => setRoutes({ byTrail, bounds })}
         />
         <div className="absolute right-3 top-3">
           <button
@@ -255,7 +263,7 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
 
       <BottomSheet snap={snap} onSnap={setSnap} header={header} toolbar={toolbar} label="Trails">
         {selected ? (
-          <TrailPreview trail={selected} away={away(selected.id)} />
+          <TrailPreview trail={selected} away={away(selected.id)} route={routes.byTrail[selected.name] ?? null} />
         ) : (
           <>
             {ordered.length > 0 ? (
