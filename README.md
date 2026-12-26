@@ -1,31 +1,90 @@
-# HikeLah
+# Hikelah!
 
-A Singapore trail finder for families, young parents and anyone curious about
-the island's trails. Live at https://hike-lah.vercel.app.
+A community app for walking in Singapore, made for families, young parents and
+anyone curious about the island's trails. Paths, stations, weather and closures
+sit on different websites; Hikelah puts what you need for one walk in one place.
 
-Built with Next.js (App Router), TypeScript, Tailwind CSS, Prisma and Supabase,
-deployed on Vercel. Trail lines come from NParks data on data.gov.sg.
+Find a trail on the map, see which MRT exit to use, what's along the way and
+whether today is a good day to go, then hand off to Google Maps for directions.
+
+Hikelah is an independent project, not a government service.
+
+**Live:** https://hikelah.vercel.app
+
+## How it works
+
+| Part | What it uses |
+| --- | --- |
+| Web app | Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS |
+| Trails | Supabase Postgres (`trails` table) through Prisma; photos and guide links in `public/data/trail-metadata.json` |
+| Maps | Google Maps JavaScript API, with our own trail lines and routes on top |
+| Paths, MRT exits, toilets, water, playgrounds, heritage trees, attractions | Open data from data.gov.sg, built into `public/data/` (`docs/opendata.md` lists the datasets, `opendata-sources.json` their dates) |
+| Weather | Real-time readings from data.gov.sg, called server-side by `/api/weather` |
+| Closures | Typed in by hand from each park's notices, with dates and links (`docs/closures.md`) |
+| Hosting | Vercel (push to `main` deploys); PostHog for analytics and error tracking |
+
+`CLAUDE.md` has the full architecture: every page, API route and `lib/` module.
 
 ## Run it locally
 
+You need Node 22 (`.nvmrc`) and the values in `.env.example`.
+
 ```bash
-cp .env.example .env   # fill in DATABASE_URL and GOOGLE_MAPS_API_KEY
+cp .env.example .env   # fill in DATABASE_URL and GOOGLE_MAPS_API_KEY at least
 npm ci
 npm run dev            # http://localhost:3000
 ```
 
-## Before you open a pull request
+Without a reachable database the home page still loads, and /explore shows the
+"something went wrong" page.
 
-```bash
-npm run check          # lint, typecheck and unit tests
-npm run build
-```
+| Command | What it does |
+| --- | --- |
+| `npm run check` | Lint, typecheck and unit tests. Run before every pull request. |
+| `npm run build` | Production build |
+| `npm test` | Unit tests only (Vitest, `tests/`) |
+| `npm run data:check` | Has data.gov.sg published a newer version of a dataset we use? |
+| `npm run data:build` | Rebuild the open data files in `public/data/` |
 
-CI runs the same checks on every pull request. Merging to `main` deploys the
-live site.
+## Making a change
 
-## Where things are
+1. Branch from `main` and open a pull request.
+2. CI runs lint, typecheck, tests and a build. Vercel builds a preview (behind
+   your Vercel login).
+3. Merge to `main`. Vercel deploys to production in a few minutes.
 
-- `CLAUDE.md`: architecture, conventions and the Claude Code agent team.
-- `docs/database.md`: migrations and planned schema changes.
-- `docs/discovery/`: user research, competitors and open data.
+Database changes, trail descriptions included, go through Prisma migrations,
+never `prisma db push` (see `docs/database.md`). Read `docs/voice.md` before
+changing any words a visitor sees; a test checks them.
+
+## When something goes wrong
+
+- **Bad deploy:** in Vercel, open the project's Deployments, pick the last good
+  production deployment and choose **Instant Rollback**. Then fix forward with a
+  pull request.
+- **A page shows "We lost the path for a moment":** read the error reference on
+  the page, then look it up in Vercel's runtime logs or PostHog error tracking.
+- **"max clients reached" from the database:** the Supabase pooler is full.
+  `lib/prisma.ts` keeps one connection per server; `DATABASE_URL` should use
+  Supabase's transaction pooler (port 6543, `?pgbouncer=true&connection_limit=1`).
+- **A trail shows an old closure, or misses one:** edit `lib/closures.ts`
+  (`docs/closures.md` lists the pages to check).
+
+## What runs on its own
+
+| Job | When | Where |
+| --- | --- | --- |
+| Open data check | Mondays 10 am SGT | `.github/workflows/opendata-refresh.yml` opens a PR when a dataset changes |
+| Keep Supabase awake | Mondays and Thursdays | `.github/workflows/keep-supabase-alive.yml`; needs two repository secrets (`docs/database.md`) |
+
+## More
+
+- `CLAUDE.md`: architecture, conventions and the Claude Code agent team (`.claude/agents/`)
+- `docs/database.md`: migrations, keeping the database awake, Row Level Security
+- `docs/opendata.md`, `docs/routes.md`, `docs/closures.md`, `docs/photos.md`: where the trail data and photos come from
+- `docs/voice.md`: how the app talks
+- `docs/discovery/` and `docs/product/`: research, and the first one-pager
+
+Hikelah contains information from data.gov.sg datasets published by NParks, LTA,
+NEA and the Singapore Tourism Board, used under the terms of the
+[Singapore Open Data Licence](https://data.gov.sg/open-data-licence).
