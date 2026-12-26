@@ -590,20 +590,8 @@ export function buildTrees(raw) {
   return { type: 'FeatureCollection', features: out };
 }
 
-/** Added and removed heritage trees by HT number, for the pull request. */
-export function diffTrees(before, after) {
-  const index = fc => new Map((fc?.features ?? []).map(f => [`${f.properties.ht} ${f.properties.name}`.trim(), JSON.stringify(f)]));
-  const a = index(before);
-  const b = index(after);
-  return {
-    linesBefore: a.size,
-    linesAfter: b.size,
-    added: [...b.keys()].filter(k => !a.has(k)).sort(),
-    removed: [...a.keys()].filter(k => !b.has(k)).sort(),
-    changed: [...b.keys()].filter(k => a.has(k) && a.get(k) !== b.get(k)).sort(),
-    unit: 'Trees',
-  };
-}
+/** Added, removed and changed heritage trees by HT number, for the pull request. */
+export const diffTrees = (before, after) => diffPoints(before, after, p => `${p.ht} ${p.name}`.trim(), 'Trees');
 
 /** NParks' facility classes with their counts, and which ones HikeLah shows. */
 export function facilityClassesMarkdown(classes) {
