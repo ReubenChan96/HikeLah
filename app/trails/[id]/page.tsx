@@ -20,6 +20,8 @@ import { attractionsNearTrail } from '@/lib/attractionSource';
 import { placesAlongTrail } from '@/lib/placesSource';
 import NParksFacilities from '@/components/NParksFacilities';
 import HeritageTrees from '@/components/HeritageTrees';
+import NatureNotes from '@/components/NatureNotes';
+import { natureNote } from '@/lib/natureNotes';
 import { mrtNearTrail } from '@/lib/mrtSource';
 import FromTheMrt from '@/components/FromTheMrt';
 import { datasetUpdatedMonth } from '@/lib/openDataSources';
@@ -300,6 +302,8 @@ export default async function TrailPage({ params }: Props) {
               </div>
               <NParksFacilities counts={along?.counts ?? null} updated={datasetUpdatedMonth('facilities')} />
             </section>
+
+            <NatureNotes note={natureNote(trail.name)} />
 
             <HeritageTrees trees={along?.trees ?? []} updated={datasetUpdatedMonth('trees')} />
 
