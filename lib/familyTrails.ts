@@ -35,12 +35,6 @@ function hasRealImage(meta: TrailMeta | undefined): boolean {
   return trailImage(meta) !== null;
 }
 
-// Closures come from the database and from NParks' notices (lib/closures.ts),
-// never from the free-text header in trail-metadata.json.
-function isClosed(trail: Trail, now: Date): boolean {
-  return hasClosure(trail, now);
-}
-
 /** Basic, open, short, paved-or-casual trails with toilets and a real photo. */
 export function isFamilyFriendly(trail: Trail, meta: TrailMeta | undefined, now: Date = new Date()): boolean {
   return (
@@ -49,7 +43,7 @@ export function isFamilyFriendly(trail: Trail, meta: TrailMeta | undefined, now:
     trail.toilets &&
     trail.lengthKm !== null &&
     trail.lengthKm <= FAMILY_MAX_KM &&
-    !isClosed(trail, now) &&
+    !hasClosure(trail, now) &&
     hasRealImage(meta)
   );
 }
@@ -68,17 +62,24 @@ export function formatDuration(hours: number | null): string | null {
 }
 
 /**
- * Picks up to `limit` family-friendly trails. Trails with a shelter come
- * first (shade and somewhere to sit matter with kids), then shorter ones.
+ * Picks up to `limit` family-friendly trails, easiest day out first: ones a
+ * stroller can manage, then ones with a shelter for shade and rest, then
+ * shorter ones. A trail with any section closed today is never picked.
  */
 export function pickFamilyTrails(
   trails: Trail[],
   metaByName: Record<string, TrailMeta>,
   limit = 3,
+  now: Date = new Date(),
 ): FamilyTrail[] {
   return trails
-    .filter(t => isFamilyFriendly(t, metaByName[t.name]))
-    .sort((a, b) => Number(b.shelters) - Number(a.shelters) || (a.lengthKm ?? 0) - (b.lengthKm ?? 0))
+    .filter(t => isFamilyFriendly(t, metaByName[t.name], now))
+    .sort(
+      (a, b) =>
+        Number(b.wheelchairAccess) - Number(a.wheelchairAccess) ||
+        Number(b.shelters) - Number(a.shelters) ||
+        (a.lengthKm ?? 0) - (b.lengthKm ?? 0),
+    )
     .slice(0, limit)
     .map(t => ({
       id: t.id,
@@ -101,6 +102,6 @@ export function countTrailFacts(trails: Trail[], now: Date = new Date()): TrailF
     stepFree: count(t => t.wheelchairAccess),
     dogFriendly: count(t => t.dogFriendly),
     withMRT: count(t => Boolean(t.nearestMRT?.trim())),
-    withClosures: count(t => isClosed(t, now)),
+    withClosures: count(t => hasClosure(t, now)),
   };
 }

@@ -1,5 +1,6 @@
 import type { Trail, TrailMeta } from '@/types/trail';
 import type { LatLng } from '@/lib/geo';
+import { closureLevel, type ClosureLevel } from '@/lib/closures';
 import { buildCardClasses, buildPills, trailImage } from '@/lib/buildTrailData';
 import { formatDuration } from '@/lib/familyTrails';
 import { levelOf, type Level } from '@/lib/levels';
@@ -14,7 +15,7 @@ export interface ExploreTrail {
   name: string;
   href: string;
   image: string | null;
-  /** "Partially Closed", "Recommended by Hikelah", or empty. */
+  /** "Closed", "Section closed", "Recommended by Hikelah", or empty. */
   note: string;
   closed: boolean;
   level: Level | null;
@@ -43,16 +44,18 @@ export function trailFacilities(trail: Trail): string[] {
   ].filter((f): f is string => Boolean(f));
 }
 
-export function buildExploreTrail(trail: Trail, meta: TrailMeta | undefined): ExploreTrail {
+const CLOSURE_NOTE: Record<ClosureLevel, string> = { none: '', part: 'Section closed', whole: 'Closed' };
+
+export function buildExploreTrail(trail: Trail, meta: TrailMeta | undefined, now: Date = new Date()): ExploreTrail {
   const storedPoint = trail.lat !== null && trail.lng !== null ? { lat: trail.lat, lng: trail.lng } : null;
-  const closed = !trail.isActive;
+  const closure = closureLevel(trail, now);
   return {
     id: trail.id,
     name: trail.name,
     href: `/trails/${trail.id}`,
     image: trailImage(meta),
-    note: closed ? 'Closed' : meta?.headerSubtext?.trim() ?? '',
-    closed,
+    note: CLOSURE_NOTE[closure] || (meta?.headerSubtext?.trim() ?? ''),
+    closed: closure === 'whole',
     level: levelOf(trail.difficulty),
     distance: trail.lengthKm !== null ? `${trail.lengthKm} km` : null,
     duration: formatDuration(trail.estimatedHours),

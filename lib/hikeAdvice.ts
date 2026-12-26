@@ -1,3 +1,5 @@
+import type { ClosureLevel } from '@/lib/closures';
+
 // Turns NEA conditions near a trail into one answer: should I hike it today?
 // Pure, so every rule is tested in tests/hikeAdvice.test.ts.
 //
@@ -146,12 +148,16 @@ export function hikeAdvice(c: HikeConditions): HikeAdvice {
   return { verdict, headline: HEADLINES[verdict], reasons };
 }
 
-/** A closed trail overrides the weather. */
-export function withClosure(advice: HikeAdvice, closedReason: string | null | undefined): HikeAdvice {
-  if (!closedReason) return advice;
-  return {
-    verdict: 'wait',
-    headline: 'This trail is closed',
-    reasons: [closedReason],
-  };
+/**
+ * A trail that is shut end to end overrides the weather. When only part of it
+ * is shut you can still go, so the weather stands and the closure is a reminder.
+ */
+export function withClosure(advice: HikeAdvice, closure: ClosureLevel, reason?: string | null): HikeAdvice {
+  if (closure === 'whole') {
+    return { verdict: 'wait', headline: 'This trail is closed', reasons: reason ? [reason] : [] };
+  }
+  if (closure === 'part') {
+    return { ...advice, reasons: [...advice.reasons, 'Part of this trail is closed. Check the closure notice on this page first.'] };
+  }
+  return advice;
 }

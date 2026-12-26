@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { prisma } from '@/lib/prisma';
 import { trailMetadata } from '@/lib/trailMetadata';
-import { currentClosures } from '@/lib/closures';
+import { closureLevel, currentClosures } from '@/lib/closures';
 import TrailClosures from '@/components/TrailClosures';
 import PhotoCredit from '@/components/PhotoCredit';
 
@@ -84,10 +84,7 @@ export default async function TrailPage({ params }: Props) {
   const level = levelOf(trail.difficulty);
 
   const closures = currentClosures(trail.name);
-  const sectionClosed = Boolean(trail.closureReason) || closures.some(c => c.kind === 'closed');
-  // Closures come from the database and lib/closures.ts; a "closed" label in
-  // trail-metadata.json is ignored so it can't contradict them.
-  const badgeText = /closed/i.test(meta.headerSubtext ?? '') ? '' : meta.headerSubtext;
+  const closure = closureLevel(trail);
 
   return (
     <div>
@@ -115,17 +112,17 @@ export default async function TrailPage({ params }: Props) {
           <div aria-hidden="true" className="h-full w-full bg-gradient-to-br from-brand-deep to-brand-mid" />
         )}
         <div className="absolute bottom-0 left-0 right-0 px-8 pb-6 flex flex-col gap-2">
-          {!trail.isActive ? (
+          {closure === 'whole' ? (
             <span className="inline-block self-start px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-red-600 bg-opacity-90 text-white">
               Trail Closed
             </span>
-          ) : sectionClosed ? (
+          ) : closure === 'part' ? (
             <span className="inline-block self-start px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-amber-600 bg-opacity-90 text-white">
               Section closed
             </span>
-          ) : badgeText ? (
+          ) : meta.headerSubtext ? (
             <span className="inline-block self-start px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-brand-light bg-opacity-90 text-white">
-              {badgeText}
+              {meta.headerSubtext}
             </span>
           ) : null}
           <h1 className="text-white text-3xl md:text-5xl font-extrabold drop-shadow-lg">{trail.name}</h1>
@@ -360,7 +357,8 @@ export default async function TrailPage({ params }: Props) {
                 lat={mapPoint?.lat ?? null}
                 lng={mapPoint?.lng ?? null}
                 regionKey={regionKey}
-                closedReason={trail.closureReason}
+                closure={closure}
+                closureReason={trail.closureReason}
               />
             </section>
           </div>
