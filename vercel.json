@@ -1,6 +1,9 @@
 {
   "framework": "nextjs",
   "ci": {
+    "bootstrapping": {
+      "installEnv": {}
+    },
     "tasks": [
       {
         "name": "build",
