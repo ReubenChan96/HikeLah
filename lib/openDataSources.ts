@@ -9,9 +9,13 @@ interface OpenDataSources {
 
 const sources = rawSources as OpenDataSources;
 
+// The datasets drawn as map lines. Tourist Attractions has its own credit on
+// the trail page (components/NearbyAttractions.tsx).
+const MAP_LINE_DATASETS = ['tracks', 'loops'];
+
 /** "NParks Tracks and Park Connector Loop accessed on 25 December 2026" */
-export function openDataCredit(data: OpenDataSources = sources): string {
-  const names = Object.values(data.datasets).map(d => d.name);
+export function openDataCredit(data: OpenDataSources = sources, keys = MAP_LINE_DATASETS): string {
+  const names = Object.entries(data.datasets).filter(([k]) => keys.includes(k)).map(([, d]) => d.name);
   const joined = names.length > 1
     ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
     : names[0] ?? 'NParks';
@@ -19,4 +23,13 @@ export function openDataCredit(data: OpenDataSources = sources): string {
     day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
   });
   return `${joined} accessed on ${date}`;
+}
+
+/** "June 2018": the month data.gov.sg says a dataset was last updated, or null. */
+export function datasetUpdatedMonth(key: string, data: OpenDataSources = sources): string | null {
+  const at = data.datasets[key]?.lastUpdatedAt;
+  if (!at) return null;
+  const date = new Date(at);
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'Asia/Singapore' });
 }

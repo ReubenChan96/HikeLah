@@ -1,6 +1,8 @@
 // Pure transforms from raw data.gov.sg GeoJSON to the files HikeLah serves.
 // No network or file access here, so every step can be unit tested
 // (tests/opendata.test.ts).
+
+import { cleanName, DROP, RENAME } from './attractionFixes.mjs';
 //
 // What was done by hand in May 2024, read from the git history
 // (NParksTracks_w_Name.geojson -> public/data/merged-NParks-tracks.geojson):
@@ -128,10 +130,40 @@ export function pointOf(feature) {
 
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', rsquo: "'", lsquo: "'", rdquo: '"', ldquo: '"', ndash: '-', mdash: '-', hellip: '...' };
 
+// Windows-1252's characters in 0x80-0x9F, by code point, for fixMojibake.
+const CP1252 = new Map([
+  [0x20ac, 0x80], [0x201a, 0x82], [0x0192, 0x83], [0x201e, 0x84], [0x2026, 0x85], [0x2020, 0x86],
+  [0x2021, 0x87], [0x02c6, 0x88], [0x2030, 0x89], [0x0160, 0x8a], [0x2039, 0x8b], [0x0152, 0x8c],
+  [0x017d, 0x8e], [0x2018, 0x91], [0x2019, 0x92], [0x201c, 0x93], [0x201d, 0x94], [0x2022, 0x95],
+  [0x2013, 0x96], [0x2014, 0x97], [0x02dc, 0x98], [0x2122, 0x99], [0x0161, 0x9a], [0x203a, 0x9b],
+  [0x0153, 0x9c], [0x017e, 0x9e], [0x0178, 0x9f],
+]);
+
+/**
+ * Repairs UTF-8 text that was read as Windows-1252 somewhere upstream, which
+ * is how STB's file spells "Singapore's" as "Singaporeâ€™s". Text that isn't
+ * like that comes back unchanged.
+ */
+export function fixMojibake(text) {
+  if (!/[ÂÃâ][\u0080-\u00bf\u0152-\u2122]/.test(text)) return text;
+  const bytes = [];
+  for (const ch of text) {
+    const c = ch.codePointAt(0);
+    if (c < 0x100) bytes.push(c);
+    else if (CP1252.has(c)) bytes.push(CP1252.get(c));
+    else return text;
+  }
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(bytes));
+  } catch {
+    return text;
+  }
+}
+
 /** Plain text from STB's HTML snippets: tags dropped, entities decoded, spaces tidied. */
 export function plainText(html) {
   if (html === undefined || html === null) return '';
-  return String(html)
+  return fixMojibake(String(html))
     .replace(/<br\s*\/?>|<\/p>|<\/li>/gi, ' ')
     .replace(/<[^>]*>/g, '')
     .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
@@ -262,22 +294,26 @@ export function buildLoops(loopsRaw) {
 
 /**
  * STB Tourist Attractions -> one Point per attraction with the few fields the
- * trail page shows. Drops rows with no name or a location outside Singapore,
- * and repeats of the same name within 50 m. Sorted by name, so a rebuild of
- * the same data gives the same file.
+ * trail page shows. Cleans STB's page titles into place names and applies the
+ * corrections in attractionFixes.mjs (closed, moved and renamed places). Drops
+ * rows with no name or a location outside Singapore, and repeats of the same
+ * name within 500 m. Sorted by name, so a rebuild of the same data gives the
+ * same file.
  */
-export function buildAttractions(raw) {
+export function buildAttractions(raw, { drop = DROP, rename = RENAME } = {}) {
   const seen = new Map();
   for (const f of raw.features) {
     const p = f.properties ?? {};
-    const name = plainText(field(p, 'PAGETITLE') ?? field(p, 'NAME') ?? field(p, 'Name'));
+    const cleaned = cleanName(plainText(field(p, 'PAGETITLE') ?? field(p, 'NAME') ?? field(p, 'Name')));
     const point = pointOf(f);
-    if (!name || !point || !inSingapore(point)) continue;
+    if (!cleaned || cleaned in drop || !point || !inSingapore(point)) continue;
+    const fix = rename[cleaned] ?? {};
+    const name = fix.name ?? cleaned;
     const [lng, lat] = roundPoint(point);
     const key = name.toLowerCase();
     const dupe = seen.get(key);
-    if (dupe && Math.hypot(dupe.lng - lng, dupe.lat - lat) * METRES_PER_DEGREE < 50) continue;
-    const summary = plainText(field(p, 'META_DESCRIPTION')) || plainText(field(p, 'OVERVIEW'));
+    if (dupe && Math.hypot(dupe.lng - lng, dupe.lat - lat) * METRES_PER_DEGREE < 500) continue;
+    const summary = fix.summary ?? (plainText(field(p, 'META_DESCRIPTION')) || plainText(field(p, 'OVERVIEW')));
     const postal = plainText(field(p, 'POSTALCODE'));
     const address = plainText(field(p, 'ADDRESS'));
     seen.set(dupe ? `${key}@${lng},${lat}` : key, {
