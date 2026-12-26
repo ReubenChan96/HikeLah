@@ -4,6 +4,7 @@ const links = [
   { href: '/explore', label: 'Explore trails' },
   { href: '/useful-links', label: 'Useful links' },
   { href: '/about-me', label: 'About' },
+  { href: '/about-me#measuring', label: 'What we measure' },
 ];
 
 export default function Footer() {

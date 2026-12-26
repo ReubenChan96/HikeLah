@@ -9,6 +9,7 @@ import { trailPin } from '@/lib/trailNavigation';
 import { haversineKm } from '@/lib/weather';
 import { PEEK_PX, shownHeight, type SheetSnap } from '@/lib/sheet';
 import { TRAIL_LINE_STYLES } from '@/lib/trailLines';
+import { track } from '@/lib/analytics';
 import BottomSheet from './BottomSheet';
 import ExploreMap, { type MapInsets } from './ExploreMap';
 import TrailListItem from './TrailListItem';
@@ -129,7 +130,9 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
   }, [selectedId, clearSelection]);
 
   function toggleFilter(value: string) {
-    setFilters(current => (current.includes(value) ? current.filter(f => f !== value) : [...current, value]));
+    const next = filters.includes(value) ? filters.filter(f => f !== value) : [...filters, value];
+    setFilters(next);
+    if (next.length > 0) track('trails_filtered', { filters: next, results: filterTrails(trails, next).length });
   }
 
   function locate() {

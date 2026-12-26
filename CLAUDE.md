@@ -84,6 +84,7 @@ lib/
   openDataSources.ts        → Map data credit on /explore, from opendata-sources.json
   nearbyAttractions.ts      → Picks the attractions near a trail's NParks lines (pure, tested)
   attractionSource.ts       → Server only: reads attractions.geojson and our trails' lines once
+  analytics.ts              → Every PostHog event we send, typed; PostHog options; who gets counted (docs/measurement.md)
   site.ts                   → SITE_URL (NEXT_PUBLIC_SITE_URL), name, description, absoluteUrl, summarise
   structuredData.ts         → schema.org JSON-LD: WebSite (home), TouristAttraction (trail pages)
   usefulLinks.ts            → /useful-links groups, who publishes a link, trail guide list
@@ -93,6 +94,7 @@ scripts/
 tests/                      → Vitest unit tests for lib/ (fixtures in tests/fixtures.ts)
 docs/
   database.md               → Migrations, planned schema changes, RLS note
+  measurement.md            → What we measure and why: the outcome metric and the question each event answers
   photos.md                 → Where trail photos come from, licences, how to add one
   discovery/                → Research, competitor and data findings (discovery agents write here)
 types/
@@ -138,7 +140,7 @@ Maps are styled in code (`lib/mapStyle.ts`). Do not add a `mapId` to a map: Goog
 Required in `.env`:
 - `DATABASE_URL` — PostgreSQL connection string (Supabase)
 - `GOOGLE_MAPS_API_KEY` — used server-side in `app/map/page.tsx` and `app/trails/[id]/page.tsx`
-- `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN`, `NEXT_PUBLIC_POSTHOG_HOST` — PostHog analytics
+- `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` — PostHog analytics; only the site at `SITE_URL` sends anything (`lib/analytics.ts`)
 
 Optional:
 - `DATA_GOV_SG_API_KEY` — data.gov.sg API key (sent as `x-api-key`). Weather works without it at 6 requests per 10 s; a production key raises that to 30. Server-side only, never `NEXT_PUBLIC_`.
