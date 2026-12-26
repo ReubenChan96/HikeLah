@@ -57,7 +57,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       # Passive scan: it browses the site and inspects responses; it sends no attacks.
-      - uses: zaproxy/action-baseline@v0.15.0
+      # Pinned to the v0.15.0 commit: third-party actions run with this repo's token,
+      # so a moved tag could run different code.
+      - uses: zaproxy/action-baseline@de8ad967d3548d44ef623df22cf95c3b0baf8b25 # v0.15.0
         with:
           target: https://hikelah.vercel.app
           rules_file_name: .zap/rules.tsv
