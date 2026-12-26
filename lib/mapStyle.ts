@@ -72,6 +72,7 @@ export const MAP_STYLES: google.maps.MapTypeStyle[] = [
   paint('transit.line', 'geometry', '#d9cdb0'),
   paint('transit.station', 'geometry', MAP_BASE.open),
   off('transit.station.airport', 'geometry'),
+  off('transit.station.airport', 'labels.icon'),
   off('transit.station.bus', 'labels'),
 
   paint('water', 'geometry.fill', MAP_BASE.water),

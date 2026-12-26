@@ -83,9 +83,9 @@ export function pathLineOptions(type: string | null | undefined, weight: number)
   return {
     ...line,
     icons: [{
-      icon: { path: 'M -1,0 1,0', strokeColor: colour, strokeOpacity: 1, strokeWeight: weight, scale: 3 },
+      icon: { path: 'M -1,0 1,0', strokeColor: colour, strokeOpacity: 1, strokeWeight: 1, scale: 2.5 },
       offset: '0',
-      repeat: '5px',
+      repeat: '6px',
     }],
   };
 }

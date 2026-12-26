@@ -23,6 +23,7 @@ const DETAIL_ZOOM = 14;
 
 // Nothing picked, whole island on screen: the path network is a quiet backdrop.
 const OVERVIEW_OPACITY = 0.45;
+const PATH_WEIGHT = 1.5;
 // Higher draws on top. The chosen trail sits above all of these (lib/trailOverlay.ts).
 const LAYER = { paths: 1, tracks: 2, routes: 3 };
 
@@ -190,16 +191,11 @@ export default function ExploreMap({
       const names = trailsOf(feature);
       const type = String(feature.getProperty('type') ?? '');
       const inChosen = selected !== null && names.includes(selected.name);
-      // Paths NParks closes to walkers (mostly bike trails) never look like part of the walk.
-      if (type === BIKE_ONLY) {
-        return {
-          visible: selected ? inChosen : names.some(name => visibleNames.has(name)),
-          ...pathLineOptions(type, 1.5),
-          zIndex: LAYER.tracks,
-        };
-      }
-      if (selected) {
-        return { visible: inChosen && routeTrails.has(selected.name), ...pathLineOptions(type, 1.5), zIndex: LAYER.tracks };
+      const backdrop = type === BIKE_ONLY || (selected !== null && routeTrails.has(selected.name));
+      if (selected || backdrop) {
+        // With "Park paths" on, the path layer already draws these. Bike-only
+        // paths always count as backdrop, so they never look like part of a walk.
+        return { visible: inChosen && backdrop && !showPaths, ...pathLineOptions(type, PATH_WEIGHT), zIndex: LAYER.tracks };
       }
       return {
         visible: names.some(name => visibleNames.has(name) && !routeTrails.has(name)),
@@ -209,7 +205,7 @@ export default function ExploreMap({
         zIndex: LAYER.tracks,
       };
     });
-  }, [map, trails, visibleIds, selected, routeTrails]);
+  }, [map, trails, visibleIds, selected, routeTrails, showPaths]);
 
   // The chosen trail, over everything else.
   const selectedName = selected?.name ?? null;
@@ -330,14 +326,14 @@ export default function ExploreMap({
     // Far out, one quiet colour. Close up, each kind of path in its own look.
     const overview = new maps.Data();
     overview.setStyle({
-      ...pathLineOptions('Footpath', 1.5),
+      ...pathLineOptions('Footpath', PATH_WEIGHT),
       strokeOpacity: OVERVIEW_OPACITY,
       zIndex: LAYER.paths,
       clickable: false,
     });
     const detail = new maps.Data();
     detail.setStyle(feature => ({
-      ...pathLineOptions(String(feature.getProperty('type') ?? ''), 1.5),
+      ...pathLineOptions(String(feature.getProperty('type') ?? ''), PATH_WEIGHT),
       zIndex: LAYER.paths,
       clickable: false,
     }));
