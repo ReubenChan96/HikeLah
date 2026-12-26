@@ -75,6 +75,7 @@ components/                 → React components ('use client' where interactivi
 lib/
   prisma.ts                 → Singleton PrismaClient (globalForPrisma pattern)
   buildTrailData.ts         → Derives CSS filter classes and pill labels from DB fields
+  facilities.ts             → Which facilities a trail has, and which nobody has checked yet
   regions.ts                → The only place that reads the five region columns
   levels.ts                 → Basic / Intermediate / Advanced: the only place that reads the difficulty column (docs/levels.md)
   filters.ts                → Explore filter groups; OR within a group, AND across groups
