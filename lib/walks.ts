@@ -26,7 +26,7 @@ export interface Walk {
 
 const TREETOP_TIPS = [
   'The TreeTop Walk is closed on Mondays (except public holidays), and last entry is 4:45pm.',
-  "Skip the bridge if you're pregnant, afraid of heights or with young children.",
+  "Skip the bridge if you're pregnant, have a heart condition, are afraid of heights or have young children with you.",
 ];
 
 export const WALKS: Walk[] = [
@@ -48,7 +48,7 @@ export const WALKS: Walk[] = [
     km: 5.8,
     hours: 2,
     shape: 'loop',
-    about: 'Boardwalks along the southern shore on the way out, and the wide Lornie Trail back.',
+    about: 'Boardwalks along the southern shore on the way out, and the Lornie Trail back.',
     tips: ["It's the longest Basic walk here, so bring snacks for small legs."],
     way: { route: 'macritchie-chemperai' },
   },
@@ -70,8 +70,8 @@ export const WALKS: Walk[] = [
     km: 11,
     hours: 4,
     shape: 'loop',
-    about: 'All the way around the reservoir, with a tower to climb instead of the bridge. A good pick on a Monday.',
-    tips: ['Start early, so the open stretch by the golf course is behind you before midday.'],
+    about: 'All the way around the reservoir, passing Jelutong Tower instead of the bridge. A good pick on a Monday.',
+    tips: ['Carry water for the whole way round, and start early to beat the midday heat.'],
     way: { route: 'macritchie-jelutong' },
   },
   {
@@ -82,7 +82,7 @@ export const WALKS: Walk[] = [
     hours: 4.5,
     shape: 'one-way',
     about: 'Over the TreeTop Walk and out the far side of the forest. Once past the bridge there are few ways out, and you finish far from where you started.',
-    tips: [...TREETOP_TIPS, 'From the end, King Albert Park MRT is about another 1.2 km on foot.'],
+    tips: [...TREETOP_TIPS, 'The nearest station to the end is King Albert Park MRT, more than 1 km away.'],
     way: { route: 'macritchie-rifle-range' },
   },
   {
