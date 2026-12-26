@@ -61,6 +61,7 @@ components/                 → React components ('use client' where interactivi
   NavigateButtons.tsx       → Directions / route / send links into Google Maps (explore + trail page)
   TrailMap.tsx              → Google Maps mini-map for trail detail page
   WeatherWidget.tsx         → "Should you hike today?" card: calls /api/weather, shows verdict, readings, forecast
+  PhotoCredit.tsx           → Author, date and licence under a trail photo (docs/photos.md)
   NearbyAttractions.tsx     → Trail page: nearest STB attractions, numbered like the TrailMap pins
 lib/
   prisma.ts                 → Singleton PrismaClient (globalForPrisma pattern)
@@ -92,6 +93,7 @@ scripts/
 tests/                      → Vitest unit tests for lib/ (fixtures in tests/fixtures.ts)
 docs/
   database.md               → Migrations, planned schema changes, RLS note
+  photos.md                 → Where trail photos come from, licences, how to add one
   discovery/                → Research, competitor and data findings (discovery agents write here)
 types/
   trail.ts                  → Trail, TrailMeta, TrailSighting, TrailCardData interfaces
