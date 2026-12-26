@@ -20,8 +20,8 @@ both sides of a road. `lib/routeGraph.ts` joins them:
 | Gap | a stop the network can't reach, or only by a long detour: straight line | 6x a path |
 
 After repair: about 500 pieces, the biggest about 290 km. Each route reports
-`bridgedMetres` (bridges and gaps), and the map draws gaps faint, so holes in
-the data stay visible rather than hidden.
+`bridgedMetres` (bridges and gaps), and the map draws gaps of 30 m or more as
+dots on the chosen trail, so holes in the data stay visible rather than hidden.
 
 ## Adding or fixing a route
 

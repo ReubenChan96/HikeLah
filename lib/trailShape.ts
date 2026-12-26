@@ -1,0 +1,58 @@
+import { boundsOf, type Bounds, type Position } from '@/lib/geo';
+import { routesByTrail, type RouteCollection } from '@/lib/buildRoutes';
+import { BIKE_ONLY } from '@/lib/trailLines';
+import type { TrailTrackCollection } from '@/lib/trailTracks';
+import { haversineKm } from '@/lib/weather';
+
+/** What to draw for one trail: its linked route if it has one, or else its park's paths. */
+export interface TrailShape {
+  isRoute: boolean;
+  lines: Position[][];
+  /** Straight links where the map data has a hole big enough to see. */
+  gaps: Position[][];
+  /** A route's named stops, in walking order. */
+  stops: { name: string; at: Position }[];
+}
+
+// Shorter holes are paths that stop at a kerb: marking them would only add specks.
+const MIN_GAP_KM = 0.03;
+
+function lineKm(line: Position[]): number {
+  let km = 0;
+  for (let i = 1; i < line.length; i++) km += haversineKm(line[i - 1][1], line[i - 1][0], line[i][1], line[i][0]);
+  return km;
+}
+
+/** Null when we have no lines for the trail, so it shows as a pin only. */
+export function trailShape(
+  trail: string,
+  tracks: TrailTrackCollection | null,
+  routes: RouteCollection | null,
+): TrailShape | null {
+  const route = routes ? routesByTrail(routes.routes)[trail] : undefined;
+  if (route && routes) {
+    const shape: TrailShape = {
+      isRoute: true,
+      lines: [],
+      gaps: [],
+      stops: route.stops.map(({ name, at }) => ({ name, at })),
+    };
+    for (const { properties, geometry } of routes.features) {
+      if (properties.trail !== trail || properties.id !== route.id) continue;
+      if (geometry.type === 'LineString') shape.lines.push(geometry.coordinates);
+      if (geometry.type === 'MultiLineString') {
+        shape.gaps.push(...geometry.coordinates.filter(line => lineKm(line) >= MIN_GAP_KM));
+      }
+    }
+    return shape;
+  }
+  // Paths NParks closes to walkers keep their own look, even inside the park.
+  const lines = (tracks?.features ?? [])
+    .filter(f => f.properties.trails.includes(trail) && f.properties.type !== BIKE_ONLY)
+    .flatMap(f => f.geometry.coordinates);
+  return lines.length > 0 ? { isRoute: false, lines, gaps: [], stops: [] } : null;
+}
+
+export function shapeBounds(shape: TrailShape): Bounds | null {
+  return boundsOf(shape.lines.flat());
+}

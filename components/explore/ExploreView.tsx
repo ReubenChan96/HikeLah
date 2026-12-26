@@ -8,7 +8,7 @@ import { formatDistanceAway, sortByDistance, type ExploreTrail } from '@/lib/exp
 import { trailPin } from '@/lib/trailNavigation';
 import { haversineKm } from '@/lib/weather';
 import { PEEK_PX, shownHeight, type SheetSnap } from '@/lib/sheet';
-import { TRAIL_LINE_STYLES } from '@/lib/trailLines';
+import MapKey from '@/components/MapKey';
 import BottomSheet from './BottomSheet';
 import ExploreMap, { type MapInsets } from './ExploreMap';
 import TrailListItem from './TrailListItem';
@@ -246,6 +246,13 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
           onTrailLines={setTrailLines}
           onRoutes={(byTrail, bounds) => setRoutes({ byTrail, bounds })}
         />
+        <details className="group absolute left-3 top-3 max-w-[calc(100%-10.5rem)]">
+          <summary className="inline-flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-brand-dark shadow-md ring-1 ring-black/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-dark [&::-webkit-details-marker]:hidden">
+            <i className="fas fa-layer-group" aria-hidden="true" />
+            Map key
+          </summary>
+          <MapKey links paths className="mt-2 space-y-1.5 rounded-2xl bg-white p-3 shadow-md ring-1 ring-black/5" />
+        </details>
         <div className="absolute right-3 top-3">
           <button
             type="button"
@@ -283,16 +290,6 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
                   Clear filters
                 </button>
               </div>
-            )}
-            {showPaths && (
-              <ul className="flex flex-wrap gap-x-4 gap-y-1 px-4 pt-2 text-xs text-ink/80" aria-label="Park path colours">
-                {TRAIL_LINE_STYLES.map(style => (
-                  <li key={style.label} className="flex items-center gap-1.5">
-                    <span className="inline-block h-1 w-4 rounded" style={{ background: style.colour }} aria-hidden="true" />
-                    {style.label}
-                  </li>
-                ))}
-              </ul>
             )}
             <p className="px-4 pb-6 pt-2 text-[11px] leading-snug text-gray-500">
               Map lines contain information from {openDataCredit()} from data.gov.sg under the

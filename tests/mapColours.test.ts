@@ -1,0 +1,101 @@
+import { describe, expect, it } from 'vitest';
+import { MAP_BASE, MAP_LABELS, MAP_STYLES } from '@/lib/mapStyle';
+import {
+  EDGE_COLOUR,
+  pathLineOptions,
+  PLACE_COLOUR,
+  SUGGESTED_LINK,
+  suggestedLinkStyle,
+  TRAIL_LINE,
+  TRAIL_LINE_STYLES,
+  YOU_COLOUR,
+} from '@/lib/trailLines';
+import { contrast, difference, VISION } from './colour';
+
+// The rules in docs/map-colours.md. If one of these fails after a colour
+// change, the new colour is hard to see on the map for someone.
+
+const visions = Object.keys(VISION);
+const fills = Object.entries(MAP_BASE);
+const worst = (a: string, b: string) => Math.min(...visions.map(v => difference(a, b, v)));
+
+describe('colour maths', () => {
+  it('matches published reference values', () => {
+    expect(contrast('#000000', '#ffffff')).toBeCloseTo(21, 1);
+    expect(contrast('#767676', '#ffffff')).toBeCloseTo(4.54, 2);
+    expect(difference('#ffffff', '#000000')).toBeCloseTo(100, 0);
+    expect(difference('#123456', '#123456')).toBe(0);
+  });
+});
+
+describe('lines and pins against the base map', () => {
+  it.each(fills)('the trail stands out from %s at 3:1 or better', (_, fill) => {
+    expect(contrast(TRAIL_LINE.colour, fill)).toBeGreaterThanOrEqual(3);
+  });
+
+  it.each(fills)('suggested links stand out from %s at 3:1 or better', (_, fill) => {
+    expect(contrast(SUGGESTED_LINK.colour, fill)).toBeGreaterThanOrEqual(3);
+  });
+
+  it.each(TRAIL_LINE_STYLES.map(s => [s.label, s.colour] as const))('%s stands out from every fill', (_, colour) => {
+    for (const [, fill] of fills) expect(contrast(colour, fill)).toBeGreaterThanOrEqual(3);
+  });
+
+  it('keeps roads quieter than the faintest line we draw', () => {
+    const faintest = Math.min(...TRAIL_LINE_STYLES.map(s => contrast(s.colour, MAP_BASE.land)));
+    for (const road of [MAP_BASE.road, MAP_BASE.expressway]) {
+      expect(contrast(road, MAP_BASE.land)).toBeLessThan(faintest / 2);
+    }
+  });
+
+  it('gives every pin an edge that shows', () => {
+    for (const colour of [TRAIL_LINE.colour, YOU_COLOUR, PLACE_COLOUR]) {
+      expect(contrast(colour, EDGE_COLOUR)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+});
+
+describe('telling things apart without full colour vision', () => {
+  it.each(visions)('the trail never blends into a road, a park or water (%s)', vision => {
+    for (const [, fill] of fills) expect(difference(TRAIL_LINE.colour, fill, vision)).toBeGreaterThanOrEqual(20);
+  });
+
+  it('things drawn with the same pattern differ clearly in colour', () => {
+    const lines = [
+      { label: TRAIL_LINE.label, colour: TRAIL_LINE.colour, pattern: 'solid' },
+      { label: SUGGESTED_LINK.label, colour: SUGGESTED_LINK.colour, pattern: 'dots' },
+      ...TRAIL_LINE_STYLES,
+    ];
+    for (const [i, a] of lines.entries()) {
+      for (const b of lines.slice(i + 1)) {
+        if (a.pattern === b.pattern) expect(worst(a.colour, b.colour), `${a.label} / ${b.label}`).toBeGreaterThanOrEqual(15);
+      }
+    }
+  });
+
+  it('your location and a trail pin, both plain dots, differ clearly', () => {
+    expect(worst(YOU_COLOUR, TRAIL_LINE.colour)).toBeGreaterThanOrEqual(15);
+  });
+
+  it('draws each pattern the key promises', () => {
+    for (const { types, pattern } of TRAIL_LINE_STYLES) {
+      const options = pathLineOptions(types[0], 1.5);
+      expect(Boolean(options.icons)).toBe(pattern !== 'solid');
+      expect(options.strokeOpacity).toBe(pattern === 'dashes' ? 0 : 1);
+    }
+    expect(suggestedLinkStyle().strokeOpacity).toBe(0);
+    expect(suggestedLinkStyle().icons).toHaveLength(1);
+  });
+});
+
+describe('labels', () => {
+  it.each(Object.entries(MAP_LABELS))('%s names are readable at 4.5:1', (_, { colour, on }) => {
+    expect(contrast(colour, MAP_BASE[on])).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('keeps shop, hotel and road number icons off the map', () => {
+    for (const featureType of ['poi', 'road']) {
+      expect(MAP_STYLES).toContainEqual({ featureType, elementType: 'labels.icon', stylers: [{ visibility: 'off' }] });
+    }
+  });
+});

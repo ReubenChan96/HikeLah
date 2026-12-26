@@ -59,7 +59,8 @@ components/                 → React components ('use client' where interactivi
   explore/BottomSheet.tsx   → Draggable sheet with peek/half/full stops on phones
   explore/TrailPreview.tsx  → Selected trail: stats, Google Maps buttons, facilities
   NavigateButtons.tsx       → Directions / route / send links into Google Maps (explore + trail page)
-  TrailMap.tsx              → Google Maps mini-map for trail detail page
+  TrailMap.tsx              → Trail page map: the trail's line, its stops and nearby attractions
+  MapKey.tsx                → What each map line and pin means, drawn from lib/trailLines.ts
   WeatherWidget.tsx         → "Should you hike today?" card: calls /api/weather, shows verdict, readings, forecast
   NearbyAttractions.tsx     → Trail page: nearest STB attractions, numbered like the TrailMap pins
 lib/
@@ -73,6 +74,8 @@ lib/
   routes.ts                 → Linked routes: the walks people do, as stops (docs/routes.md)
   routeGraph.ts             → Repairs the NParks lines into one walkable network; shortest paths
   buildRoutes.ts            → Traces each route stop to stop into one line with distance and gaps
+  trailLines.ts / mapStyle.ts → Every map colour and pattern; the base map (docs/map-colours.md)
+  trailShape.ts / trailOverlay.ts → What to draw for a chosen trail, and how, on both maps
   geo.ts / sheet.ts         → Line simplification and bounds; bottom sheet stops
   weather.ts                → Weather icon, distance, time formatting
   nea.ts                    → Parsers for NEA's data.gov.sg real-time APIs (station readings, 2-hour, 24-hour)
@@ -92,6 +95,7 @@ scripts/
 tests/                      → Vitest unit tests for lib/ (fixtures in tests/fixtures.ts)
 docs/
   database.md               → Migrations, planned schema changes, RLS note
+  map-colours.md            → Rules for map colours and patterns
   discovery/                → Research, competitor and data findings (discovery agents write here)
 types/
   trail.ts                  → Trail, TrailMeta, TrailSighting, TrailCardData interfaces
@@ -121,7 +125,7 @@ Boolean fields for region (`north`, `south`, `east`, `west`, `central`, read onl
 
 Maps load once per page through `loadGoogleMaps()` in `lib/gmaps.ts`; components use the `useGoogleMap()` hook in `lib/useGoogleMap.ts`, which is Strict Mode safe and typed with `@types/google.maps`. Never use `next/script` inside client components for Google Maps — it causes hydration issues.
 
-Maps are styled in code (`lib/mapStyle.ts`). Do not add a `mapId` to a map: Google then ignores the `styles` array, which is why markers use `google.maps.Marker`. Track line colours and the map legend share `lib/trailLines.ts`.
+Maps are styled in code (`lib/mapStyle.ts`). Do not add a `mapId` to a map: Google then ignores the `styles` array, which is why markers use `google.maps.Marker`. Every line and pin colour lives in `lib/trailLines.ts` and the key (`components/MapKey.tsx`) draws from it. Read `docs/map-colours.md` before changing a map colour; `tests/mapColours.test.ts` checks contrast and colour blindness.
 
 ### CSP
 

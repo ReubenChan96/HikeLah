@@ -1,43 +1,79 @@
-// HikeLah's custom Google Maps style, restored from commit 6b78c88.
-// Applies only to maps created without a mapId.
+/**
+ * HikeLah's base map: an old paper trail map. Parchment land, sage parks and
+ * soft water stay; roads are pale ribbons in the same family, and shop, hotel
+ * and road-number icons are off, so the only strong colours on the map are
+ * ours (lib/trailLines.ts). docs/map-colours.md has the reasoning and
+ * tests/mapColours.test.ts checks every line and label against these fills.
+ */
+export const MAP_BASE = {
+  land: '#ebe3cd',
+  open: '#e2d8b8',
+  park: '#b9c48f',
+  water: '#b9d6d0',
+  road: '#f7f1e1',
+  expressway: '#d8c7a3',
+} as const;
+
+/** Label colour, and the fill it sits on. */
+export const MAP_LABELS = {
+  place: { colour: '#523735', on: 'land' },
+  road: { colour: '#6b5a4c', on: 'road' },
+  sight: { colour: '#6b5a4c', on: 'land' },
+  park: { colour: '#33501a', on: 'park' },
+  water: { colour: '#3a5c58', on: 'water' },
+} as const satisfies Record<string, { colour: string; on: keyof typeof MAP_BASE }>;
+
+const LABEL_HALO = '#f5f1e6';
+const ROAD_EDGE = '#e0d5bb';
+const EXPRESSWAY_EDGE = '#c9b68e';
+
+const off = (featureType: string, elementType: string): google.maps.MapTypeStyle => ({
+  featureType,
+  elementType,
+  stylers: [{ visibility: 'off' }],
+});
+const paint = (featureType: string, elementType: string, color: string): google.maps.MapTypeStyle => ({
+  featureType,
+  elementType,
+  stylers: [{ color }],
+});
+
+// Applies only to maps created without a mapId. Later rules win.
 export const MAP_STYLES: google.maps.MapTypeStyle[] = [
-  { elementType: 'geometry', stylers: [{ color: '#ebe3cd' }] },
-  { elementType: 'labels.text.fill', stylers: [{ color: '#523735' }] },
-  { elementType: 'labels.text.stroke', stylers: [{ color: '#f5f1e6' }] },
-  { featureType: 'administrative', elementType: 'geometry.stroke', stylers: [{ color: '#c9b2a6' }] },
-  { featureType: 'administrative.land_parcel', elementType: 'geometry.stroke', stylers: [{ color: '#dcd2be' }] },
-  { featureType: 'administrative.land_parcel', elementType: 'labels', stylers: [{ visibility: 'off' }] },
-  { featureType: 'administrative.land_parcel', elementType: 'labels.text.fill', stylers: [{ color: '#ae9e90' }] },
-  { featureType: 'landscape.natural', elementType: 'geometry', stylers: [{ color: '#dfd2ae' }] },
-  { featureType: 'poi', elementType: 'geometry', stylers: [{ color: '#dfd2ae' }] },
-  { featureType: 'poi', elementType: 'labels.text.fill', stylers: [{ color: '#93817c' }] },
-  { featureType: 'poi.business', elementType: 'geometry.fill', stylers: [{ visibility: 'off' }] },
-  { featureType: 'poi.government', elementType: 'geometry.fill', stylers: [{ visibility: 'off' }] },
-  { featureType: 'poi.medical', elementType: 'geometry.fill', stylers: [{ visibility: 'off' }] },
-  { featureType: 'poi.medical', elementType: 'labels.icon', stylers: [{ visibility: 'off' }] },
-  { featureType: 'poi.medical', elementType: 'labels.text', stylers: [{ visibility: 'off' }] },
-  { featureType: 'poi.park', elementType: 'geometry.fill', stylers: [{ color: '#a5b076' }] },
-  { featureType: 'poi.park', elementType: 'labels.text.fill', stylers: [{ color: '#447530' }] },
-  { featureType: 'poi.place_of_worship', stylers: [{ visibility: 'off' }] },
-  { featureType: 'poi.place_of_worship', elementType: 'labels.icon', stylers: [{ visibility: 'off' }] },
-  { featureType: 'poi.school', elementType: 'geometry.fill', stylers: [{ visibility: 'off' }] },
-  { featureType: 'poi.school', elementType: 'geometry.stroke', stylers: [{ visibility: 'off' }] },
-  { featureType: 'poi.school', elementType: 'labels.icon', stylers: [{ visibility: 'off' }] },
-  { featureType: 'poi.school', elementType: 'labels.text', stylers: [{ visibility: 'off' }] },
-  { featureType: 'road', elementType: 'geometry', stylers: [{ color: '#f5f1e6' }] },
-  { featureType: 'road.arterial', elementType: 'geometry', stylers: [{ color: '#fdfcf8' }] },
-  { featureType: 'road.highway', elementType: 'geometry', stylers: [{ color: '#f8c967' }] },
-  { featureType: 'road.highway', elementType: 'geometry.stroke', stylers: [{ color: '#e9bc62' }] },
-  { featureType: 'road.highway.controlled_access', elementType: 'geometry', stylers: [{ color: '#e98d58' }] },
-  { featureType: 'road.highway.controlled_access', elementType: 'geometry.stroke', stylers: [{ color: '#db8555' }] },
-  { featureType: 'road.local', elementType: 'labels', stylers: [{ visibility: 'off' }] },
-  { featureType: 'road.local', elementType: 'labels.text.fill', stylers: [{ color: '#806b63' }] },
-  { featureType: 'transit.line', elementType: 'geometry', stylers: [{ color: '#dfd2ae' }] },
-  { featureType: 'transit.line', elementType: 'labels.text.fill', stylers: [{ color: '#8f7d77' }] },
-  { featureType: 'transit.line', elementType: 'labels.text.stroke', stylers: [{ color: '#ebe3cd' }] },
-  { featureType: 'transit.station', elementType: 'geometry', stylers: [{ color: '#dfd2ae' }] },
-  { featureType: 'transit.station.airport', elementType: 'geometry.fill', stylers: [{ visibility: 'off' }] },
-  { featureType: 'transit.station.airport', elementType: 'geometry.stroke', stylers: [{ visibility: 'off' }] },
-  { featureType: 'water', elementType: 'geometry.fill', stylers: [{ color: '#b9d3c2' }] },
-  { featureType: 'water', elementType: 'labels.text.fill', stylers: [{ color: '#92998d' }] },
+  paint('all', 'geometry', MAP_BASE.land),
+  paint('all', 'labels.text.fill', MAP_LABELS.place.colour),
+  paint('all', 'labels.text.stroke', LABEL_HALO),
+  paint('administrative', 'geometry.stroke', '#c9b2a6'),
+  paint('administrative.land_parcel', 'geometry.stroke', '#dcd2be'),
+  off('administrative.land_parcel', 'labels'),
+  paint('landscape.natural', 'geometry', MAP_BASE.open),
+
+  // Places: names of parks and sights only, no icons to compete with our pins.
+  off('poi', 'labels.icon'),
+  paint('poi', 'geometry', MAP_BASE.open),
+  paint('poi', 'labels.text.fill', MAP_LABELS.sight.colour),
+  ...['business', 'government', 'medical', 'place_of_worship', 'school', 'sports_complex'].flatMap(kind => [
+    off(`poi.${kind}`, 'geometry'),
+    off(`poi.${kind}`, 'labels'),
+  ]),
+  paint('poi.park', 'geometry.fill', MAP_BASE.park),
+  paint('poi.park', 'labels.text.fill', MAP_LABELS.park.colour),
+
+  // Roads: there to find your way, never the brightest thing on the map.
+  off('road', 'labels.icon'),
+  paint('road', 'geometry', MAP_BASE.road),
+  paint('road', 'geometry.stroke', ROAD_EDGE),
+  paint('road', 'labels.text.fill', MAP_LABELS.road.colour),
+  paint('road.highway', 'geometry', MAP_BASE.expressway),
+  paint('road.highway', 'geometry.stroke', EXPRESSWAY_EDGE),
+  off('road.local', 'labels'),
+
+  // MRT stations keep their icons: that's how families arrive.
+  paint('transit.line', 'geometry', '#d9cdb0'),
+  paint('transit.station', 'geometry', MAP_BASE.open),
+  off('transit.station.airport', 'geometry'),
+  off('transit.station.bus', 'labels'),
+
+  paint('water', 'geometry.fill', MAP_BASE.water),
+  paint('water', 'labels.text.fill', MAP_LABELS.water.colour),
 ];

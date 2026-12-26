@@ -1,9 +1,11 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useGoogleMap } from '@/lib/useGoogleMap';
 import { MAP_STYLES } from '@/lib/mapStyle';
-import { BIKE_ONLY, trailLineColour } from '@/lib/trailLines';
+import { BIKE_ONLY, EDGE_COLOUR, pathLineOptions, TRAIL_LINE, YOU_COLOUR } from '@/lib/trailLines';
+import { drawTrail, trailPinIcon } from '@/lib/trailOverlay';
+import { trailShape } from '@/lib/trailShape';
 import type { Bounds, LatLng } from '@/lib/geo';
 import { trailBounds, type TrailTrackCollection } from '@/lib/trailTracks';
 import { tilesInBounds, type PathCollection } from '@/lib/pathNetwork';
@@ -19,12 +21,10 @@ const PATHS_TILE_URL = '/api/paths/tiles';
 // From this zoom (a park or two on screen) the map swaps the overview for detail tiles.
 const DETAIL_ZOOM = 14;
 
-const COLOURS = {
-  pin: '#3D550C',
-  selected: '#D9480F',
-  line: '#4A7212',
-  you: '#1A73E8',
-};
+// Nothing picked, whole island on screen: the path network is a quiet backdrop.
+const OVERVIEW_OPACITY = 0.45;
+// Higher draws on top. The chosen trail sits above all of these (lib/trailOverlay.ts).
+const LAYER = { paths: 1, tracks: 2, routes: 3 };
 
 export interface MapInsets {
   top: number;
@@ -49,17 +49,6 @@ interface ExploreMapProps {
   onRoutes: (routes: Record<string, RouteSummary>, bounds: Record<string, Bounds>) => void;
 }
 
-function pinIcon(maps: typeof google.maps, selected: boolean): google.maps.Symbol {
-  return {
-    path: maps.SymbolPath.CIRCLE,
-    scale: selected ? 11 : 8,
-    fillColor: selected ? COLOURS.selected : COLOURS.pin,
-    fillOpacity: 1,
-    strokeColor: '#FFFFFF',
-    strokeWeight: selected ? 3 : 2,
-  };
-}
-
 function trailsOf(feature: google.maps.Data.Feature): string[] {
   const trails = feature.getProperty('trails');
   return Array.isArray(trails) ? trails.filter((t): t is string => typeof t === 'string') : [];
@@ -80,7 +69,8 @@ export default function ExploreMap({
   onRoutes,
 }: ExploreMapProps) {
   const [routeLayer, setRouteLayer] = useState<google.maps.Data | null>(null);
-  const [routeTrails, setRouteTrails] = useState<Set<string>>(new Set());
+  const [tracks, setTracks] = useState<TrailTrackCollection | null>(null);
+  const [routes, setRoutes] = useState<RouteCollection | null>(null);
   const onRoutesRef = useRef(onRoutes);
   onRoutesRef.current = onRoutes;
   const [map, setMap] = useState<google.maps.Map | null>(null);
@@ -124,6 +114,7 @@ export default function ExploreMap({
       .then((collection: TrailTrackCollection) => {
         if (cancelled) return;
         map.data.addGeoJson(collection);
+        setTracks(collection);
         onTrailLinesRef.current(trailBounds(collection));
       })
       .catch(err => console.error('Trail lines failed to load', err));
@@ -139,7 +130,7 @@ export default function ExploreMap({
     };
   }, [map]);
 
-  // Linked routes: one continuous line per walk, drawn over the park lines.
+  // Linked routes: one continuous line per walk, drawn over the park paths.
   useEffect(() => {
     const maps = mapsRef.current;
     if (!map || !maps) return;
@@ -149,7 +140,8 @@ export default function ExploreMap({
       .then(response => (response.ok ? response.json() : Promise.reject(new Error(`HTTP ${response.status}`))))
       .then((collection: RouteCollection) => {
         if (cancelled) return;
-        layer.addGeoJson({ type: collection.type, features: collection.features });
+        // Stops and gaps only show on the chosen trail, which trailOverlay draws.
+        layer.addGeoJson({ type: collection.type, features: collection.features.filter(f => f.properties.kind === 'route') });
         const byTrail = routesByTrail(collection.routes);
         const bounds: Record<string, Bounds> = {};
         for (const feature of collection.features) {
@@ -158,7 +150,7 @@ export default function ExploreMap({
           const box = boundsOf(feature.geometry.coordinates as Position[]);
           if (box) bounds[trail] = box;
         }
-        setRouteTrails(new Set(Object.keys(byTrail)));
+        setRoutes(collection);
         setRouteLayer(layer);
         onRoutesRef.current(byTrail, bounds);
       })
@@ -175,77 +167,61 @@ export default function ExploreMap({
     };
   }, [map]);
 
+  // With nothing chosen, every trail in the filters shows as one thin line.
   useEffect(() => {
-    const maps = mapsRef.current;
-    if (!routeLayer || !maps) return;
+    if (!routeLayer) return;
     const visibleNames = new Set(trails.filter(t => visibleIds.has(t.id)).map(t => t.name));
-    routeLayer.setStyle(feature => {
-      const trail = feature.getProperty('trail');
-      const kind = feature.getProperty('kind');
-      const isSelected = selected?.name === trail;
-      if (kind === 'stop') {
-        return {
-          visible: isSelected,
-          title: String(feature.getProperty('name') ?? ''),
-          zIndex: 5,
-          icon: {
-            path: maps.SymbolPath.CIRCLE,
-            scale: 5,
-            fillColor: '#FFFFFF',
-            fillOpacity: 1,
-            strokeColor: COLOURS.selected,
-            strokeWeight: 3,
-          },
-        };
-      }
-      const visible = isSelected || (!selected && visibleNames.has(String(trail)));
-      // A gap is a straight link where the map data has a hole: drawn faint.
-      const gap = kind === 'gap';
-      return {
-        visible,
-        strokeColor: isSelected ? COLOURS.selected : COLOURS.line,
-        strokeWeight: isSelected ? (gap ? 3 : 6) : gap ? 2 : 4,
-        strokeOpacity: gap ? 0.35 : 0.95,
-        zIndex: isSelected ? 4 : 3,
-      };
-    });
+    routeLayer.setStyle(feature => ({
+      visible: !selected && visibleNames.has(String(feature.getProperty('trail'))),
+      strokeColor: TRAIL_LINE.colour,
+      strokeWeight: 3,
+      strokeOpacity: 1,
+      zIndex: LAYER.routes,
+    }));
   }, [routeLayer, trails, visibleIds, selected]);
 
-  // Line colours follow the filters and the selected trail. A trail with a
-  // linked route shows the route instead of every path in its park.
+  // The same for trails without a linked route, which show their park's paths.
+  // Once a trail is chosen, only that park's other paths stay, as a backdrop.
+  const routeTrails = useMemo(() => new Set(Object.keys(routes ? routesByTrail(routes.routes) : {})), [routes]);
   useEffect(() => {
     if (!map) return;
     const visibleNames = new Set(trails.filter(t => visibleIds.has(t.id)).map(t => t.name));
     map.data.setStyle(feature => {
       const names = trailsOf(feature);
-      // Paths NParks closes to walkers (mostly bike trails) stay grey even on
-      // the selected trail, so they never read as part of the walk.
-      if (feature.getProperty('type') === BIKE_ONLY) {
-        const shown = selected ? names.includes(selected.name) : names.some(name => visibleNames.has(name));
-        return { visible: shown, strokeColor: trailLineColour(BIKE_ONLY), strokeWeight: 2.5, strokeOpacity: 0.9, zIndex: 2 };
-      }
-      if (names.length > 0 && names.every(name => routeTrails.has(name))) {
+      const type = String(feature.getProperty('type') ?? '');
+      const inChosen = selected !== null && names.includes(selected.name);
+      // Paths NParks closes to walkers (mostly bike trails) never look like part of the walk.
+      if (type === BIKE_ONLY) {
         return {
-          visible: Boolean(selected && names.includes(selected.name)),
-          strokeColor: COLOURS.line,
-          strokeWeight: 2,
-          strokeOpacity: 0.35,
-          zIndex: 2,
+          visible: selected ? inChosen : names.some(name => visibleNames.has(name)),
+          ...pathLineOptions(type, 1.5),
+          zIndex: LAYER.tracks,
         };
       }
-      if (selected && names.includes(selected.name)) {
-        return { strokeColor: COLOURS.selected, strokeWeight: 6, strokeOpacity: 0.95, zIndex: 3 };
+      if (selected) {
+        return { visible: inChosen && routeTrails.has(selected.name), ...pathLineOptions(type, 1.5), zIndex: LAYER.tracks };
       }
-      const visible = names.some(name => visibleNames.has(name));
       return {
-        visible,
-        strokeColor: COLOURS.line,
-        strokeWeight: selected ? 2.5 : 3.5,
-        strokeOpacity: selected ? 0.5 : 0.85,
-        zIndex: 2,
+        visible: names.some(name => visibleNames.has(name) && !routeTrails.has(name)),
+        strokeColor: TRAIL_LINE.colour,
+        strokeWeight: 2.5,
+        strokeOpacity: 1,
+        zIndex: LAYER.tracks,
       };
     });
   }, [map, trails, visibleIds, selected, routeTrails]);
+
+  // The chosen trail, over everything else.
+  const selectedName = selected?.name ?? null;
+  const chosen = useMemo(
+    () => (selectedName ? trailShape(selectedName, tracks, routes) : null),
+    [selectedName, tracks, routes],
+  );
+  useEffect(() => {
+    const maps = mapsRef.current;
+    if (!map || !maps || !chosen) return;
+    return drawTrail(maps, map, chosen);
+  }, [map, chosen]);
 
   // One pin per trail.
   useEffect(() => {
@@ -253,7 +229,7 @@ export default function ExploreMap({
     if (!map || !maps) return;
     const markers = markersRef.current;
     for (const trail of trails) {
-      const marker = new maps.Marker({ map, title: trail.name, icon: pinIcon(maps, false), visible: false });
+      const marker = new maps.Marker({ map, title: trail.name, icon: trailPinIcon(maps, 7), visible: false });
       marker.addListener('click', () => onSelectRef.current(trail.id));
       markers.set(trail.id, marker);
     }
@@ -263,18 +239,21 @@ export default function ExploreMap({
     };
   }, [map, trails]);
 
+  // Choosing one shrinks the rest. A chosen trail with a linked route shows
+  // its stops instead, so its pin steps aside.
+  const pinHidden = Boolean(chosen?.isRoute);
   useEffect(() => {
     const maps = mapsRef.current;
     if (!map || !maps) return;
     for (const [id, marker] of markersRef.current) {
       const pin = pins[id];
       const isSelected = selected?.id === id;
-      marker.setVisible(Boolean(pin) && (visibleIds.has(id) || isSelected));
+      marker.setVisible(Boolean(pin) && (isSelected ? !pinHidden : visibleIds.has(id)));
       if (pin) marker.setPosition(pin);
-      marker.setIcon(pinIcon(maps, isSelected));
+      marker.setIcon(trailPinIcon(maps, isSelected ? 10 : selected ? 5 : 7));
       marker.setZIndex(isSelected ? 10 : 1);
     }
-  }, [map, pins, visibleIds, selected]);
+  }, [map, pins, visibleIds, selected, pinHidden]);
 
   // Move the camera to the selected trail, keeping it clear of the sheet.
   const selectedId = selected?.id ?? null;
@@ -333,9 +312,9 @@ export default function ExploreMap({
       icon: {
         path: maps.SymbolPath.CIRCLE,
         scale: 7,
-        fillColor: COLOURS.you,
+        fillColor: YOU_COLOUR,
         fillOpacity: 1,
-        strokeColor: '#FFFFFF',
+        strokeColor: EDGE_COLOUR,
         strokeWeight: 3,
       },
     });
@@ -348,20 +327,20 @@ export default function ExploreMap({
   useEffect(() => {
     const maps = mapsRef.current;
     if (!map || !maps || !showPaths) return;
-    const styleFor = (opacity: number) => (feature: google.maps.Data.Feature): google.maps.Data.StyleOptions => {
-      const type = feature.getProperty('type');
-      return {
-        strokeColor: trailLineColour(typeof type === 'string' ? type : ''),
-        strokeWeight: 1.5,
-        strokeOpacity: opacity,
-        zIndex: 1,
-        clickable: false,
-      };
-    };
+    // Far out, one quiet colour. Close up, each kind of path in its own look.
     const overview = new maps.Data();
-    overview.setStyle(styleFor(0.45));
+    overview.setStyle({
+      ...pathLineOptions('Footpath', 1.5),
+      strokeOpacity: OVERVIEW_OPACITY,
+      zIndex: LAYER.paths,
+      clickable: false,
+    });
     const detail = new maps.Data();
-    detail.setStyle(styleFor(0.7));
+    detail.setStyle(feature => ({
+      ...pathLineOptions(String(feature.getProperty('type') ?? ''), 1.5),
+      zIndex: LAYER.paths,
+      clickable: false,
+    }));
     const requested = new Set<string>();
     let available: Set<string> | null = null;
     let cancelled = false;
