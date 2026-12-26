@@ -24,10 +24,10 @@ UPDATE "trails" SET "estimatedHours" = 6 WHERE "name" = 'Eastern Corridor';     
 UPDATE "trails" SET "estimatedHours" = 4.33 WHERE "name" = 'East Coast Park';           -- 13 km, was 3
 
 -- 4. Two MacRitchie walks that were too short in distance as well.
---    Both lengths and the TreeTop Walk's 3 to 4 hours are NParks' (Central
---    Catchment hiking page, checked 27 Dec 2026). MacRitchie's 4.5 hours is our
---    estimate: the same hills, 3 km longer. NParks says the TreeTop Walk isn't
---    suitable for young children, so it's no longer a casual walk.
+--    Lengths and times are NParks' (Central Catchment map: 4 to 5 hours and 3 to
+--    4 hours, checked 27 Dec 2026), stored as the middle of each range. NParks
+--    says the TreeTop Walk isn't suitable for young children, so it's no longer
+--    a casual walk.
 UPDATE "trails" SET "lengthKm" = 10.3, "estimatedHours" = 4.5
 WHERE "name" = 'MacRitchie Reservoir Trail';                                            -- was 7 km, 3 h
 UPDATE "trails" SET "lengthKm" = 7, "estimatedHours" = 3.5, "casualWalk" = false
