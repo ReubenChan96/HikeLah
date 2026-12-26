@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { RouteCollection } from '@/lib/buildRoutes';
+import type { RouteCollection, RouteSummary } from '@/lib/buildRoutes';
 import type { Position } from '@/lib/geo';
 import { BIKE_ONLY } from '@/lib/trailLines';
 import { shapeBounds, trailShape } from '@/lib/trailShape';
@@ -40,6 +40,14 @@ describe('trailShape', () => {
     expect(shape.isRoute).toBe(true);
     expect(shape.lines).toEqual([line([103.8, 1.3], [103.82, 1.32])]);
     expect(shape.stops.map(s => s.name)).toEqual(['Start', 'End']);
+  });
+
+  it('says where the walk starts, finishes or turns back', () => {
+    const tags = (walk: RouteSummary['shape']) =>
+      trailShape('A', tracks, { ...routes, routes: [{ ...routes.routes[0], shape: walk }] })!.stops.map(s => s.tag);
+    expect(tags('one-way')).toEqual(['Start', 'Finish']);
+    expect(tags('out-and-back')).toEqual(['Start', 'Turn back']);
+    expect(tags('loop')).toEqual(['Start and finish', null]);
   });
 
   it('marks holes you would notice and skips kerb-sized ones', () => {

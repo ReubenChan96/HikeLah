@@ -58,7 +58,9 @@ components/                 → React components ('use client' where interactivi
   explore/ExploreView.tsx   → Client: filters, selection, location; map + bottom sheet (side panel on lg)
   explore/ExploreMap.tsx    → Google Map: trail pins, trail lines, selected-trail highlight, park paths (on by default)
   explore/BottomSheet.tsx   → Draggable sheet with peek/half/full stops on phones
-  explore/TrailPreview.tsx  → Selected trail: stats, Google Maps buttons, facilities
+  explore/TrailPreview.tsx  → Selected trail's panel: photo, figures, closures, the walk stop by stop, facilities
+  explore/TrailDirections.tsx → The panel's bottom bar: directions to the start, or "Start walking" once you're there
+  LineIcon.tsx              → Hikelah's line icons
   explore/TrailListItem.tsx / TrailPhoto.tsx → A row in the list; a photo or a leaf tile
   NavigateButtons.tsx       → Directions / route / send links into Google Maps (explore + trail page)
   TrailMap.tsx              → Trail page map: the trail's line, its stops and nearby attractions
@@ -84,6 +86,7 @@ lib/
   routeGraph.ts             → Repairs the NParks lines into one walkable network; shortest paths
   buildRoutes.ts            → Traces each route stop to stop into one line with distance and gaps
   trailLines.ts / mapStyle.ts → Every map colour and pattern; the base map (docs/map-colours.md)
+  trailWalk.ts              → A linked route in words: summary, stops with distances, closures by stop
   trailShape.ts / trailOverlay.ts → What to draw for a chosen trail, and how, on both maps
   geo.ts / sheet.ts         → Line simplification and bounds; bottom sheet stops
   weather.ts / weatherQuery.ts → Weather icon, distance, time formatting; checks /api/weather's query

@@ -1,11 +1,18 @@
 import type { Trail, TrailMeta } from '@/types/trail';
 import type { LatLng } from '@/lib/geo';
-import { closureLevel, type ClosureLevel } from '@/lib/closures';
+import { closureLevel, currentClosures, type ClosureLevel } from '@/lib/closures';
 import { buildCardClasses, buildPills, trailImage } from '@/lib/buildTrailData';
 import { formatDuration } from '@/lib/familyTrails';
 import { haversineKm } from '@/lib/weather';
 import { TRAIL_TRACK_PARKS } from '@/lib/trailTracks';
 import { trailNavigation, trailPin, type TrailNavigation } from '@/lib/trailNavigation';
+
+export interface TrailClosure {
+  what: string;
+  detour: string | null;
+  /** The publisher's notice; none for a note typed into the database. */
+  sourceUrl: string | null;
+}
 
 // Everything the explore page (list + map) needs about one trail, built on
 // the server so the browser gets a small, ready-to-render list.
@@ -17,6 +24,8 @@ export interface ExploreTrail {
   /** "Closed", "Section closed", "Recommended by Hikelah", or empty. */
   note: string;
   closed: boolean;
+  /** Sections shut today, for the trail panel. */
+  closures: TrailClosure[];
   difficulty: string | null;
   distance: string | null;
   duration: string | null;
@@ -50,6 +59,15 @@ export function trailFacilities(trail: Trail): string[] {
   ].filter((f): f is string => Boolean(f));
 }
 
+function trailClosures(trail: Trail, now: Date): TrailClosure[] {
+  const listed = currentClosures(trail.name, now)
+    .filter(c => c.kind === 'closed')
+    .map(c => ({ what: c.what, detour: c.detour ?? null, sourceUrl: c.source.url }));
+  // As on the trail page: the database's own note shows when nothing else says why.
+  if (listed.length > 0 || !trail.closureReason) return listed;
+  return [{ what: `${trail.closureReason.trim().replace(/\.$/, '')}.`, detour: null, sourceUrl: null }];
+}
+
 const CLOSURE_NOTE: Record<ClosureLevel, string> = { none: '', part: 'Section closed', whole: 'Closed' };
 
 export function buildExploreTrail(trail: Trail, meta: TrailMeta | undefined, now: Date = new Date()): ExploreTrail {
@@ -63,6 +81,7 @@ export function buildExploreTrail(trail: Trail, meta: TrailMeta | undefined, now
     image: trailImage(meta),
     note: CLOSURE_NOTE[closure] || (meta?.headerSubtext?.trim() ?? ''),
     closed: closure === 'whole',
+    closures: trailClosures(trail, now),
     difficulty: trail.difficulty?.trim() || null,
     distance: trail.lengthKm !== null ? `${trail.lengthKm} km` : metaDistance,
     duration: formatDuration(trail.estimatedHours) ?? metaDuration,

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useGoogleMap } from '@/lib/useGoogleMap';
 import { MAP_STYLES } from '@/lib/mapStyle';
-import { BIKE_ONLY, EDGE_COLOUR, pathLineOptions, TRAIL_LINE, YOU_COLOUR } from '@/lib/trailLines';
+import { BIKE_ONLY, EDGE_COLOUR, pathLineOptions, trailLineOptions, YOU_COLOUR } from '@/lib/trailLines';
 import { drawTrail, trailPinIcon } from '@/lib/trailOverlay';
 import { trailShape } from '@/lib/trailShape';
 import type { Bounds, LatLng } from '@/lib/geo';
@@ -24,6 +24,8 @@ const DETAIL_ZOOM = 14;
 // Nothing picked, whole island on screen: the path network is a quiet backdrop.
 const OVERVIEW_OPACITY = 0.45;
 const PATH_WEIGHT = 1.5;
+// Trails you could choose. The chosen one is wider, with a white edge (lib/trailOverlay.ts).
+const TRAIL_WEIGHT = 5;
 // Higher draws on top. The chosen trail sits above all of these (lib/trailOverlay.ts).
 const LAYER = { paths: 1, tracks: 2, routes: 3 };
 
@@ -174,9 +176,7 @@ export default function ExploreMap({
     const visibleNames = new Set(trails.filter(t => visibleIds.has(t.id)).map(t => t.name));
     routeLayer.setStyle(feature => ({
       visible: !selected && visibleNames.has(String(feature.getProperty('trail'))),
-      strokeColor: TRAIL_LINE.colour,
-      strokeWeight: 3,
-      strokeOpacity: 1,
+      ...trailLineOptions(TRAIL_WEIGHT),
       zIndex: LAYER.routes,
     }));
   }, [routeLayer, trails, visibleIds, selected]);
@@ -199,9 +199,7 @@ export default function ExploreMap({
       }
       return {
         visible: names.some(name => visibleNames.has(name) && !routeTrails.has(name)),
-        strokeColor: TRAIL_LINE.colour,
-        strokeWeight: 2.5,
-        strokeOpacity: 1,
+        ...trailLineOptions(TRAIL_WEIGHT),
         zIndex: LAYER.tracks,
       };
     });
@@ -257,10 +255,10 @@ export default function ExploreMap({
   const selectedPin = selectedId !== null ? pins[selectedId] : null;
   useEffect(() => {
     if (!map || selectedId === null) return;
-    // Never pad away the whole map: keep at least 160px of it for the trail.
+    // Never pad away the whole map: keep at least 90px of it for the trail.
     const height = map.getDiv().offsetHeight;
-    const bottom = Math.max(0, Math.min(insets.bottom + 24, height - insets.top - 16 - 160));
-    const padding = { top: insets.top + 16, right: 24, bottom, left: 24 };
+    const bottom = Math.max(0, Math.min(insets.bottom + 20, height - insets.top - 16 - 90));
+    const padding = { top: insets.top + 16, right: 32, bottom, left: 32 };
     if (selectedBounds) {
       map.fitBounds(
         { south: selectedBounds.south, west: selectedBounds.west, north: selectedBounds.north, east: selectedBounds.east },

@@ -1,5 +1,5 @@
 import { boundsOf, type Bounds, type Position } from '@/lib/geo';
-import { routesByTrail, type RouteCollection } from '@/lib/buildRoutes';
+import { routesByTrail, type RouteCollection, type RouteSummary } from '@/lib/buildRoutes';
 import { BIKE_ONLY } from '@/lib/trailLines';
 import type { TrailTrackCollection } from '@/lib/trailTracks';
 import { haversineKm } from '@/lib/weather';
@@ -11,7 +11,20 @@ export interface TrailShape {
   /** Straight links where the map data has a hole big enough to see. */
   gaps: Position[][];
   /** A route's named stops, in walking order. */
-  stops: { name: string; at: Position }[];
+  stops: ShapeStop[];
+}
+
+export interface ShapeStop {
+  name: string;
+  at: Position;
+  /** Words on the map where the walk starts, finishes or turns back. */
+  tag: 'Start' | 'Finish' | 'Turn back' | 'Start and finish' | null;
+}
+
+function stopTag(shape: RouteSummary['shape'], index: number, count: number): ShapeStop['tag'] {
+  if (index === 0) return shape === 'loop' ? 'Start and finish' : 'Start';
+  if (index < count - 1 || shape === 'loop') return null;
+  return shape === 'out-and-back' ? 'Turn back' : 'Finish';
 }
 
 // Shorter holes are paths that stop at a kerb: marking them would only add specks.
@@ -35,7 +48,7 @@ export function trailShape(
       isRoute: true,
       lines: [],
       gaps: [],
-      stops: route.stops.map(({ name, at }) => ({ name, at })),
+      stops: route.stops.map(({ name, at }, i) => ({ name, at, tag: stopTag(route.shape, i, route.stops.length) })),
     };
     for (const { properties, geometry } of routes.features) {
       if (properties.trail !== trail || properties.id !== route.id) continue;

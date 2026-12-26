@@ -7,10 +7,12 @@ import { openDataCredit } from '@/lib/openDataSources';
 import { formatDistanceAway, sortByDistance, type ExploreTrail } from '@/lib/explore';
 import { trailPin } from '@/lib/trailNavigation';
 import { haversineKm } from '@/lib/weather';
-import { PEEK_PX, shownHeight, type SheetSnap } from '@/lib/sheet';
+import { LIST_STOPS, MAP_STRIP_PX, shownHeight, TRAIL_STOPS, type SheetSnap } from '@/lib/sheet';
+import { isAtStart } from '@/lib/trailWalk';
 import MapKey from '@/components/MapKey';
 import BottomSheet from './BottomSheet';
 import ExploreMap, { type MapInsets } from './ExploreMap';
+import TrailDirections from './TrailDirections';
 import TrailListItem from './TrailListItem';
 import TrailPreview from './TrailPreview';
 import type { RouteSummary } from '@/lib/buildRoutes';
@@ -51,6 +53,8 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
   });
   const framing = useMemo(() => ({ ...trailLines, ...routes.bounds }), [trailLines, routes.bounds]);
   const [userLocation, setUserLocation] = useState<LatLng | null>(null);
+  // The same, but only used to tell that someone has reached a trail's start.
+  const [here, setHere] = useState<LatLng | null>(null);
   const [locating, setLocating] = useState<Locating>('idle');
   const [showPaths, setShowPaths] = useState(true);
   const sheetAreaRef = useRef<HTMLDivElement>(null);
@@ -102,11 +106,13 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
       query.removeEventListener('change', update);
     };
   }, []);
+  const stops = selected ? TRAIL_STOPS : LIST_STOPS;
+  // An open trail leaves a strip of map on phones, so the map's buttons step aside.
+  const mapButtons = desktop || !selected || snap === 'peek';
   const insets = useMemo<MapInsets>(() => {
-    if (desktop || areaHeight === null) return { top: 64, bottom: desktop ? 0 : PEEK_PX };
-    // The sheet is the area's height minus the 3.5rem strip at the top.
-    return { top: 64, bottom: shownHeight(snap, areaHeight - 56) };
-  }, [desktop, areaHeight, snap]);
+    if (desktop || areaHeight === null) return { top: 64, bottom: desktop ? 0 : LIST_STOPS.peek };
+    return { top: mapButtons ? 64 : 24, bottom: shownHeight(snap, areaHeight - MAP_STRIP_PX, stops) };
+  }, [desktop, areaHeight, snap, stops, mapButtons]);
 
   const select = useCallback((id: number) => {
     setSelectedId(id);
@@ -128,6 +134,33 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
     return () => window.removeEventListener('keydown', onKey);
   }, [selectedId, clearSelection]);
 
+  // If they've already allowed location, notice when they're at the start. This never asks.
+  useEffect(() => {
+    if (selectedId === null || !navigator.permissions || !navigator.geolocation) return;
+    let cancelled = false;
+    navigator.permissions
+      .query({ name: 'geolocation' })
+      .then(permission => {
+        if (cancelled || permission.state !== 'granted') return;
+        navigator.geolocation.getCurrentPosition(
+          position => {
+            if (!cancelled) setHere({ lat: position.coords.latitude, lng: position.coords.longitude });
+          },
+          () => {},
+          { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 },
+        );
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedId]);
+
+  const selectedRoute = selected ? routes.byTrail[selected.name] ?? null : null;
+  const routeStart = selectedRoute?.stops[0]?.at;
+  const startPoint = routeStart ? { lat: routeStart[1], lng: routeStart[0] } : selected ? pins[selected.id] : null;
+  const arrived = isAtStart(here ?? userLocation, startPoint);
+
   function toggleFilter(value: string) {
     setFilters(current => (current.includes(value) ? current.filter(f => f !== value) : [...current, value]));
   }
@@ -148,18 +181,8 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
     );
   }
 
-  const header = selected ? (
-    <div className="flex items-center justify-between gap-2 px-4 pb-2">
-      <button
-        type="button"
-        onClick={clearSelection}
-        className="inline-flex min-h-10 items-center gap-2 rounded-full pr-3 font-semibold text-brand-dark hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-dark"
-      >
-        <i className="fas fa-arrow-left" aria-hidden="true" />
-        All trails
-      </button>
-    </div>
-  ) : (
+  // An open trail brings its own header: the photo, with the way back on it.
+  const header = selected ? null : (
     <div className="flex items-center justify-between gap-2 px-4 pb-2">
       <p className="text-lg font-bold text-ink">
         <span aria-live="polite">
@@ -230,7 +253,7 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
   );
 
   return (
-    <div className="relative h-[calc(100dvh-89px)] overflow-hidden lg:grid lg:grid-cols-[400px_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
+    <div className="relative h-[calc(100dvh-89px)] overflow-hidden lg:grid lg:grid-cols-[420px_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
       <div ref={sheetAreaRef} className="absolute inset-0 lg:relative lg:order-2">
         <ExploreMap
           apiKey={apiKey}
@@ -246,14 +269,14 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
           onTrailLines={setTrailLines}
           onRoutes={(byTrail, bounds) => setRoutes({ byTrail, bounds })}
         />
-        <details className="group absolute left-3 top-3 max-w-[calc(100%-10.5rem)]">
+        <details className={`group absolute left-3 top-3 max-w-[calc(100%-10.5rem)] ${mapButtons ? '' : 'hidden'}`}>
           <summary className="inline-flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-brand-dark shadow-md ring-1 ring-black/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-dark [&::-webkit-details-marker]:hidden">
             <i className="fas fa-layer-group" aria-hidden="true" />
             Map key
           </summary>
           <MapKey links paths className="mt-2 space-y-1.5 rounded-2xl bg-white p-3 shadow-md ring-1 ring-black/5" />
         </details>
-        <div className="absolute right-3 top-3">
+        <div className={`absolute right-3 top-3 ${mapButtons ? '' : 'hidden'}`}>
           <button
             type="button"
             onClick={() => setShowPaths(v => !v)}
@@ -268,9 +291,18 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
         </div>
       </div>
 
-      <BottomSheet snap={snap} onSnap={setSnap} header={header} toolbar={toolbar} label="Trails">
+      <BottomSheet
+        snap={snap}
+        onSnap={setSnap}
+        stops={stops}
+        header={header}
+        toolbar={toolbar}
+        footer={selected && <TrailDirections trail={selected} route={selectedRoute} arrived={arrived} />}
+        contentKey={selected ? `trail-${selected.id}` : 'list'}
+        label={selected ? selected.name : 'Trails'}
+      >
         {selected ? (
-          <TrailPreview trail={selected} away={away(selected.id)} route={routes.byTrail[selected.name] ?? null} />
+          <TrailPreview trail={selected} away={away(selected.id)} route={selectedRoute} onBack={clearSelection} />
         ) : (
           <>
             {ordered.length > 0 ? (

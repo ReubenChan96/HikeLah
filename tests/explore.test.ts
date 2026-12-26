@@ -55,7 +55,14 @@ describe('buildExploreTrail', () => {
     const during = buildExploreTrail(coney, meta, new Date('2027-01-10T04:00:00Z'));
     expect(during.note).toBe('Section closed');
     expect(during.closed).toBe(false);
+    expect(during.closures.length).toBeGreaterThan(0);
+    expect(during.closures[0].sourceUrl).toContain('https://');
     expect(buildExploreTrail(coney, meta, new Date('2027-04-01T04:00:00Z')).note).toBe('Recommended by Hikelah');
+  });
+
+  it("shows the database's own closure note when no notice is listed", () => {
+    const trail = buildExploreTrail(makeTrail({ closureReason: 'The bridge is out' }), meta);
+    expect(trail.closures).toEqual([{ what: 'The bridge is out.', detour: null, sourceUrl: null }]);
   });
 
   it('marks closed trails', () => {

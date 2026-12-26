@@ -138,7 +138,10 @@ export const TRAIL_ROUTES: Record<string, TrailRoute> = {
 
 export interface TrailNavigation {
   directionsUrl: string;
-  route: { label: string; url: string } | null;
+  /** Where the directions lead, in words. Null when it's a point on the map. */
+  startName: string | null;
+  /** `fromStart`: the route begins where the directions end, so it's what to open on arrival. */
+  route: { label: string; url: string; fromStart: boolean } | null;
 }
 
 export function trailNavigation(name: string, fallback: LatLng | null): TrailNavigation | null {
@@ -147,7 +150,8 @@ export function trailNavigation(name: string, fallback: LatLng | null): TrailNav
   const route = TRAIL_ROUTES[name];
   return {
     directionsUrl: directionsUrl(start),
-    route: route ? { label: route.label, url: routeUrl(route) } : null,
+    startName: typeof start === 'string' ? start.replace(/, Singapore$/, '') : null,
+    route: route ? { label: route.label, url: routeUrl(route), fromStart: route.origin === start } : null,
   };
 }
 

@@ -7,7 +7,7 @@ import type { RouteCollection } from '@/lib/buildRoutes';
 import type { LatLng } from '@/lib/geo';
 import { MAP_STYLES } from '@/lib/mapStyle';
 import { EDGE_COLOUR, PLACE_COLOUR, SUGGESTED_LINK, suggestedLinkStyle } from '@/lib/trailLines';
-import { drawTrail, trailPinIcon } from '@/lib/trailOverlay';
+import { drawTrail, mapTag, trailPinIcon } from '@/lib/trailOverlay';
 import { shapeBounds, trailShape, type TrailShape } from '@/lib/trailShape';
 import type { TrailTrackCollection } from '@/lib/trailTracks';
 
@@ -72,7 +72,7 @@ export default function TrailMap({ lat, lng, trailName, apiKey, places = [], mrt
 
       const bounds = new maps.LatLngBounds(position);
       const fit = () => {
-        map.fitBounds(bounds, 40);
+        map.fitBounds(bounds, 48);
         // Don't zoom in past street level when everything is close together.
         maps.event.addListenerOnce(map, 'idle', () => {
           if ((map.getZoom() ?? 15) > 16) map.setZoom(16);
@@ -101,17 +101,17 @@ export default function TrailMap({ lat, lng, trailName, apiKey, places = [], mrt
           position: link.exit,
           map,
           title: link.label,
-          label: { text: 'M', color: EDGE_COLOUR, fontSize: '11px', fontWeight: '700' },
           icon: {
             path: maps.SymbolPath.CIRCLE,
-            scale: 10,
+            scale: 6,
             fillColor: SUGGESTED_LINK.colour,
             fillOpacity: 1,
             strokeColor: EDGE_COLOUR,
             strokeWeight: 2,
           },
-          zIndex: 15,
+          zIndex: 14,
         });
+        mapTag(maps, map, link.exit, link.label, 'mrt');
       }
       places.forEach((place, i) => {
         const at = { lat: place.lat, lng: place.lng };

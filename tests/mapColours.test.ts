@@ -8,6 +8,7 @@ import {
   suggestedLinkStyle,
   TRAIL_LINE,
   TRAIL_LINE_STYLES,
+  trailLineOptions,
   YOU_COLOUR,
 } from '@/lib/trailLines';
 import { contrast, difference, VISION } from './colour';
@@ -49,9 +50,29 @@ describe('lines and pins against the base map', () => {
   });
 
   it('gives every pin an edge that shows', () => {
-    for (const colour of [TRAIL_LINE.colour, YOU_COLOUR, PLACE_COLOUR]) {
+    for (const colour of [YOU_COLOUR, PLACE_COLOUR, SUGGESTED_LINK.colour]) {
       expect(contrast(colour, EDGE_COLOUR)).toBeGreaterThanOrEqual(4.5);
     }
+  });
+});
+
+describe("a trail's yellow stitches", () => {
+  it('show on the ribbon at 3:1 or better, by lightness alone', () => {
+    expect(contrast(TRAIL_LINE.stitch, TRAIL_LINE.colour)).toBeGreaterThanOrEqual(3);
+  });
+
+  it.each(visions)('stay clear of the ribbon (%s)', vision => {
+    expect(difference(TRAIL_LINE.stitch, TRAIL_LINE.colour, vision)).toBeGreaterThanOrEqual(30);
+  });
+
+  it.each([5, 6, 8])('are on every trail we draw, big enough to see (%s px)', weight => {
+    const { icons, strokeColor } = trailLineOptions(weight);
+    expect(strokeColor).toBe(TRAIL_LINE.colour);
+    const stitch = icons![0].icon!;
+    expect(stitch.fillColor).toBe(TRAIL_LINE.stitch);
+    // Google draws a circle's scale as its radius in pixels.
+    expect(stitch.scale! * 2).toBeGreaterThanOrEqual(2);
+    expect(stitch.scale! * 2).toBeLessThan(weight / 2);
   });
 });
 
@@ -62,7 +83,7 @@ describe('telling things apart without full colour vision', () => {
 
   it('things drawn with the same pattern differ clearly in colour', () => {
     const lines = [
-      { label: TRAIL_LINE.label, colour: TRAIL_LINE.colour, pattern: 'solid' },
+      { label: TRAIL_LINE.label, colour: TRAIL_LINE.colour, pattern: 'stitches' },
       { label: SUGGESTED_LINK.label, colour: SUGGESTED_LINK.colour, pattern: 'dots' },
       ...TRAIL_LINE_STYLES,
     ];
@@ -73,8 +94,9 @@ describe('telling things apart without full colour vision', () => {
     }
   });
 
-  it('your location and a trail pin, both plain dots, differ clearly', () => {
-    expect(worst(YOU_COLOUR, TRAIL_LINE.colour)).toBeGreaterThanOrEqual(15);
+  it('your location, a trail pin and a numbered signpost differ clearly', () => {
+    expect(worst(YOU_COLOUR, TRAIL_LINE.stitch)).toBeGreaterThanOrEqual(15);
+    expect(worst(EDGE_COLOUR, TRAIL_LINE.stitch)).toBeGreaterThanOrEqual(15);
   });
 
   it('draws each pattern the key promises', () => {

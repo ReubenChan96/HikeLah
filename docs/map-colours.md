@@ -8,24 +8,28 @@ them, so a new colour that breaks one fails CI.
 
 1. **One colour, one meaning.** Everything we draw is defined in
    `lib/trailLines.ts`, and the base map in `lib/mapStyle.ts`. No hex codes for
-   the map anywhere else.
+   the map anywhere else, apart from the name tags' boxes (`.map-tag` in
+   `app/globals.css`), which use the same dark green, cream and white.
 2. **3:1 or better** for every line and pin against every base map fill (WCAG 2
    non-text contrast), and 4.5:1 for the labels.
 3. **Never colour alone.** Two things may share a pattern only if their colours
    stay at least 15 apart (CIEDE2000) with red-blind, green-blind and
    blue-blind vision simulated. Otherwise the pattern or shape differs too.
+   The trail and the walking paths are both green, so a trail is never drawn
+   without its yellow stitches.
 4. **Roads stay quieter than our faintest line.**
 5. **Less until you choose.** With no trail chosen the path network is one faint
    colour. Zoom in for the kinds of path; choose a trail and it gets the
-   thick, white-edged line while everything else steps back.
+   wide ribbon with a white edge while everything else steps back.
 
 ## What means what
 
 | On the map | Look |
 | --- | --- |
-| Trail | magenta `#A3195B`; the chosen one is thick with a white edge and ringed stops |
+| Trail | dark green ribbon `#3D550C` with yellow stitches `#F6B93B`; the chosen one is wider, with a white edge and ringed stops |
+| Start, Finish, Turn back | name tags, dark for the start and cream for the end; the stop itself is yellow |
 | Suggested walk by Hikelah, not a mapped path | dark green dots `#24380A` with white edges |
-| MRT exit | dark green pin with an M |
+| MRT exit | dark green dot with a white name tag and a train |
 | Walking path | olive line `#5E6B2E` |
 | Cycling path, shared with walkers | blue line `#2B6CA3` |
 | Steps | olive line with ticks across it |
@@ -40,13 +44,21 @@ Measured on the live map. Contrast against the fill it crosses:
 | Line | Land | Park | Expressway |
 | --- | --- | --- | --- |
 | Chosen trail, before `#D9480F` | 3.2 | 1.8 | 1.7 |
-| Chosen trail, now `#A3195B` | 5.8 | 4.0 | 4.4 |
+| Chosen trail, now `#3D550C` | 6.6 | 4.5 | 5.0 |
 
 The chosen trail, the suggested walks and Google's expressways were all orange.
 With red-green colour blindness the chosen trail also blended into the park
 paths beside it (difference 6 to 9; under about 10 is hard to tell apart), and
 footpaths looked the same as boardwalks (1.7). Seven kinds of path in seven
 colours can't all stay apart, so they became the four a family needs to know.
+
+The ribbon, the stitches and the name tags come from the Claude Design canvas
+for the trail panel. A first version used a magenta line (`#A3195B`: 5.8, 4.0,
+4.4), because a plain green line sits too close to the walking paths (8.5, and
+a shared pattern needs 15). The stitches solve that without a new colour: yellow
+on this green is 4.8:1, a difference in lightness that every kind of colour
+vision keeps. The design's own path green (`#8DAF5C`, 2.0 on land and 1.4 on
+parks) was too faint for thin lines, so the paths keep the colours above.
 
 The numbers come from the same formulas the tests use (`tests/colour.ts`), on
 the fills Google actually drew. The simulation is a model of complete colour blindness. It is a good filter,

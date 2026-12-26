@@ -16,8 +16,12 @@ export function displayType(properties: Record<string, unknown> | null | undefin
 // the map still reads without colour vision (docs/map-colours.md).
 // tests/mapColours.test.ts fails if a change breaks either rule.
 
-/** Trails: their pins, their lines and, thicker with a white edge, the chosen one. */
-export const TRAIL_LINE = { label: 'Trail', colour: '#A3195B' } as const;
+/**
+ * Trails: a dark green ribbon with yellow stitching, and pins in the same two
+ * colours. The stitching is what sets a trail apart from the green walking
+ * paths, with or without colour vision, so never draw one as a plain line.
+ */
+export const TRAIL_LINE = { label: 'Trail', colour: '#3D550C', stitch: '#F6B93B' } as const;
 /** The white edge around the chosen trail and every pin. */
 export const EDGE_COLOUR = '#FFFFFF';
 /** Where the user is. */
@@ -99,6 +103,20 @@ export const SUGGESTED_LINK = { label: 'Suggested walk by Hikelah', colour: '#24
 
 // google.maps.SymbolPath.CIRCLE, written out because this file also loads where Google Maps doesn't.
 const CIRCLE = 0 as google.maps.SymbolPath;
+
+/** Google Maps line options for a trail: the ribbon and its stitches, sized to the ribbon. */
+export function trailLineOptions(weight: number): google.maps.Data.StyleOptions {
+  return {
+    strokeColor: TRAIL_LINE.colour,
+    strokeOpacity: 1,
+    strokeWeight: weight,
+    icons: [{
+      icon: { path: CIRCLE, scale: weight * 0.2, fillColor: TRAIL_LINE.stitch, fillOpacity: 1, strokeOpacity: 0 },
+      offset: '0',
+      repeat: `${Math.round(weight) + 2}px`,
+    }],
+  };
+}
 
 /** Google Maps polyline options for a dotted SUGGESTED_LINK line (pass a path and map with them). */
 export function suggestedLinkStyle(): google.maps.PolylineOptions {
