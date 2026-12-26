@@ -95,20 +95,26 @@ export function pieces(lines) {
   return lines.map((_, i) => find(i));
 }
 
-const emptyTally = () => ({ lines: 0, km: 0, parks: [] });
+const emptyTally = () => ({ lines: 0, km: 0, byPark: {} });
 
 function tally(t, metres, park) {
   t.lines++;
   t.km += metres / 1000;
-  if (park && t.parks.length < 5 && !t.parks.includes(park)) t.parks.push(park);
+  const key = park || '(no park name)';
+  t.byPark[key] = (t.byPark[key] ?? 0) + metres;
 }
 
-const round = t => ({ ...t, km: Math.round(t.km * 10) / 10 });
+/** Rounded totals, with metres dropped in every park, most first. */
+const round = t => ({
+  lines: t.lines,
+  km: Math.round(t.km * 10) / 10,
+  byPark: Object.fromEntries(Object.entries(t.byPark).sort((a, b) => b[1] - a[1]).map(([k, m]) => [k, Math.round(m)])),
+});
 
 /**
  * Runs the rules over raw NParks Tracks features. Returns the features with
  * only their kept lines (features left with none are dropped) and a report:
- * lines and km dropped by each rule, with up to five example parks, and what
+ * lines and km dropped by each rule, with the metres dropped in each park, and what
  * was kept, by track type, plus how much of it NParks marks fit for wheels
  * (wheelchairs and prams).
  */
@@ -175,11 +181,24 @@ export function cleanupMarkdown(report) {
     '| --- | --- | --- | --- |',
   ];
   for (const [rule, t] of Object.entries(report.dropped)) {
-    out.push(`| ${RULES[rule] ?? rule} | ${t.lines} | ${t.km} | ${t.parks.join(', ') || '-'} |`);
+    const top = Object.keys(t.byPark).slice(0, 5).join(', ');
+    out.push(`| ${RULES[rule] ?? rule} | ${t.lines} | ${t.km} | ${top || '-'} |`);
   }
   out.push(
     '',
     `Kept ${report.kept.lines} lines, ${report.kept.km} km, of which NParks marks ${report.kept.wheelchairFriendlyKm} km fit for wheelchairs and prams.`,
   );
+  for (const [rule, t] of Object.entries(report.dropped)) {
+    const parks = Object.entries(t.byPark);
+    if (!parks.length) continue;
+    out.push(
+      '',
+      `<details><summary>${rule}: metres dropped in each of ${parks.length} parks</summary>`,
+      '',
+      parks.map(([park, m]) => `${park} ${m} m`).join('; '),
+      '',
+      '</details>',
+    );
+  }
   return out.join('\n');
 }

@@ -69,8 +69,8 @@ family can't use. The rules run in this order, line by line:
 | `stray-piece` | Connected pieces under 50 m in total with no other line within 40 m | Scraps that lead nowhere and clutter "All park paths". 40 m is the gap the route network bridges (`BRIDGE_METRES` in `lib/routeGraph.ts`), so a scrap that routes can hop across is kept |
 
 A line with no `ALLOW_WALKING` value is kept, so an older download still
-builds. Every rebuild reports what each rule dropped (lines, km and up to five
-example parks) in the pull request, and stores the same report under
+builds. Every rebuild reports what each rule dropped (lines, km, and metres in
+each park) in the pull request, and stores the same report under
 `datasets.tracks.cleanup` in `public/data/opendata-sources.json`, so the git
 history shows how the clean-up changes from one NParks release to the next.
 

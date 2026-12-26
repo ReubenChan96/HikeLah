@@ -73,7 +73,7 @@ describe('cleanTracks', () => {
 
   it('drops paths NParks closes to walkers', () => {
     expect(parks).not.toContain('SERVICE YARD');
-    expect(report.dropped['not-walkable']).toEqual({ lines: 1, km: 0.3, parks: ['SERVICE YARD'] });
+    expect(report.dropped['not-walkable']).toEqual({ lines: 1, km: 0.3, byPark: { 'SERVICE YARD': 300 } });
   });
 
   it('drops slips shorter than a metre', () => {
@@ -83,7 +83,7 @@ describe('cleanTracks', () => {
 
   it('drops stray scraps that touch nothing, but keeps a short stub on a real path', () => {
     expect(parks).not.toContain('SCRAP');
-    expect(report.dropped['stray-piece'].parks).toEqual(['SCRAP']);
+    expect(Object.keys(report.dropped['stray-piece'].byPark)).toEqual(['SCRAP']);
     expect(features.find(f => f.properties.PARK === 'BISHAN PK')?.geometry.coordinates).toHaveLength(2);
   });
 
@@ -102,6 +102,7 @@ describe('cleanTracks', () => {
     const md = cleanupMarkdown(report);
     for (const reason of Object.values(RULES)) expect(md).toContain(reason);
     expect(md).toContain('SERVICE YARD');
+    expect(md).toContain('SERVICE YARD 300 m');
   });
 });
 
