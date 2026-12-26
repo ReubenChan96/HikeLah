@@ -56,37 +56,40 @@ the git history), now in `scripts/opendata/transform.mjs`:
 | Export at full precision with a zero height (6.5 MB) | Drop height, round to about 1 m, simplify within 3 m (about 1.5 MB) |
 | Park names in capitals ("ADAM PC") | Title case with PC and PK spelled out ("Adam Park Connector") |
 
-## The clean-up
+## NParks path flags
 
-NParks draws its paths for maintenance as well as for visitors, so before the
-tracks are grouped, `scripts/opendata/cleanTracks.mjs` drops the lines a
-family can't use. The rules run in this order, line by line:
+NParks draws its paths for maintenance as well as for visitors, and flags
+each one. The build keeps three flags on every line group of
+`merged-NParks-tracks.geojson`, and drops nothing:
 
-| Rule | Drops | Why |
+| Property | From | Meaning |
 | --- | --- | --- |
-| `not-walkable` | Lines with `ALLOW_WALKING` = N | NParks closes them to walkers. In the Aug 2025 data that's 24.7 km, almost all mountain-bike trails (Chestnut, Pulau Ubin West, Bukit Timah, Kent Ridge) |
+| `walk` | `ALLOW_WALKING` | false when NParks closes the path to walkers |
+| `wheel` | `ALLOW_WHEELING` | true when NParks marks it fit for wheelchairs and prams |
+| `width` | `PATH_WIDTH` | NParks' width band in metres, such as `<2.5` |
 
-Two more rules were tried in Dec 2026 and dropped: removing lines under 1 m
-(2,056 lines, 1 km) and stray scraps under 50 m (75 to 413 lines, under
-1 km). They looked like noise, but the route network (`lib/routeGraph.ts`)
-joins and bridges across them, and without them the Bedok Reservoir loop
-route came out 1.7 times its length. Fix the network's joins before trying
-them again.
+Each is null (or empty, for width) when NParks didn't record it, so an older
+download still builds.
 
-A line with no `ALLOW_WALKING` value is kept, so an older download still
-builds. Every rebuild reports what each rule dropped (lines, km, and metres in
-each park) in the pull request, and stores the same report under
-`datasets.tracks.cleanup` in `public/data/opendata-sources.json`, so the git
-history shows how the clean-up changes from one NParks release to the next.
+**Closed to walkers.** In the Aug 2025 data NParks marks 24.7 km closed to
+walkers, nearly all of it mountain-bike trails (Chestnut, Pulau Ubin West,
+Bukit Timah, Kent Ridge). Some may still be walkable in practice, so they stay
+on the map, drawn as *Bike only (NParks)* in grey (`displayType()` in
+`lib/trailLines.ts`), and the route network (`lib/routeGraph.ts`) gives them
+the same cost as a bridge, so routes only use one when nothing else gets
+through.
 
-The build also keeps two NParks flags on each line group: `wheel` (true when
-NParks marks the path fit for wheelchairs and prams, false when it doesn't,
-null when it isn't recorded) and `width` (NParks' width band in metres, such
-as `<2.5`).
+Every rebuild reports, in the pull request and under `datasets.tracks.report`
+in `public/data/opendata-sources.json`, the km by track type, the km fit for
+wheels, and the metres closed to walkers in each park
+(`scripts/opendata/trackReport.mjs`). The git history of that file shows how
+NParks' flags change from one release to the next.
 
-To change a rule, edit `cleanTracks.mjs` and its tests
-(`tests/cleanTracks.test.ts`), then run the *Open data refresh* workflow with
-*force* ticked so the map data is rebuilt under the new rules.
+**Tried and dropped (Dec 2026):** removing lines under 1 m (2,056 lines,
+1 km) and stray scraps under 50 m (under 1 km). They look like noise, but the
+route network joins and bridges across them, and without them the Bedok
+Reservoir loop route came out 1.7 times its length. Fix the network's joins
+before trying again.
 
 **Attractions** (new in Dec 2026, `buildAttractions()`): STB's file is a 2018
 export of its website, so the build turns page titles into place names,

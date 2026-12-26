@@ -1,4 +1,5 @@
 import { boundsOf, dropRepeats, roundPosition, simplifyLine, type Bounds, type Position } from '@/lib/geo';
+import { displayType } from '@/lib/trailLines';
 
 // Links our trails to lines in the NParks Tracks dataset
 // (public/data/merged-NParks-tracks.geojson). The dataset names each line by
@@ -98,10 +99,9 @@ export function linkTrailTracks(
       .map(line => dropRepeats(simplifyLine(line, tolerance).map(p => roundPosition(p))))
       .filter(line => line.length >= 2);
     if (lines.length === 0) continue;
-    const type = feature.properties?.type;
     features.push({
       type: 'Feature',
-      properties: { trails, type: typeof type === 'string' ? type : '' },
+      properties: { trails, type: displayType(feature.properties) },
       geometry: { type: 'MultiLineString', coordinates: lines },
     });
   }

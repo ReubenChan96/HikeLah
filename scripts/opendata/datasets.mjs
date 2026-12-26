@@ -12,8 +12,8 @@ export const DATASETS = [
     id: 'd_306cc1018cb733346681883ee6d73054',
     name: 'NParks Tracks',
     page: 'https://data.gov.sg/datasets/d_306cc1018cb733346681883ee6d73054/view',
-    // Fields used: PARK, TYPE, PARK_TYPE, ALLOW_WALKING (clean-up),
-    // ALLOW_WHEELING and PATH_WIDTH. Updated quarterly.
+    // Fields used: PARK, TYPE, PARK_TYPE, ALLOW_WALKING, ALLOW_WHEELING and
+    // PATH_WIDTH. Updated quarterly.
     minFeatures: 5000,
   },
   {

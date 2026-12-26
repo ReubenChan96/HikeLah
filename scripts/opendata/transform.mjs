@@ -3,7 +3,7 @@
 // (tests/opendata.test.ts).
 
 import { cleanName, DROP, RENAME } from './attractionFixes.mjs';
-import { cleanupMarkdown, yesNo } from './cleanTracks.mjs';
+import { trackReportMarkdown, yesNo } from './trackReport.mjs';
 //
 // What was done by hand in May 2024, read from the git history
 // (NParksTracks_w_Name.geojson -> public/data/merged-NParks-tracks.geojson):
@@ -270,9 +270,9 @@ function group(features, propsOf) {
 }
 
 /**
- * NParks Tracks -> one MultiLineString per park, track type, wheelchair flag
- * and width band, with the park connector loop(s) the park belongs to, as
- * pcn_loop. Run cleanTracks (cleanTracks.mjs) on the raw features first.
+ * NParks Tracks -> one MultiLineString per park, track type, walking and
+ * wheelchair flags and width band, with the park connector loop(s) the park
+ * belongs to, as pcn_loop.
  */
 export function buildTracks(tracksRaw, loopsRaw) {
   const loops = loopsRaw ? loopsByPark(loopsRaw) : new Map();
@@ -281,8 +281,10 @@ export function buildTracks(tracksRaw, loopsRaw) {
     type: (prop(p, 'TYPE') ?? '').trim(),
     park_type: (prop(p, 'PARK_TYPE') ?? '').trim(),
     pcn_loop: (loops.get(parkKey(prop(p, 'PARK'))) ?? []).join(' / '),
-    // NParks' own flags: fit for wheelchairs and prams (true, false, or null
-    // when not recorded), and path width in metres as NParks bands it (e.g. "<2.5").
+    // NParks' own flags (true, false, or null when not recorded): open to
+    // walkers, and fit for wheelchairs and prams. Then path width in metres
+    // as NParks bands it (e.g. "<2.5").
+    walk: yesNo(prop(p, 'ALLOW_WALKING')),
     wheel: yesNo(prop(p, 'ALLOW_WHEELING')),
     width: String(prop(p, 'PATH_WIDTH') ?? '').trim(),
   }));
@@ -387,7 +389,7 @@ const list = (items, max = 15) =>
   items.length <= max ? items.join(', ') : `${items.slice(0, max).join(', ')} and ${items.length - max} more`;
 
 /** Markdown summary used as the pull request description. */
-export function summaryMarkdown({ sources, diffs, warnings, cleanup = null }) {
+export function summaryMarkdown({ sources, diffs, warnings, trackFlags = null }) {
   const out = ['## Open data refresh', '', '| Dataset | data.gov.sg last updated | Features downloaded |', '| --- | --- | --- |'];
   for (const s of sources) out.push(`| [${s.name}](${s.page}) | ${s.lastUpdatedAt ?? 'unknown'} | ${s.features} |`);
   for (const [label, d] of Object.entries(diffs)) {
@@ -397,7 +399,7 @@ export function summaryMarkdown({ sources, diffs, warnings, cleanup = null }) {
     if (d.changed.length) out.push(`- **Changed (${d.changed.length}):** ${list(d.changed)}`);
     if (!d.added.length && !d.removed.length && !d.changed.length) out.push('- No change.');
   }
-  if (cleanup) out.push('', cleanupMarkdown(cleanup));
+  if (trackFlags) out.push('', trackReportMarkdown(trackFlags));
   if (warnings.length) out.push('', '### Check these', '', ...warnings.map(w => `- ${w}`));
   out.push('', 'Built by `npm run data:build` (scripts/opendata). Merging deploys the new map data; it never writes to the database.');
   return out.join('\n');
