@@ -5,7 +5,7 @@ who can finish this walk, and how much do they need to prepare?
 
 | Level | Time on foot | Ground | Who it suits |
 | --- | --- | --- | --- |
-| Basic | Up to about 2 hours, and 6 km at most | Mostly paved, boardwalk or gentle | A first walk with kids |
+| Basic | Up to about 2 hours, and 6 km at most | Mostly paved, boardwalk or gentle | Most people |
 | Intermediate | Up to about 5 hours, or shorter with steep climbs or stairs | Any | Older kids |
 | Advanced | More than 5 hours, or 4 hours and up through forest with few ways out | Any | People who have prepared: water, breaks, an early start |
 
@@ -14,6 +14,18 @@ who can finish this walk, and how much do they need to prepare?
 - When a trail sits between two levels, pick the harder one.
 - 6 km is also the longest walk the home page suggests to families
   (`FAMILY_MAX_KM` in `lib/familyTrails.ts`).
+
+## The level doesn't promise it suits small children
+
+It only measures time and ground, so its line on the trail page says no more
+than that. When a trail's own page says a place may not suit some people, add a
+`caution` to the trail in `public/data/trail-metadata.json`, in our own words,
+with the page and the month we read it. The trail page shows it under the
+level, and the home page's family picks leave that trail out.
+
+In December 2026 we read the pages of all 12 Basic trails. Only Coney Island
+Park's has such a caution. No caution on a page isn't proof that a trail suits
+small children.
 
 ## What an Advanced trail shows
 

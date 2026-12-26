@@ -9,7 +9,7 @@ export const LEVEL_ORDER: Level[] = ['basic', 'intermediate', 'advanced'];
 export const LEVELS: Record<Level, { label: string; means: string }> = {
   basic: {
     label: 'Basic',
-    means: 'Up to about 2 hours on mostly gentle ground. A good first walk with kids.',
+    means: 'Up to about 2 hours on mostly gentle ground.',
   },
   intermediate: {
     label: 'Intermediate',

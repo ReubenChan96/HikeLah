@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { levelOf } from '@/lib/levels';
+import { LEVELS, levelOf } from '@/lib/levels';
 
 describe('levelOf', () => {
   it.each([
@@ -16,5 +16,11 @@ describe('levelOf', () => {
 
   it('has no level for an empty or unknown value', () => {
     expect([null, '', 'Tricky'].map(levelOf)).toEqual([null, null, null]);
+  });
+});
+
+describe('LEVELS', () => {
+  it("never says a Basic trail suits kids: the level only measures time and ground", () => {
+    expect(LEVELS.basic.means).not.toMatch(/kid|child|famil|toddler/i);
   });
 });

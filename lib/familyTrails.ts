@@ -35,7 +35,7 @@ function hasRealImage(meta: TrailMeta | undefined): boolean {
   return trailImage(meta) !== null;
 }
 
-/** Basic, open, short, paved-or-casual trails with toilets and a real photo. */
+/** Basic, open, short, paved-or-casual trails with toilets, a real photo and no caution on who they suit. */
 export function isFamilyFriendly(trail: Trail, meta: TrailMeta | undefined, now: Date = new Date()): boolean {
   return (
     levelOf(trail.difficulty) === 'basic' &&
@@ -44,6 +44,7 @@ export function isFamilyFriendly(trail: Trail, meta: TrailMeta | undefined, now:
     trail.lengthKm !== null &&
     trail.lengthKm <= FAMILY_MAX_KM &&
     !hasClosure(trail, now) &&
+    !meta?.caution &&
     hasRealImage(meta)
   );
 }
