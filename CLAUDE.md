@@ -62,6 +62,7 @@ components/                 → React components ('use client' where interactivi
   TrailMap.tsx              → Trail page map: the trail's line, its stops and nearby attractions
   MapKey.tsx                → What each map line and pin means, drawn from lib/trailLines.ts
   WeatherWidget.tsx         → "Should you hike today?" card: calls /api/weather, shows verdict, readings, forecast
+  PhotoCredit.tsx           → Author, date and licence under a trail photo (docs/photos.md)
   NearbyAttractions.tsx     → Trail page: nearest STB attractions, numbered like the TrailMap pins
 lib/
   prisma.ts                 → Singleton PrismaClient (globalForPrisma pattern)
@@ -96,6 +97,7 @@ tests/                      → Vitest unit tests for lib/ (fixtures in tests/fi
 docs/
   database.md               → Migrations, planned schema changes, RLS note
   map-colours.md            → Rules for map colours and patterns
+  photos.md                 → Where trail photos come from, licences, how to add one
   discovery/                → Research, competitor and data findings (discovery agents write here)
 types/
   trail.ts                  → Trail, TrailMeta, TrailSighting, TrailCardData interfaces
