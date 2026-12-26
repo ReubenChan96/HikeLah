@@ -6,7 +6,7 @@ import { MAP_STYLES } from '@/lib/mapStyle';
 import { trailLineColour } from '@/lib/trailLines';
 import type { Bounds, LatLng } from '@/lib/geo';
 import { trailBounds, type TrailTrackCollection } from '@/lib/trailTracks';
-import { tilesInBounds } from '@/lib/pathNetwork';
+import { tilesInBounds, type PathCollection } from '@/lib/pathNetwork';
 import type { ExploreTrail } from '@/lib/explore';
 
 const SINGAPORE_CENTRE = { lat: 1.3521, lng: 103.8198 };
@@ -265,12 +265,16 @@ export default function ExploreMap({
     const detail = new maps.Data();
     detail.setStyle(styleFor(0.7));
     const requested = new Set<string>();
+    let available: Set<string> | null = null;
     let cancelled = false;
 
     fetch(PATHS_OVERVIEW_URL)
       .then(response => (response.ok ? response.json() : Promise.reject(new Error(`HTTP ${response.status}`))))
-      .then(collection => {
-        if (!cancelled) overview.addGeoJson(collection);
+      .then((collection: PathCollection & { tiles?: string[] }) => {
+        if (cancelled) return;
+        available = new Set(collection.tiles ?? []);
+        overview.addGeoJson({ type: collection.type, features: collection.features });
+        update();
       })
       .catch(err => console.error('Park paths failed to load', err));
 
@@ -279,13 +283,12 @@ export default function ExploreMap({
       overview.setMap(close ? null : map);
       detail.setMap(close ? map : null);
       const bounds = map.getBounds();
-      if (!close || !bounds) return;
+      if (!close || !bounds || !available) return;
       const sw = bounds.getSouthWest();
       const ne = bounds.getNorthEast();
       for (const id of tilesInBounds({ south: sw.lat(), west: sw.lng(), north: ne.lat(), east: ne.lng() })) {
-        if (requested.has(id)) continue;
+        if (requested.has(id) || !available.has(id)) continue;
         requested.add(id);
-        // Tiles with no paths (sea, airport) are 404s; that's expected.
         fetch(`${PATHS_TILE_URL}/${id}`)
           .then(response => (response.ok ? response.json() : null))
           .then(collection => {
