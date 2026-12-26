@@ -29,13 +29,13 @@ export function trailJsonLd(
   point: { lat: number; lng: number } | null,
   image: string | null,
 ): JsonLd {
-  // Only what's there: a "no" in the database can also mean nobody has checked (lib/facilities.ts).
-  const amenities = [
-    trail.toilets && 'Toilets',
-    trail.shelters && 'Shelters',
-    trail.wheelchairAccess && 'Wheelchair accessible',
-    trail.dogFriendly && 'Dogs allowed',
-  ].filter((name): name is string => Boolean(name));
+  const answers: [string, boolean | null][] = [
+    ['Toilets', trail.toilets],
+    ['Shelters', trail.shelters],
+    ['Wheelchair accessible', trail.wheelchairAccess],
+    ['Dogs allowed', trail.dogFriendly],
+  ];
+  const amenities = answers.filter(([, value]) => value !== null); // null: nobody has checked
   const json: JsonLd = {
     '@context': 'https://schema.org',
     '@type': 'TouristAttraction',
@@ -47,7 +47,7 @@ export function trailJsonLd(
     address: { '@type': 'PostalAddress', addressCountry: 'SG' },
   };
   if (amenities.length) {
-    json.amenityFeature = amenities.map(name => ({ '@type': 'LocationFeatureSpecification', name, value: true }));
+    json.amenityFeature = amenities.map(([name, value]) => ({ '@type': 'LocationFeatureSpecification', name, value }));
   }
   if (trail.description) json.description = trail.description;
   if (image) json.image = absoluteUrl(image);
