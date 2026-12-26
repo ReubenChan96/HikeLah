@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  cleanTracks, cleanupMarkdown, lineMetres, pieces, RULES, STRAY_PIECE_METRES, TOUCH_METRES, yesNo,
+  cleanTracks, cleanupMarkdown, lineMetres, RULES, yesNo,
 } from '../scripts/opendata/cleanTracks.mjs';
 import { buildTracks } from '../scripts/opendata/transform.mjs';
 
@@ -39,32 +39,12 @@ describe('lineMetres', () => {
   });
 });
 
-describe('pieces', () => {
-  it('puts lines that touch, or nearly touch, in one piece', () => {
-    const ids = pieces([
-      straight(100),
-      straight(100, 100 + TOUCH_METRES - 2), // a small gap at the end
-      straight(40, 50, TOUCH_METRES - 2), // runs alongside the middle of the first line
-      straight(100, 0, 200), // far away
-    ]);
-    expect(ids[0]).toBe(ids[1]);
-    expect(ids[0]).toBe(ids[2]);
-    expect(ids[3]).not.toBe(ids[0]);
-  });
-
-  it('finds a line ending in the middle of a long, straight segment', () => {
-    // The long line has no vertex near the short one: only sampling along it finds the touch.
-    const ids = pieces([straight(1000), straight(30, 500, 4)]);
-    expect(ids[0]).toBe(ids[1]);
-  });
-});
-
 describe('cleanTracks', () => {
   const tracks = [
     feature(walkable, straight(200), straight(3, 200)), // a 200 m path and a 3 m stub on its end
     feature({ ...walkable, ALLOW_WALKING: 'N', PARK: 'SERVICE YARD' }, straight(300, 0, 500)),
     feature({ ...walkable, PARK: 'SLIP' }, straight(0.3, 0, 1000)),
-    feature({ ...walkable, PARK: 'SCRAP' }, straight(STRAY_PIECE_METRES - 10, 0, 2000)),
+    feature({ ...walkable, PARK: 'SCRAP' }, straight(30, 0, 2000)), // touches nothing, but routes may bridge to it
     feature({ PARK: 'OLD DOWNLOAD', TYPE: 'Footpath' }, straight(80, 0, 3000)), // no ALLOW_ fields: kept
     { type: 'Feature', properties: { PARK: 'NO GEOMETRY' }, geometry: null },
   ];
@@ -81,9 +61,8 @@ describe('cleanTracks', () => {
     expect(report.dropped['too-short'].lines).toBe(1);
   });
 
-  it('drops stray scraps that touch nothing, but keeps a short stub on a real path', () => {
-    expect(parks).not.toContain('SCRAP');
-    expect(Object.keys(report.dropped['stray-piece'].byPark)).toEqual(['SCRAP']);
+  it('keeps short scraps that touch nothing, and a short stub on a real path', () => {
+    expect(parks).toContain('SCRAP');
     expect(features.find(f => f.properties.PARK === 'BISHAN PK')?.geometry.coordinates).toHaveLength(2);
   });
 
@@ -93,7 +72,7 @@ describe('cleanTracks', () => {
 
   it('reports what it kept, by type, and how much suits wheelchairs and prams', () => {
     expect(report.kept).toEqual({
-      lines: 3, km: 0.3, wheelchairFriendlyKm: 0.2, byType: { Footpath: 0.3 },
+      lines: 4, km: 0.3, wheelchairFriendlyKm: 0.2, byType: { Footpath: 0.3 },
     });
   });
 

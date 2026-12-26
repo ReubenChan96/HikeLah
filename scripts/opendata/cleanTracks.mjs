@@ -3,8 +3,13 @@
 // (tests/cleanTracks.test.ts). docs/opendata.md explains the rules.
 //
 // NParks draws its paths for park maintenance as well as for visitors, so the
-// raw file has lines a family can't use: paths closed to walkers, slips of
-// the pen a few centimetres long, and short scraps that touch nothing else.
+// raw file has lines a family can't use: paths closed to walkers (mostly
+// mountain-bike trails) and slips of the pen a few centimetres long.
+//
+// Not a rule: short scraps that touch nothing else. A Dec 2026 trial dropped
+// 0.7 km of them, and one in Bedok Reservoir Park was a stepping stone the
+// route network (lib/routeGraph.ts) bridges across, so the Bedok Reservoir
+// loop came out 1.7 times its length.
 // Each rule below removes one kind; every rebuild reports what each removed,
 // in the pull request and in public/data/opendata-sources.json.
 
@@ -12,18 +17,10 @@ const METRES_PER_DEGREE = 111_320;
 
 /** Lines shorter than this are drawing slips, not paths. */
 export const MIN_LINE_METRES = 1;
-/** A connected piece of path shorter than this in total is a stray scrap. */
-export const STRAY_PIECE_METRES = 50;
-/** Lines this close count as connected: the gap the route network bridges (BRIDGE_METRES in lib/routeGraph.ts). */
-export const TOUCH_METRES = 40;
-/** Lines are sampled this often when checking what touches what. */
-const SAMPLE_METRES = 5;
-
 /** Why a line was dropped, in words for the pull request. Order is the order the rules run. */
 export const RULES = {
   'not-walkable': 'NParks marks it closed to walkers (ALLOW_WALKING is N)',
   'too-short': `Shorter than ${MIN_LINE_METRES} m: a slip in the drawing, not a path`,
-  'stray-piece': `A scrap under ${STRAY_PIECE_METRES} m in total that touches no other path within ${TOUCH_METRES} m`,
 };
 
 /** "Y" -> true, "N" -> false, anything else (blank, missing, new codes) -> null. */
@@ -47,53 +44,6 @@ export function lineMetres(line) {
 }
 
 const linesOf = g => (g?.type === 'LineString' ? [g.coordinates] : g?.type === 'MultiLineString' ? g.coordinates : []);
-
-/** Points along a line at least every SAMPLE_METRES, ends included. */
-function samples(line) {
-  const out = [line[0]];
-  for (let i = 1; i < line.length; i++) {
-    const [ax, ay] = line[i - 1];
-    const [bx, by] = line[i];
-    const steps = Math.ceil((Math.hypot(bx - ax, by - ay) * METRES_PER_DEGREE) / SAMPLE_METRES);
-    for (let s = 1; s <= steps; s++) out.push([ax + ((bx - ax) * s) / steps, ay + ((by - ay) * s) / steps]);
-  }
-  return out;
-}
-
-/** Which connected piece each line is in: lines within TOUCH_METRES of each other share one. */
-export function pieces(lines) {
-  const parent = lines.map((_, i) => i);
-  const find = i => {
-    while (parent[i] !== i) i = parent[i] = parent[parent[i]];
-    return i;
-  };
-  const cell = TOUCH_METRES / METRES_PER_DEGREE;
-  const grid = new Map();
-  const pts = lines.map(samples);
-  pts.forEach((ps, i) => {
-    for (const [x, y] of ps) {
-      const key = `${Math.floor(x / cell)}:${Math.floor(y / cell)}`;
-      const list = grid.get(key);
-      if (list) list.push([x, y, i]);
-      else grid.set(key, [[x, y, i]]);
-    }
-  });
-  pts.forEach((ps, i) => {
-    for (const [x, y] of ps) {
-      const cx = Math.floor(x / cell);
-      const cy = Math.floor(y / cell);
-      for (let dx = -1; dx <= 1; dx++) {
-        for (let dy = -1; dy <= 1; dy++) {
-          for (const [ox, oy, j] of grid.get(`${cx + dx}:${cy + dy}`) ?? []) {
-            if (j === i || find(i) === find(j)) continue;
-            if (Math.hypot(ox - x, oy - y) * METRES_PER_DEGREE <= TOUCH_METRES) parent[find(i)] = find(j);
-          }
-        }
-      }
-    }
-  });
-  return lines.map((_, i) => find(i));
-}
 
 const emptyTally = () => ({ lines: 0, km: 0, byPark: {} });
 
@@ -120,38 +70,31 @@ const round = t => ({
  */
 export function cleanTracks(features) {
   const dropped = Object.fromEntries(Object.keys(RULES).map(rule => [rule, emptyTally()]));
-  const candidates = [];
+  const keptLines = new Map();
+  const kept = { lines: 0, km: 0, byType: {}, wheelchairFriendlyKm: 0 };
 
   for (const f of features) {
     const p = f.properties ?? {};
     const park = String(get(p, 'PARK') ?? '').trim();
     for (const line of linesOf(f.geometry)) {
       const metres = lineMetres(line);
-      if (yesNo(get(p, 'ALLOW_WALKING')) === false) tally(dropped['not-walkable'], metres, park);
-      else if (metres < MIN_LINE_METRES) tally(dropped['too-short'], metres, park);
-      else candidates.push({ f, line, metres, park });
+      if (yesNo(get(p, 'ALLOW_WALKING')) === false) {
+        tally(dropped['not-walkable'], metres, park);
+        continue;
+      }
+      if (metres < MIN_LINE_METRES) {
+        tally(dropped['too-short'], metres, park);
+        continue;
+      }
+      if (!keptLines.has(f)) keptLines.set(f, []);
+      keptLines.get(f).push(line);
+      const type = String(get(p, 'TYPE') ?? '').trim() || '(no type)';
+      kept.lines++;
+      kept.km += metres / 1000;
+      kept.byType[type] = (kept.byType[type] ?? 0) + metres / 1000;
+      if (yesNo(get(p, 'ALLOW_WHEELING'))) kept.wheelchairFriendlyKm += metres / 1000;
     }
   }
-
-  const piece = pieces(candidates.map(c => c.line));
-  const pieceMetres = new Map();
-  piece.forEach((id, i) => pieceMetres.set(id, (pieceMetres.get(id) ?? 0) + candidates[i].metres));
-
-  const keptLines = new Map();
-  const kept = { lines: 0, km: 0, byType: {}, wheelchairFriendlyKm: 0 };
-  candidates.forEach((c, i) => {
-    if (pieceMetres.get(piece[i]) < STRAY_PIECE_METRES) {
-      tally(dropped['stray-piece'], c.metres, c.park);
-      return;
-    }
-    if (!keptLines.has(c.f)) keptLines.set(c.f, []);
-    keptLines.get(c.f).push(c.line);
-    const type = String(get(c.f.properties, 'TYPE') ?? '').trim() || '(no type)';
-    kept.lines++;
-    kept.km += c.metres / 1000;
-    kept.byType[type] = (kept.byType[type] ?? 0) + c.metres / 1000;
-    if (yesNo(get(c.f.properties, 'ALLOW_WHEELING'))) kept.wheelchairFriendlyKm += c.metres / 1000;
-  });
 
   const out = [...keptLines].map(([f, lines]) => ({
     ...f,
