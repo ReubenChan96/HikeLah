@@ -3,6 +3,7 @@
 // (tests/opendata.test.ts).
 
 import { cleanName, DROP, RENAME } from './attractionFixes.mjs';
+import { trackReportMarkdown, yesNo } from './trackReport.mjs';
 //
 // What was done by hand in May 2024, read from the git history
 // (NParksTracks_w_Name.geojson -> public/data/merged-NParks-tracks.geojson):
@@ -269,8 +270,9 @@ function group(features, propsOf) {
 }
 
 /**
- * NParks Tracks -> one MultiLineString per park and track type, with the
- * park connector loop(s) the park belongs to, as pcn_loop.
+ * NParks Tracks -> one MultiLineString per park, track type, walking and
+ * wheelchair flags and width band, with the park connector loop(s) the park
+ * belongs to, as pcn_loop.
  */
 export function buildTracks(tracksRaw, loopsRaw) {
   const loops = loopsRaw ? loopsByPark(loopsRaw) : new Map();
@@ -279,6 +281,12 @@ export function buildTracks(tracksRaw, loopsRaw) {
     type: (prop(p, 'TYPE') ?? '').trim(),
     park_type: (prop(p, 'PARK_TYPE') ?? '').trim(),
     pcn_loop: (loops.get(parkKey(prop(p, 'PARK'))) ?? []).join(' / '),
+    // NParks' own flags (true, false, or null when not recorded): open to
+    // walkers, and fit for wheelchairs and prams. Then path width in metres
+    // as NParks bands it (e.g. "<2.5").
+    walk: yesNo(prop(p, 'ALLOW_WALKING')),
+    wheel: yesNo(prop(p, 'ALLOW_WHEELING')),
+    width: String(prop(p, 'PATH_WIDTH') ?? '').trim(),
   }));
   return { type: 'FeatureCollection', features };
 }
@@ -337,9 +345,82 @@ export function buildAttractions(raw, { drop = DROP, rename = RENAME } = {}) {
   return { type: 'FeatureCollection', features };
 }
 
+/**
+ * LTA names some newer stations only by code. These are the ones in its Dec
+ * 2026 data, checked against LTA's opening announcements (all open by
+ * 26 Dec 2026). A code not listed here builds as "XX99 station" and is
+ * flagged in the pull request, so add it here.
+ */
+export const STATION_CODES = {
+  CC9: 'Paya Lebar MRT Station',
+  CC30: 'Keppel MRT Station',
+  CC31: 'Cantonment MRT Station',
+  CC32: 'Prince Edward Road MRT Station',
+  DT4: 'Hume MRT Station',
+  DT18: 'Telok Ayer MRT Station',
+  DT36: 'Xilin MRT Station',
+  DT37: 'Sungei Bedok MRT Station',
+  TE30: 'Bedok South MRT Station',
+  TE31: 'Sungei Bedok MRT Station',
+  NE18: 'Punggol Coast MRT Station',
+};
+
+const STATION_CODE = /^[A-Z]{2}\d{1,2}$/;
+
+/** "BISHAN MRT STATION" -> "Bishan MRT Station"; "DT4" -> "Hume MRT Station". Keeps MRT and LRT in capitals. */
+export function stationName(raw, codes = STATION_CODES) {
+  const text = plainText(raw).toUpperCase();
+  // "DT37 / TE31": an interchange named by both codes.
+  const parts = text.split('/').map(p => p.trim()).filter(Boolean);
+  if (parts.length && parts.every(p => STATION_CODE.test(p))) {
+    const known = parts.map(p => codes[p]).find(Boolean);
+    return known ?? `${parts.join(' / ')} station`;
+  }
+  return plainText(raw).toLowerCase().replace(/\b\w/g, c => c.toUpperCase())
+    .replace(/\b(Mrt|Lrt)\b/g, m => m.toUpperCase());
+}
+
+/** Stations still named by an unknown code after a build, for the pull request's Check these. */
+export function unknownStationCodes(exits) {
+  return [...new Set(exits.features.map(f => f.properties.station).filter(s => / station$/.test(s)))].sort();
+}
+
+/** "A" or "EXIT A" -> "Exit A". */
+export function exitLabel(raw) {
+  const code = plainText(raw).replace(/^exit\s*/i, '').trim().toUpperCase();
+  return code ? `Exit ${code}` : '';
+}
+
+/**
+ * LTA MRT Station Exit -> one Point per exit with its station and exit
+ * label. Drops exits with no station or a location outside Singapore, and
+ * repeats of the same exit. Sorted, so a rebuild of the same data gives the
+ * same file.
+ */
+export function buildExits(raw) {
+  const seen = new Map();
+  for (const f of raw.features) {
+    const p = f.properties ?? {};
+    const station = stationName(field(p, 'STATION_NA'));
+    const point = pointOf(f);
+    if (!station || !point || !inSingapore(point)) continue;
+    const exit = exitLabel(field(p, 'EXIT_CODE'));
+    const [lng, lat] = roundPoint(point);
+    seen.set(`${station}|${exit}|${lng},${lat}`, { station, exit, lng, lat });
+  }
+  const features = [...seen.values()]
+    .sort((a, b) => a.station.localeCompare(b.station) || a.exit.localeCompare(b.exit, 'en', { numeric: true }) || a.lng - b.lng)
+    .map(({ station, exit, lng, lat }) => ({
+      type: 'Feature',
+      properties: { station, exit },
+      geometry: { type: 'Point', coordinates: [lng, lat] },
+    }));
+  return { type: 'FeatureCollection', features };
+}
+
 /** Added, removed and changed attractions by name, for the PR. */
-export function diffPoints(before, after) {
-  const index = fc => new Map((fc?.features ?? []).map(f => [f.properties.name, JSON.stringify(f)]));
+export function diffPoints(before, after, keyOf = p => p.name, unit = 'Places') {
+  const index = fc => new Map((fc?.features ?? []).map(f => [keyOf(f.properties), JSON.stringify(f)]));
   const a = index(before);
   const b = index(after);
   return {
@@ -348,9 +429,12 @@ export function diffPoints(before, after) {
     added: [...b.keys()].filter(k => !a.has(k)).sort(),
     removed: [...a.keys()].filter(k => !b.has(k)).sort(),
     changed: [...b.keys()].filter(k => a.has(k) && a.get(k) !== b.get(k)).sort(),
-    unit: 'Places',
+    unit,
   };
 }
+
+/** Added, removed and moved MRT exits, for the PR. */
+export const diffExits = (before, after) => diffPoints(before, after, p => `${p.station} ${p.exit}`.trim(), 'Exits');
 
 /** What changed between the file in the repo and the new build, for the PR. */
 export function diffCollections(before, after, labelOf) {
@@ -381,7 +465,7 @@ const list = (items, max = 15) =>
   items.length <= max ? items.join(', ') : `${items.slice(0, max).join(', ')} and ${items.length - max} more`;
 
 /** Markdown summary used as the pull request description. */
-export function summaryMarkdown({ sources, diffs, warnings }) {
+export function summaryMarkdown({ sources, diffs, warnings, trackFlags = null, facilityClasses = null }) {
   const out = ['## Open data refresh', '', '| Dataset | data.gov.sg last updated | Features downloaded |', '| --- | --- | --- |'];
   for (const s of sources) out.push(`| [${s.name}](${s.page}) | ${s.lastUpdatedAt ?? 'unknown'} | ${s.features} |`);
   for (const [label, d] of Object.entries(diffs)) {
@@ -391,7 +475,142 @@ export function summaryMarkdown({ sources, diffs, warnings }) {
     if (d.changed.length) out.push(`- **Changed (${d.changed.length}):** ${list(d.changed)}`);
     if (!d.added.length && !d.removed.length && !d.changed.length) out.push('- No change.');
   }
+  if (trackFlags) out.push('', trackReportMarkdown(trackFlags));
+  if (facilityClasses) out.push('', facilityClassesMarkdown(facilityClasses));
   if (warnings.length) out.push('', '### Check these', '', ...warnings.map(w => `- ${w}`));
   out.push('', 'Built by `npm run data:build` (scripts/opendata). Merging deploys the new map data; it never writes to the database.');
   return out.join('\n');
+}
+
+// NParks Park Facilities: the CLASS values HikeLah shows on a trail page, and
+// what it calls them. Matched on words, because NParks' list of classes is
+// long (car parks, notice boards, map boards and more) and not published.
+// Every class's count goes in the pull request, so a new class that should
+// be here is easy to spot.
+export const FACILITY_KINDS = [
+  { kind: 'toilet', match: /\bTOILET/ },
+  { kind: 'water', match: /\bDRINKING|\bWATER POINT|\bWATER COOLER/ },
+  { kind: 'shelter', match: /\bSHELTER|\bPAVILION|\bGAZEBO/ },
+  { kind: 'playground', match: /\bPLAYGROUND/ },
+  // Park entrances: where "From the MRT" walks lead (lib/mrtAccess.ts).
+  { kind: 'entrance', match: /\bACCESS POINT/ },
+];
+
+/** The kind HikeLah shows for a facility's CLASS, or null to leave it out. */
+export function facilityKind(cls) {
+  const text = String(cls ?? '').toUpperCase();
+  return FACILITY_KINDS.find(k => k.match.test(text))?.kind ?? null;
+}
+
+/**
+ * NParks Park Facilities -> one Point per toilet, drinking water point,
+ * shelter or playground, with its kind.
+ * Sorted, so a rebuild of the same data gives the same file. Also returns
+ * every CLASS with its count, for the pull request.
+ */
+export function buildFacilities(raw) {
+  const classes = {};
+  const out = [];
+  for (const f of raw.features) {
+    const cls = plainText(field(f.properties, 'CLASS')) || '(none)';
+    classes[cls] = (classes[cls] ?? 0) + 1;
+    const kind = facilityKind(cls);
+    const point = pointOf(f);
+    if (!kind || !point || !inSingapore(point)) continue;
+    const [lng, lat] = roundPoint(point);
+    // NAME is mostly empty, "NULL" or a surface ("EPDM"), so it's kept only
+    // for entrances, where it can name the road or gate.
+    const name = kind === 'entrance' ? plainText(field(f.properties, 'NAME')) : '';
+    const properties = name && !/^null$/i.test(name) ? { kind, name: shorten(name, 80) } : { kind };
+    out.push({ type: 'Feature', properties, geometry: { type: 'Point', coordinates: [lng, lat] } });
+  }
+  out.sort((a, b) => a.properties.kind.localeCompare(b.properties.kind)
+    || a.geometry.coordinates[0] - b.geometry.coordinates[0]
+    || a.geometry.coordinates[1] - b.geometry.coordinates[1]);
+  return { collection: { type: 'FeatureCollection', features: out }, classes };
+}
+
+/** Before and after counts of each kind of facility, for the pull request. */
+export function diffFacilities(before, after) {
+  const count = fc => {
+    const m = {};
+    for (const f of fc?.features ?? []) m[f.properties.kind] = (m[f.properties.kind] ?? 0) + 1;
+    return m;
+  };
+  const a = count(before);
+  const b = count(after);
+  const kinds = [...new Set([...Object.keys(a), ...Object.keys(b)])].sort();
+  return {
+    linesBefore: before?.features?.length ?? 0,
+    linesAfter: after.features.length,
+    added: [],
+    removed: [],
+    changed: kinds.filter(k => a[k] !== b[k]).map(k => `${k}: ${a[k] ?? 0} -> ${b[k] ?? 0}`),
+    unit: 'Facilities',
+  };
+}
+
+const HERITAGE_HOST = 'heritagetrees.nparks.gov.sg';
+
+/**
+ * "Common name: Kapok Tree. Found in Braddell Road, at Toa Payoh North" ->
+ * { common: 'Kapok Tree', where: 'Braddell Road, at Toa Payoh North' }.
+ * NParks also uses ";" before "found". Either part may be missing (some
+ * rows end "Found in" with no place).
+ */
+export function treeDescription(text) {
+  const plain = plainText(text);
+  const tidy = s => (s ?? '').trim().replace(/[.;,\s]+$/, '');
+  const afterName = plain.match(/common name\s*:\s*(.*)$/i)?.[1] ?? '';
+  const common = tidy(afterName.split(/[.;]\s*(?=(?:found|located)\b)|;/i)[0]);
+  const where = tidy(plain.match(/(?:found|located)\s+(?:in|at|along)\s+([^;]+)/i)?.[1]);
+  return { common, where };
+}
+
+/**
+ * NParks Heritage Trees -> one Point per tree: its common name, species,
+ * where NParks says it is, its HT number and its NParks page (only links on
+ * heritagetrees.nparks.gov.sg are kept). Sorted by HT number.
+ */
+export function buildTrees(raw) {
+  const out = [];
+  for (const f of raw.features) {
+    const p = f.properties ?? {};
+    const species = plainText(field(p, 'NAME'));
+    const point = pointOf(f);
+    if (!species || !point || !inSingapore(point)) continue;
+    const { common, where } = treeDescription(field(p, 'DESCRIPTION'));
+    const url = httpsUrl(field(p, 'HYPERLINK'));
+    const [lng, lat] = roundPoint(point);
+    out.push({
+      type: 'Feature',
+      properties: {
+        name: common || species,
+        species,
+        where: shorten(where, 120),
+        ht: plainText(field(p, 'HT')),
+        url: url && new URL(url).hostname === HERITAGE_HOST ? url : null,
+      },
+      geometry: { type: 'Point', coordinates: [lng, lat] },
+    });
+  }
+  out.sort((a, b) => a.properties.ht.localeCompare(b.properties.ht) || a.properties.name.localeCompare(b.properties.name));
+  return { type: 'FeatureCollection', features: out };
+}
+
+/** Added, removed and changed heritage trees by HT number, for the pull request. */
+export const diffTrees = (before, after) => diffPoints(before, after, p => `${p.ht} ${p.name}`.trim(), 'Trees');
+
+/** NParks' facility classes with their counts, and which ones HikeLah shows. */
+export function facilityClassesMarkdown(classes) {
+  const rows = Object.entries(classes).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  return [
+    '### NParks facility classes',
+    '',
+    'HikeLah shows toilets, drinking water, shelters and playgrounds, and uses access points as park entrances (`FACILITY_KINDS` in scripts/opendata/transform.mjs). Add a class there if it belongs.',
+    '',
+    '| Class | Count | Shown as |',
+    '| --- | --- | --- |',
+    ...rows.map(([cls, n]) => `| ${cls} | ${n} | ${facilityKind(cls) ?? '-'} |`),
+  ].join('\n');
 }

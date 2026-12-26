@@ -7,7 +7,34 @@
       "page": "https://data.gov.sg/datasets/d_306cc1018cb733346681883ee6d73054/view",
       "lastUpdatedAt": "2025-08-27T10:33:11+08:00",
       "features": 15425,
-      "sha256": "b9aff1b3702d60e5adb87cdd02f41dc6e838bdce0983b2ac22deb1ba00ab0d4d"
+      "sha256": "b9aff1b3702d60e5adb87cdd02f41dc6e838bdce0983b2ac22deb1ba00ab0d4d",
+      "report": {
+        "lines": 23453,
+        "km": 910.8,
+        "wheelchairFriendlyKm": 785.5,
+        "byType": {
+          "Footpath": 477.4,
+          "Cycle Track": 265.3,
+          "Boardwalk/Trail": 74.3,
+          "Service Track/Road": 74.3,
+          "Staircase": 12.9,
+          "Pedestrian Overhead Bridge": 3.4,
+          "Bridge/Drain Crossing": 1.9,
+          "(no type)": 1,
+          "Underpass": 0.3
+        },
+        "closedToWalkers": {
+          "lines": 123,
+          "km": 24.7,
+          "byPark": {
+            "CHESTNUT": 7713,
+            "PULAU UBIN WEST": 7506,
+            "BUKIT TIMAH": 7066,
+            "KENT RIDGE PARK": 1590,
+            "FWS02": 840
+          }
+        }
+      }
     },
     "loops": {
       "id": "d_a69ef89737379f231d2ae93fd1c5707f",
@@ -24,6 +51,56 @@
       "lastUpdatedAt": "2018-06-19T17:53:06+08:00",
       "features": 109,
       "sha256": "b04c5820dcf03640e8a2e00399d4c247df58c0fded4a4f32869554af3e93537d"
+    },
+    "exits": {
+      "id": "d_b39d3a0871985372d7e1637193335da5",
+      "name": "LTA MRT Station Exit",
+      "page": "https://data.gov.sg/datasets/d_b39d3a0871985372d7e1637193335da5/view",
+      "lastUpdatedAt": "2026-12-16T14:48:32+08:00",
+      "features": 624,
+      "sha256": "d40ce16fc6998669b5e94f1be11f6acabf4109df9246ca2be051bb4aae8c62fa"
+    },
+    "facilities": {
+      "id": "d_14d807e20158338fd578c2913953516e",
+      "name": "Park Facilities",
+      "page": "https://data.gov.sg/datasets/d_14d807e20158338fd578c2913953516e/view",
+      "lastUpdatedAt": "2026-12-26T23:01:18+08:00",
+      "features": 14848,
+      "sha256": "ad0c0e8dbb48d773af6d52a50663e78caeff83ca8f90418d63f1cc11f64f3789",
+      "classes": {
+        "CARPARK": 9285,
+        "NOTICEBOARD": 2623,
+        "BBQ PIT": 225,
+        "FITNESS AREA": 468,
+        "PLAYGROUND": 401,
+        "MULTIPURPOSE COURT": 18,
+        "ACCESS POINT": 601,
+        "TOILET": 139,
+        "AMPHITHEATRE": 10,
+        "SHELTER": 109,
+        "DROP-OFF/PICK-UP POINT": 3,
+        "F&B": 35,
+        "FOOT RELAX": 164,
+        "MAPBOARD": 530,
+        "BICYCLE PARKING": 8,
+        "DOG-AREA": 5,
+        "DRINKING FOUNTAIN": 113,
+        "BABY": 2,
+        "CAMPSITE": 8,
+        "ALLOTMENT GARDEN": 34,
+        "LOOKOUT POINT": 9,
+        "THERAPEUTIC GARDEN": 21,
+        "JETTY": 25,
+        "BICYCLE RENTAL SHOP": 12
+      }
+    },
+    "trees": {
+      "id": "d_644ff187b6d14d6316f47284a4a6c81f",
+      "name": "Heritage Trees",
+      "page": "https://data.gov.sg/datasets/d_644ff187b6d14d6316f47284a4a6c81f/view",
+      "lastUpdatedAt": "2025-10-21T00:19:54+08:00",
+      "features": 255,
+      "sha256": "7f9a1b6413735824704993994b5491c30dcb9d1b746e80a5c17a6f59629d835f"
     }
   }
 }

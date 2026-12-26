@@ -8,8 +8,10 @@ import ExploreView from '@/components/explore/ExploreView';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Explore trails — Hikelah!',
+  title: 'Explore trails',
   description: 'Find a Singapore trail on the map, then open directions in Google Maps.',
+  // ?trail= and ?f= are views of the same page
+  alternates: { canonical: '/explore' },
 };
 
 type Props = { searchParams: Promise<{ trail?: string; f?: string }> };

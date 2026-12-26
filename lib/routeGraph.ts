@@ -1,5 +1,6 @@
 import type { Position } from '@/lib/geo';
 import { linesOf, type TrackCollection } from '@/lib/trailTracks';
+import { BIKE_ONLY, displayType } from '@/lib/trailLines';
 
 // Turns the NParks Tracks lines into one walkable network, so a route can be
 // traced along real paths from stop to stop.
@@ -31,9 +32,12 @@ export const LONG_BRIDGE_PENALTY = 6;
 
 // Walkers prefer footpaths and boardwalks; routes take a service road or a
 // cycle track when it's the way through, not to save a few metres.
+// Paths NParks closes to walkers (mostly mountain-bike trails) cost the same
+// as a bridge, so a route only uses one where nothing else gets through.
 const TYPE_COST: Record<string, number> = {
   'Service Track/Road': 1.25,
   'Cycle Track': 1.1,
+  [BIKE_ONLY]: BRIDGE_PENALTY,
 };
 
 export interface Edge {
@@ -204,8 +208,7 @@ export function buildGraph(collection: TrackCollection, options: GraphOptions = 
   const segments: Segment[] = [];
   const seen = new Set<string>();
   for (const feature of collection.features) {
-    const type = typeof feature.properties?.type === 'string' ? feature.properties.type : '';
-    const factor = TYPE_COST[type] ?? 1;
+    const factor = TYPE_COST[displayType(feature.properties)] ?? 1;
     for (const line of linesOf(feature.geometry)) {
       for (let i = 1; i < line.length; i++) {
         const a = nodeOf(line[i - 1]);
@@ -368,18 +371,6 @@ export function buildGraph(collection: TrackCollection, options: GraphOptions = 
   for (const e of edges) if (!e.bridge) componentLength[component[e.a]] += e.length;
 
   return { nodes, edges, adjacent, component, componentLength };
-}
-
-/** How fragmented the network is: piece count and the biggest pieces in km. */
-export function networkSummary(graph: Graph) {
-  const total = graph.componentLength.reduce((sum, l) => sum + l, 0);
-  const sorted = [...graph.componentLength].sort((a, b) => b - a);
-  return {
-    totalKm: total / 1000,
-    pieces: sorted.length,
-    largestKm: sorted.slice(0, 5).map(l => l / 1000),
-    bridges: graph.edges.filter(e => e.bridge).length,
-  };
 }
 
 // Stops snap to a node on a piece of network at least this long, so a stop

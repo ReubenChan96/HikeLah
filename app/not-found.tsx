@@ -4,7 +4,7 @@ import StatePage from '@/components/states/StatePage';
 // Shown for unknown URLs and for notFound() (e.g. /trails/999).
 
 export const metadata: Metadata = {
-  title: 'Page not found — Hikelah!',
+  title: 'Page not found',
 };
 
 export default function NotFound() {

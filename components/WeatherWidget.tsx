@@ -4,13 +4,16 @@ import { useEffect, useState } from 'react';
 import { formatPeriod, weatherIcon } from '@/lib/weather';
 import { withClosure, type HikeAdvice, type Verdict } from '@/lib/hikeAdvice';
 import type { WeatherReport } from '@/lib/neaClient';
+import type { ClosureLevel } from '@/lib/closures';
 
 interface WeatherWidgetProps {
   lat: number | null;
   lng: number | null;
   regionKey: string;
-  /** Set when the whole trail is closed; that outranks the weather. */
-  closedReason?: string | null;
+  /** How much of the trail is shut; a whole closure outranks the weather. */
+  closure: ClosureLevel;
+  /** Why, when the whole trail is shut. */
+  closureReason: string | null;
 }
 
 const VERDICT_STYLE: Record<Verdict, { box: string; icon: string }> = {
@@ -25,7 +28,7 @@ const fmtTime = (iso: string) =>
 
 const toKmh = (r: { value: number; unit: string }) => Math.round(/km/i.test(r.unit) ? r.value : r.value * 1.852);
 
-export default function WeatherWidget({ lat, lng, regionKey, closedReason }: WeatherWidgetProps) {
+export default function WeatherWidget({ lat, lng, regionKey, closure, closureReason }: WeatherWidgetProps) {
   const [status, setStatus] = useState<'loading' | 'ok' | 'error'>('loading');
   const [report, setReport] = useState<WeatherReport | null>(null);
 
@@ -63,12 +66,13 @@ export default function WeatherWidget({ lat, lng, regionKey, closedReason }: Wea
   if (status === 'error' || !report) {
     const advice = withClosure(
       { verdict: 'unknown', headline: "We couldn't check the weather right now", reasons: [] },
-      closedReason,
+      closure,
+      closureReason,
     );
-    return <VerdictBox advice={advice} footer="Try again in a few minutes, or check the NEA weather app." />;
+    return <VerdictBox advice={advice} footer="Try again in a few minutes, or check a weather app." />;
   }
 
-  const advice = withClosure(report.advice, closedReason);
+  const advice = withClosure(report.advice, closure, closureReason);
   const { temperature, humidity, rainfall, windSpeed } = report.readings;
   const shown = [temperature, humidity, rainfall, windSpeed].filter(r => r !== undefined);
   const stations = new Set(shown.map(r => r.station));
@@ -93,7 +97,7 @@ export default function WeatherWidget({ lat, lng, regionKey, closedReason }: Wea
           <p className="text-xs text-gray-500 mb-1.5">
             {stations.size === 1
               ? `Now at ${nearest.station} weather station, ${nearest.distanceKm.toFixed(1)} km away`
-              : `Now at the nearest NEA weather stations, up to ${Math.max(...shown.map(r => r.distanceKm)).toFixed(1)} km away`}
+              : `Now at the nearest weather stations, up to ${Math.max(...shown.map(r => r.distanceKm)).toFixed(1)} km away`}
           </p>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {temperature && <Reading label="Temp" value={`${temperature.value.toFixed(1)}°C`} />}

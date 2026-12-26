@@ -5,9 +5,9 @@ import { trailMetadata } from '@/lib/trailMetadata';
 
 
 export const metadata: Metadata = {
-  title: 'Useful Links — Hikelah!',
+  title: 'Useful links',
   description:
-    'Checked, official links for a family walk in Singapore: weather, closures, guided walks, wildlife tips and a guide for every Hikelah trail.',
+    'Hand-picked links for a family walk in Singapore: weather, closures, guided walks, wildlife tips and a guide for every Hikelah trail.',
 };
 
 const focusRing =
@@ -17,9 +17,7 @@ function SourceLine({ href }: { href: string }) {
   const source = linkSource(href);
   return (
     <span className="flex items-center gap-1.5 text-xs text-ink/60">
-      {source.official && <i className="fas fa-check-circle text-brand-light" aria-hidden="true" />}
       {source.publisher}
-      {source.official && <span className="sr-only">(official source)</span>}
       <i className="fas fa-external-link-alt ml-auto text-[10px] text-ink/40" aria-hidden="true" />
     </span>
   );
@@ -163,7 +161,7 @@ export default function UsefulLinksPage() {
                   A guide for every trail
                 </h2>
                 <p className="text-sm text-ink/70 sm:text-base">
-                  Official guides come first. Each trail page links its guide too.
+                  From park websites and local writers. Each trail page links its guide too.
                 </p>
               </div>
             </div>
@@ -179,14 +177,9 @@ export default function UsefulLinksPage() {
                     <span className="min-w-0 flex-1">
                       <span className="block font-semibold leading-snug text-ink">{g.trail}</span>
                       <span className="block text-xs text-ink/60">
-                        {g.source.official ? 'Official guide' : 'Guide'} by {g.source.publisher}
+                        Guide by {g.source.publisher}
                       </span>
                     </span>
-                    {g.source.official && (
-                      <span className="rounded-full bg-brand-pale px-2 py-0.5 text-[11px] font-bold text-brand-mid">
-                        Official
-                      </span>
-                    )}
                     <i className="fas fa-external-link-alt text-xs text-ink/40" aria-hidden="true" />
                     <span className="sr-only">(opens in a new tab)</span>
                   </a>
