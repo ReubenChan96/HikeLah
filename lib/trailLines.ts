@@ -19,7 +19,7 @@ export const TRAIL_LINE_STYLES = [
   { types: ['Staircase'],          label: 'Staircase',         colour: '#7B2D8E' },
   { types: ['Pedestrian Overhead Bridge', 'Bridge/Drain Crossing', 'Underpass'], label: 'Bridge / underpass', colour: '#B3261E' },
   { types: ['Service Track/Road'], label: 'Service road',      colour: '#555555' },
-  { types: [BIKE_ONLY], label: 'Bike only (NParks)', colour: '#A3A9B0' },
+  { types: [BIKE_ONLY], label: 'Bike only (NParks)', colour: '#7D7F86' },
 ];
 
 export function trailLineColour(type: string | null | undefined): string {
