@@ -28,7 +28,7 @@
   display: flex;
   gap: 12px;
   height: 460px;
-  margin: 0 -20px;
+  margin-inline: -20px;
   padding: 0 20px;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
@@ -37,7 +37,7 @@
 .home-trio::-webkit-scrollbar { display: none; }
 .home-trio > li { flex: 0 0 84%; scroll-snap-align: center; }
 @media (min-width: 861px) {
-  .home-trio { gap: 16px; height: 520px; margin: 0; padding: 0; overflow: visible; }
+  .home-trio { gap: 16px; height: 520px; margin-inline: 0; padding: 0; overflow: visible; }
   .home-trio > li { flex: 1 1 0; min-width: 0; }
   .home-trio > li:first-child { flex-grow: 1.75; }
   .home-trio:hover > li, .home-trio:focus-within > li { flex-grow: 1; }

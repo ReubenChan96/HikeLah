@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { CONTACT_EMAIL } from '@/lib/site';
 import { LINK_GROUPS, linkSource, trailGuides, type UsefulLink } from '@/lib/usefulLinks';
 import { trailMetadata } from '@/lib/trailMetadata';
 
@@ -197,7 +198,7 @@ export default function UsefulLinksPage() {
           </div>
           <div className="flex flex-col gap-3 sm:flex-row">
             <a
-              href="mailto:reubenc24@hotmail.com"
+              href={`mailto:${CONTACT_EMAIL}`}
               className={`inline-flex min-h-12 items-center justify-center rounded-full bg-brand-dark px-6 font-semibold text-white no-underline hover:bg-brand-mid ${focusRing}`}
             >
               <i className="fas fa-envelope mr-2" aria-hidden="true" />

@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { CONTACT_EMAIL } from '@/lib/site';
 
 const columns = [
   {
@@ -36,6 +37,7 @@ const columns = [
       { href: '/about-me', label: 'About' },
       { href: '/useful-links', label: 'Useful links' },
       { href: '/about-me#measuring', label: 'What we measure' },
+      { href: `mailto:${CONTACT_EMAIL}`, label: 'Email us' },
     ],
   },
 ];
@@ -49,10 +51,11 @@ export default function Footer() {
         <div className="max-w-xs flex-[1_1_260px]">
           <Link href="/" className="inline-block">
             <Image
-              src="/assets/img/hikelah-logo-alpha-2.svg"
+              src="/assets/img/hikelah-logo-tagline.webp"
               alt="Hikelah, your local trail companion"
-              width={233}
-              height={84}
+              width={662}
+              height={219}
+              unoptimized
               className="h-[76px] w-auto"
             />
           </Link>

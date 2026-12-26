@@ -109,7 +109,7 @@ export default async function TrailPage({ params }: Props) {
       <JsonLd data={trailJsonLd(trail, mapPoint, heroImage)} />
       <TrackTrailOpened trail={trail.name} />
       {/* Breadcrumb */}
-      <div className="container mx-auto px-4 mb-2">
+      <div className="container mx-auto px-4 py-2.5">
         <nav aria-label="breadcrumb">
           <ol className="flex items-center gap-2 text-sm text-gray-500">
             <li><Link href="/" className="text-brand-dark hover:underline">Home</Link></li>

@@ -5,7 +5,7 @@ export default function TrailLoading() {
     <div aria-busy="true">
       <p className="sr-only" role="status">Loading trail…</p>
       <div aria-hidden="true">
-        <div className="container mx-auto mb-2 px-4">
+        <div className="container mx-auto px-4 py-2.5">
           <div className="h-4 w-48 animate-pulse rounded bg-gray-200" />
         </div>
         <div className="relative mb-6 h-[320px] w-full animate-pulse bg-brand-pale md:h-[420px]">

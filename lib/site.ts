@@ -3,6 +3,8 @@
 
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://hikelah.vercel.app').replace(/\/$/, '');
 export const SITE_NAME = 'Hikelah!';
+/** Where "Email us" goes, in the footer and on Useful links. */
+export const CONTACT_EMAIL = 'reubenc24@hotmail.com';
 export const SITE_DESCRIPTION =
   'Find easy Singapore walks the whole family can finish, with toilets, shelters and the nearest MRT marked before you go.';
 
