@@ -1,93 +1,172 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
+import { Baloo_2 } from 'next/font/google';
+import { openDataCredit } from '@/lib/openDataSources';
 
-export const metadata: Metadata = { title: 'About Me — Hikelah!' };
+const display = Baloo_2({ subsets: ['latin'], weight: ['600', '700', '800'], variable: '--font-display' });
+
+export const metadata: Metadata = {
+  title: 'About Hikelah! and Reuben',
+  description: 'Why Hikelah exists, who builds it, and where its trail, weather and attraction information comes from.',
+};
+
+const sources = [
+  {
+    name: 'NParks',
+    what: 'Trail paths and park connector loops, through data.gov.sg. Closures are checked by hand against NParks’ own pages.',
+  },
+  {
+    name: 'NEA',
+    what: 'Live weather readings and forecasts on each trail page, through data.gov.sg.',
+  },
+  {
+    name: 'Singapore Tourism Board',
+    what: 'The attractions near each trail, through data.gov.sg.',
+  },
+  {
+    name: 'Google Maps',
+    what: 'The maps, and directions when you tap to go.',
+  },
+];
+
+const button =
+  'inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 font-semibold focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-sun';
 
 export default function AboutMePage() {
   return (
-    <div className="container mx-auto px-4">
-      {/* Problem statement card */}
-      <div className="mt-4">
-        <Link
-          href="https://www.figma.com/design/Hg7585Wl3wCGZPrZ6a9oTt/1.-HikeLah_Wireframe?node-id=454%3A949&t=eVVKcbRrSnGPu7Um-1"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="no-underline"
-        >
-          <div className="rounded-xl border border-gray-200 bg-white p-6 cursor-pointer hover:border-brand-dark transition-colors">
-            <h5 className="text-[26px] font-extrabold text-brand-dark mb-2">
-              Problem Statement [Click to learn more]:
-            </h5>
-            <p className="text-[#2D3748]">
-              <strong>Outdoor trail seekers planning their next adventure</strong> feel it is{' '}
-              <strong>time-consuming and frustrating to find accurate and updated information about trails in Singapore.</strong>{' '}
-              As a result, <strong>they are discouraged from trying unexplored trails altogether</strong>. They are also{' '}
-              <strong>less likely to explore Singapore because it is more tedious and unpleasant.</strong>
+    <div className={`${display.variable} text-ink`}>
+      {/* Hero */}
+      <section className="px-3 sm:px-4 pt-2">
+        <div className="container mx-auto rounded-[2rem] bg-brand-deep text-brand-bg overflow-hidden">
+          <div className="grid items-center gap-8 px-6 py-10 sm:px-10 md:grid-cols-2 md:py-14">
+            <div>
+              <p className="font-semibold uppercase tracking-wider text-sun">About Hikelah</p>
+              <h1 className="mt-3 font-display text-[2.4rem] leading-[1.05] font-extrabold sm:text-5xl">
+                Hi, I&apos;m Reuben. I made Hikelah to get more families out on Singapore&apos;s trails.
+              </h1>
+              <p className="mt-5 max-w-md text-lg leading-relaxed text-brand-bg/85">
+                It&apos;s a side project I build in my own time, for parents with young kids and anyone curious
+                about the green parts of our island.
+              </p>
+            </div>
+            <Image
+              src="/assets/img/Reuben_tech4pg.jpg"
+              alt="Reuben smiling in front of a colourful mural that reads For Public Good"
+              width={1280}
+              height={960}
+              sizes="(min-width: 768px) 50vw, 100vw"
+              priority
+              className="w-full rounded-3xl object-cover"
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* Mission */}
+      <section className="container mx-auto px-4 pt-12" aria-labelledby="why">
+        <h2 id="why" className="font-display text-4xl font-bold text-brand-deep">
+          Why Hikelah exists
+        </h2>
+        <div className="mt-4 max-w-2xl space-y-4 text-lg leading-relaxed text-ink/85">
+          <p>
+            Planning a walk with kids shouldn&apos;t take a whole evening of research. Information about
+            Singapore&apos;s trails is spread across many sites, and some of it is out of date. When it&apos;s hard to
+            tell whether there&apos;s a toilet, some shade or an MRT nearby, a lot of people just stay home.
+          </p>
+          <p>Hikelah puts those answers in one place, so you can pick an easy trail and set off with fewer surprises.</p>
+        </div>
+      </section>
+
+      {/* Story and about me */}
+      <section className="container mx-auto px-4 pt-12">
+        <div className="grid gap-6 md:grid-cols-2">
+          <div className="rounded-[2rem] bg-brand-pale px-6 py-8 sm:px-8">
+            <h2 className="font-display text-3xl font-bold text-brand-deep">How it started</h2>
+            <p className="mt-3 leading-relaxed text-ink/85">
+              I built the first version on my own in early 2024, through a Tech Up programme, as a simple trail finder
+              that used open data from data.gov.sg.
+            </p>
+            <p className="mt-3 leading-relaxed text-ink/85">
+              Now I&apos;m growing it into a simpler, family-friendly take on trail apps: fewer features, and clearer
+              answers to the questions parents actually ask.
             </p>
           </div>
-        </Link>
-      </div>
-
-      <br />
-
-      <div>
-        <h1 className="text-5xl font-extrabold text-brand-dark">About Me</h1>
-        <h2 className="text-2xl font-light mt-2">Reuben Chan — Smart Nation Group (Data Strategy and Architecture)</h2>
-        <br />
-        <div className="flex gap-3">
-          <a
-            href="https://github.com/ReubenChan96"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded bg-[#333] text-white hover:bg-[#555] transition-colors"
-          >
-            <i className="fab fa-github" /> My GitHub
-          </a>
-          <a
-            href="https://www.linkedin.com/in/reubenc96/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded bg-[#0a66c2] text-white hover:bg-[#0850a0] transition-colors"
-          >
-            <i className="fab fa-linkedin" /> My LinkedIn
-          </a>
+          <div className="rounded-[2rem] border border-brand-dark/10 bg-white px-6 py-8 sm:px-8">
+            <h2 className="font-display text-3xl font-bold text-brand-deep">A bit about me</h2>
+            <p className="mt-3 leading-relaxed text-ink/85">
+              By day I&apos;m a product manager at GovTech, Singapore&apos;s government technology agency, and I&apos;ve
+              worked on data and digital government since 2022. I studied political science and communication at SMU.
+            </p>
+            <p className="mt-3 leading-relaxed text-ink/85">
+              Away from the screen you&apos;ll find me trekking, planning the next trip, or at the piano, guitar or
+              drums.
+            </p>
+          </div>
         </div>
-      </div>
+      </section>
 
-      <br />
-
-      <div className="text-center mb-6">
-        <Image
-          src="/assets/img/Reuben_tech4pg.jpg"
-          alt="Image of Reuben"
-          width={600}
-          height={400}
-          className="max-h-[500px] w-auto mx-auto object-contain"
-        />
-      </div>
-
-      <br />
-
-      <div className="space-y-4 text-[#2D3748] pb-8">
-        <p>
-          Hey there 🌟 Navigating the complexities of our world is what drives me, and I&apos;m on a
-          mission to unravel its intricacies. I thrive on problems that deal with challenging
-          socio-economic conditions, striving to create a positive impact on society.
+      {/* Data sources */}
+      <section className="container mx-auto px-4 pt-12" aria-labelledby="sources">
+        <h2 id="sources" className="font-display text-4xl font-bold text-brand-deep">
+          Where the information comes from
+        </h2>
+        <p className="mt-2 max-w-xl text-ink/80">I pick the trails by hand. The rest comes from these sources.</p>
+        <dl className="mt-6 grid gap-x-10 gap-y-6 sm:grid-cols-2">
+          {sources.map(({ name, what }) => (
+            <div key={name} className="border-l-4 border-sun pl-4">
+              <dt className="font-display text-xl font-bold text-brand-dark">{name}</dt>
+              <dd className="mt-1 leading-relaxed text-ink/85">{what}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="mt-6 max-w-2xl text-sm leading-relaxed text-ink/70">
+          Hikelah uses open data from data.gov.sg under the terms of the{' '}
+          <a href="https://data.gov.sg/open-data-licence" className="underline hover:text-brand-dark">
+            Singapore Open Data Licence
+          </a>
+          . Map lines contain information from {openDataCredit()}. Trail details are a guide, so check NParks for
+          closures before you go.
         </p>
-        <p>
-          Presently, I&apos;m delving into the ever-evolving digital landscape, exploring the latest
-          innovations that shape our world and developing Singapore to become a world class Smart
-          Nation. I&apos;m deeply interested in how to build valuable, cost-efficient products right,
-          and figuring out how the public service can transform itself to be a modern, digital-first
-          workforce. Today, I hold a concurrent position with the Data Strategy and Data Architecture
-          teams to develop the next bound of Government Data Architecture.
-        </p>
-        <p>
-          Beyond work, you&apos;ll often find me immersed in the latest tech trends, crafting scale
-          models, or exploring the great outdoors on foot, my bike or kayak. 🚀
-        </p>
-      </div>
+      </section>
+
+      {/* Links */}
+      <section className="container mx-auto px-4 pt-12">
+        <div className="flex flex-col gap-5 rounded-[2rem] bg-brand-pale px-6 py-8 sm:px-10 md:flex-row md:items-center md:justify-between">
+          <div>
+            <h2 className="font-display text-3xl font-bold text-brand-deep">Say hello</h2>
+            <p className="mt-2 max-w-lg text-ink/85">
+              Hikelah&apos;s code is open on GitHub, and you can find me on LinkedIn too.
+            </p>
+            <Link
+              href="https://www.figma.com/design/Hg7585Wl3wCGZPrZ6a9oTt/1.-HikeLah_Wireframe?node-id=454%3A949&t=eVVKcbRrSnGPu7Um-1"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-3 inline-block font-semibold text-brand-mid underline underline-offset-4 hover:text-brand-dark"
+            >
+              See the original 2024 wireframes
+            </Link>
+          </div>
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <a
+              href="https://github.com/ReubenChan96/HikeLah"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`${button} bg-brand-dark text-white hover:bg-brand-mid`}
+            >
+              <i className="fab fa-github" aria-hidden="true" /> Hikelah on GitHub
+            </a>
+            <a
+              href="https://www.linkedin.com/in/reubenc96/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`${button} border-2 border-brand-dark text-brand-dark hover:bg-white`}
+            >
+              <i className="fab fa-linkedin" aria-hidden="true" /> Reuben on LinkedIn
+            </a>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
