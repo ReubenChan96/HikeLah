@@ -101,9 +101,9 @@ export default async function TrailPage({ params }: Props) {
         <nav aria-label="breadcrumb">
           <ol className="flex items-center gap-2 text-sm text-gray-500">
             <li><Link href="/" className="text-brand-dark hover:underline">Home</Link></li>
-            <li className="text-gray-400">/</li>
+            <li className="text-gray-400" aria-hidden="true">/</li>
             <li><Link href={`/explore?trail=${trail.id}`} className="text-brand-dark hover:underline">Explore</Link></li>
-            <li className="text-gray-400">/</li>
+            <li className="text-gray-400" aria-hidden="true">/</li>
             <li className="text-gray-600 truncate max-w-[200px]">{trail.name}</li>
           </ol>
         </nav>
@@ -237,7 +237,7 @@ export default async function TrailPage({ params }: Props) {
                   </span>
                 )}
                 {!trail.forestedTrail && !trail.casualWalk && !trail.floraFaunaSpotting && !trail.wildlifeSpotting && (
-                  <span className="text-gray-400 text-sm">No sightings data yet.</span>
+                  <span className="text-gray-600 text-sm">No sightings data yet.</span>
                 )}
               </div>
               {trail.elevationGainM && (
@@ -283,7 +283,7 @@ export default async function TrailPage({ params }: Props) {
                     className={`px-3 py-1.5 rounded-full text-sm border ${
                       f.ok
                         ? 'bg-brand-pale text-[#2E7D32] border-[#c3e08c]'
-                        : 'bg-gray-50 text-gray-400 border-gray-200 line-through opacity-70'
+                        : 'bg-gray-50 text-gray-500 border-gray-200 line-through'
                     }`}
                   >
                     <i className={`${f.icon} mr-1`} aria-hidden="true" />
@@ -352,7 +352,7 @@ export default async function TrailPage({ params }: Props) {
                     join: m.join,
                   }))}
                 />
-                <p className="text-gray-400 text-xs mt-2">
+                <p className="text-gray-600 text-xs mt-2">
                   <i className="fas fa-map-marker-alt mr-1" aria-hidden="true" />
                   {mapPoint.lat.toFixed(5)}, {mapPoint.lng.toFixed(5)}
                 </p>
