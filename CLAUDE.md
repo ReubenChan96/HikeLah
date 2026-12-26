@@ -35,7 +35,7 @@ a pull request when NParks data changes (docs/opendata.md).
 
 ```
 app/                        → Next.js App Router pages (server components by default)
-  layout.tsx                → Root layout: Navbar, Footer, GA4, Google Fonts
+  layout.tsx                → Root layout: Navbar, Footer, GA4, fonts (app/fonts.ts, self-hosted)
   page.tsx                  → Home page: family hero, featured trails and facts from the DB (lib/familyTrails.ts)
   explore/page.tsx          → Explore: trail list and map in one view (ExploreView); ?trail=ID&f=filters
   trails/[id]/page.tsx      → Trail detail: hero, stats, map, weather widget
