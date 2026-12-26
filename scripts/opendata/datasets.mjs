@@ -1,7 +1,8 @@
 // The data.gov.sg datasets HikeLah builds its map data from.
 // Publishers: National Parks Board (NParks) for tracks, loops, park
-// facilities and heritage trees, Singapore
-// Tourism Board (STB) for attractions. Licence: Singapore Open Data Licence,
+// facilities and heritage trees, Singapore Tourism Board (STB) for
+// attractions, Land Transport Authority (LTA) for MRT exits. Licence:
+// Singapore Open Data Licence,
 // https://data.gov.sg/open-data-licence (attribution shown on /explore and on
 // each trail page).
 //
@@ -37,6 +38,13 @@ export const DATASETS = [
     points: true,
   },
   {
+    key: 'exits',
+    id: 'd_b39d3a0871985372d7e1637193335da5',
+    name: 'LTA MRT Station Exit',
+    page: 'https://data.gov.sg/datasets/d_b39d3a0871985372d7e1637193335da5/view',
+    // Publisher: Land Transport Authority (LTA). Points. Fields used:
+    // STATION_NA, EXIT_CODE. Feeds "From the MRT" on trail pages.
+    minFeatures: 300,
     key: 'facilities',
     id: 'd_14d807e20158338fd578c2913953516e',
     name: 'Park Facilities',
@@ -63,6 +71,7 @@ export const OUTPUTS = {
   tracks: 'public/data/merged-NParks-tracks.geojson',
   loops: 'public/data/park-connector-loops.geojson',
   attractions: 'public/data/attractions.geojson',
+  exits: 'public/data/mrt-exits.geojson',
   facilities: 'public/data/park-facilities.geojson',
   trees: 'public/data/heritage-trees.geojson',
   sources: 'public/data/opendata-sources.json',

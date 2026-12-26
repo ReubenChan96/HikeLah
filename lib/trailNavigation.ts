@@ -31,6 +31,16 @@ export function directionsUrl(destination: Place, mode?: TravelMode): string {
   return `${DIRECTIONS_BASE}&${params.toString()}`;
 }
 
+/** Walking directions from one place to another, e.g. an MRT exit to where it meets a trail. */
+export function walkingUrl(origin: Place, destination: Place): string {
+  const params = new URLSearchParams({
+    origin: placeParam(origin),
+    destination: placeParam(destination),
+    travelmode: 'walking',
+  });
+  return `${DIRECTIONS_BASE}&${params.toString()}`;
+}
+
 export interface TrailRoute {
   origin: Place;
   waypoints: Place[];

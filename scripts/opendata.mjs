@@ -5,6 +5,7 @@
 //
 // build options:
 //   --input tracks=raw.geojson --input loops=raw.geojson --input attractions=raw.geojson
+//   --input exits=raw.geojson
 //   --input facilities=raw.geojson --input trees=raw.geojson
 //                         use local downloads
 //   --summary out.md      write the pull request description
@@ -18,8 +19,9 @@ import { DATASETS, OUTPUTS } from './opendata/datasets.mjs';
 import { downloadDataset, fetchMetadata } from './opendata/datagovsg.mjs';
 import { trackReport } from './opendata/trackReport.mjs';
 import {
-  buildAttractions, buildFacilities, buildLoops, buildTracks, buildTrees, diffCollections, diffFacilities,
-  diffPoints, diffTrees, summaryMarkdown, unknownTypes, validateCollection,
+  buildAttractions, buildExits, buildFacilities, buildLoops, buildTracks, buildTrees, diffCollections,
+  diffExits, diffFacilities, diffPoints, diffTrees, summaryMarkdown, unknownStationCodes, unknownTypes,
+  validateCollection,
 } from './opendata/transform.mjs';
 
 const root = new URL('../', import.meta.url);
@@ -33,6 +35,7 @@ const REQUIRED = {
   tracks: ['PARK', 'TYPE'],
   loops: ['PARK', 'PCN_LOOP'],
   attractions: ['PAGETITLE'],
+  exits: ['STATION_NA'],
   facilities: ['CLASS'],
   trees: ['NAME'],
 };
@@ -97,6 +100,7 @@ async function build() {
     tracks: buildTracks(raw.tracks, raw.loops),
     loops: buildLoops(raw.loops),
     attractions: buildAttractions(raw.attractions),
+    exits: buildExits(raw.exits),
     facilities: facilities.collection,
     trees: buildTrees(raw.trees),
   };
@@ -104,6 +108,7 @@ async function build() {
     'NParks tracks': diffCollections(await readJson(OUTPUTS.tracks), built.tracks, p => `${p.park || '(unnamed)'} (${p.type})`),
     'Park connector loops': diffCollections(await readJson(OUTPUTS.loops), built.loops, p => `${p.loop}: ${p.park}`),
     'Tourist attractions': diffPoints(await readJson(OUTPUTS.attractions), built.attractions),
+    'MRT exits': diffExits(await readJson(OUTPUTS.exits), built.exits),
     'Park facilities': diffFacilities(await readJson(OUTPUTS.facilities), built.facilities),
     'Heritage trees': diffTrees(await readJson(OUTPUTS.trees), built.trees),
   };
@@ -113,10 +118,14 @@ async function build() {
       throw new Error(`${label}: ${d.linesAfter} lines, down from ${d.linesBefore}. Check the source, then rerun with --allow-shrink.`);
     }
   }
-  const warnings = unknownTypes(built.tracks).map(t =>
-    `New track type "${t}" has no colour in lib/trailLines.ts, so it shows grey on the map.`);
+  const warnings = [
+    ...unknownTypes(built.tracks).map(t =>
+      `New track type "${t}" has no colour in lib/trailLines.ts, so it shows grey on the map.`),
+    ...unknownStationCodes(built.exits).map(s =>
+      `LTA names a station only by its code, "${s}". Add its name to STATION_CODES in scripts/opendata/transform.mjs.`),
+  ];
 
-  for (const key of ['tracks', 'loops', 'attractions', 'facilities', 'trees']) {
+  for (const key of ['tracks', 'loops', 'attractions', 'exits', 'facilities', 'trees']) {
     await writeFile(path(OUTPUTS[key]), JSON.stringify(built[key]));
   }
   await writeFile(path(OUTPUTS.sources), `${JSON.stringify(sources, null, 2)}\n`);
