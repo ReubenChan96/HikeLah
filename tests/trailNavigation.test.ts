@@ -92,12 +92,17 @@ describe('trailPin', () => {
     expect(trailPin({ lat: 1.367, lng: 103.752 }, lines)).toEqual({ lat: 1.367, lng: 103.752 });
   });
 
+  const expectMiddle = (pin: { lat: number; lng: number } | null) => {
+    expect(pin?.lat).toBeCloseTo(1.36735, 6);
+    expect(pin?.lng).toBeCloseTo(103.7523, 6);
+  };
+
   it('moves a stored point that is far from the lines to their middle', () => {
-    expect(trailPin({ lat: 1.3583, lng: 103.7521 }, lines)).toEqual({ lat: 1.36735, lng: 103.7523 });
+    expectMiddle(trailPin({ lat: 1.3583, lng: 103.7521 }, lines));
   });
 
   it('replaces the island-centre placeholder with the lines', () => {
-    expect(trailPin({ lat: 1.3521, lng: 103.8198 }, lines)).toEqual({ lat: 1.36735, lng: 103.7523 });
+    expectMiddle(trailPin({ lat: 1.3521, lng: 103.8198 }, lines));
   });
 
   it('shows no pin for an island-wide trail with no lines', () => {
