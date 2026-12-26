@@ -20,7 +20,7 @@ import { attractionsNearTrail } from '@/lib/attractionSource';
 import { mrtNearTrail } from '@/lib/mrtSource';
 import FromTheMrt from '@/components/FromTheMrt';
 import { datasetUpdatedMonth } from '@/lib/openDataSources';
-import { guideLabel, linkSource } from '@/lib/usefulLinks';
+import { linkSource } from '@/lib/usefulLinks';
 import { SITE_NAME, summarise } from '@/lib/site';
 import { trailJsonLd } from '@/lib/structuredData';
 import JsonLd from '@/components/JsonLd';
@@ -305,7 +305,7 @@ export default async function TrailPage({ params }: Props) {
               updated={datasetUpdatedMonth('attractions')}
             />
 
-            {/* Guide link: "official" only when NParks, PCN, NEA or Sentosa publish it */}
+            {/* Guide link, with who publishes it */}
             <section className="bg-white border border-gray-200 rounded-xl p-6" aria-labelledby="plan-more">
               <h2 id="plan-more" className="text-xl font-bold text-brand-dark border-b-2 border-brand-pale pb-2 mb-4">
                 <i className="fas fa-book-open mr-2" aria-hidden="true" />Plan your visit
@@ -319,7 +319,7 @@ export default async function TrailPage({ params }: Props) {
                     className="inline-flex min-h-11 items-center gap-2 px-5 py-2 rounded-[15px] bg-brand-dark text-white font-medium hover:bg-brand-mid transition-colors"
                   >
                     <i className="fas fa-external-link-alt" aria-hidden="true" />
-                    {guideLabel(meta.trailGuideUrl)}
+                    Trail guide
                     <span className="text-white/70 text-sm">· {linkSource(meta.trailGuideUrl).publisher}</span>
                     <span className="sr-only">(opens in a new tab)</span>
                   </a>
