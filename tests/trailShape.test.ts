@@ -47,7 +47,7 @@ describe('trailShape', () => {
       trailShape('A', tracks, { ...routes, routes: [{ ...routes.routes[0], shape: walk }] })!.stops.map(s => s.tag);
     expect(tags('one-way')).toEqual(['Start', 'Finish']);
     expect(tags('out-and-back')).toEqual(['Start', 'Turn back']);
-    expect(tags('loop')).toEqual(['Start and finish', null]);
+    expect(tags('loop')).toEqual(['Start', null]);
   });
 
   it('marks holes you would notice and skips kerb-sized ones', () => {

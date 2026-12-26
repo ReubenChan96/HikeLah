@@ -9,7 +9,7 @@ import type { LatLng } from '@/lib/geo';
 import { clearGround, MAP_STYLES } from '@/lib/mapStyle';
 import { drawPaths } from '@/lib/pathLayer';
 import { EDGE_COLOUR, PLACE_COLOUR, SUGGESTED_LINK, suggestedLinkStyle } from '@/lib/trailLines';
-import { drawTrail, mapTag, trailPin } from '@/lib/trailOverlay';
+import { drawTrail, mapTag, outwardSide, trailPin } from '@/lib/trailOverlay';
 import { shapeBounds, trailShape, type TrailShape } from '@/lib/trailShape';
 import type { TrailTrackCollection } from '@/lib/trailTracks';
 
@@ -70,9 +70,10 @@ export default function TrailMap({ lat, lng, trailName, apiKey, places = [], mrt
         streetViewControl: false,
         fullscreenControl: true,
         clickableIcons: false,
+        // So the trail fills the map, not the nearest whole zoom level.
+        isFractionalZoomEnabled: true,
       });
-      // The "From the MRT" walks are described from this pin, so it always shows.
-      new maps.Marker({ position, map, title: trailName, ...trailPin(maps, true), zIndex: 10 });
+      const pin = new maps.Marker({ position, map, title: trailName, ...trailPin(maps, true), zIndex: 10 });
 
       const bounds = new maps.LatLngBounds(position);
       const fit = () => {
@@ -115,7 +116,6 @@ export default function TrailMap({ lat, lng, trailName, apiKey, places = [], mrt
           },
           zIndex: 14,
         });
-        mapTag(maps, map, link.exit, link.label, 'mrt');
       }
       places.forEach((place, i) => {
         const at = { lat: place.lat, lng: place.lng };
@@ -141,12 +141,15 @@ export default function TrailMap({ lat, lng, trailName, apiKey, places = [], mrt
 
       loadShape(trailName).then(result => {
         setLoaded(result);
+        const box = result && result !== 'missing' ? shapeBounds(result) : null;
+        for (const link of mrt) mapTag(maps, map, link.exit, link.label, 'mrt', outwardSide(link.exit.lat, box));
         if (!result || result === 'missing') return;
-        const box = shapeBounds(result);
         if (!box) return;
         clearGround(map);
         drawPaths(maps, map, 'nearby');
-        drawTrail(maps, map, result);
+        // A route has its own start stop, so the pin would only sit on top of it.
+        if (result.isRoute) pin.setMap(null);
+        drawTrail(maps, map, result, mrt.length > 0);
         bounds.union(box);
         fit();
       });

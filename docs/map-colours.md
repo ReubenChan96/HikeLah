@@ -21,8 +21,11 @@ them, so a new colour that breaks one fails CI.
 5. **Less until you choose, and least once you have.** With no trail chosen the
    map shows trails and their pins. Park, street, area and MRT names are the only
    labels Google adds, and the path network stays off until someone taps "Park paths".
-   Open a trail and the ground goes plain (`clearGround`): no roads or names
-   until zoom 16, just water, the paths nearby and the nearest MRT stations.
+   Open a trail and the ground goes plain (`clearGround`): water, the paths nearby
+   and the nearest MRT stations. Streets come back at zoom 16. Below zoom 14 the
+   nearby paths would be a web over the trail, so only town names show.
+   On a phone the MRT tags wait until the panel is down, and Start and Finish
+   tags sit on the side facing away from the trail.
    A trail we have no line for keeps the full map, or its pin would float.
 6. **No hairlines.** No line is thinner than 3 px at any zoom (`MIN_LINE_WEIGHT`),
    except the 2 px line inside a nearby path's 10 px band.

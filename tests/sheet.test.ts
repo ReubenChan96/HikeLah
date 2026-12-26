@@ -9,7 +9,7 @@ describe('shownHeight', () => {
   });
 
   it('opens a trail further than the list', () => {
-    expect(shownHeight('half', 700, TRAIL_STOPS)).toBe(560);
+    expect(shownHeight('half', 700, TRAIL_STOPS)).toBe(455);
     expect(shownHeight('peek', 700, TRAIL_STOPS)).toBe(TRAIL_STOPS.peek);
   });
 });

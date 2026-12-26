@@ -83,6 +83,8 @@ export const MAP_STYLES: google.maps.MapTypeStyle[] = [
   paint('water', 'labels.text.fill', MAP_LABELS.water.colour),
 ];
 
+/** Around an open trail, nearby paths show from this zoom. Further out they'd be a web over the trail, so town names show instead. */
+export const NEARBY_ZOOM = 14;
 // From this zoom you're finding your way on the ground, so streets come back.
 const STREETS_ZOOM = 16;
 
@@ -95,6 +97,14 @@ const PLAIN_STYLES: google.maps.MapTypeStyle[] = [
   paint('water', 'geometry', TRAIL_BASE.water),
 ];
 
+// A long trail spans several towns, and their names say where it runs.
+const PLAIN_TOWN_STYLES: google.maps.MapTypeStyle[] = [
+  ...PLAIN_STYLES,
+  { featureType: 'administrative.neighborhood', elementType: 'labels.text', stylers: [{ visibility: 'on' }] },
+  paint('administrative.neighborhood', 'labels.text.fill', MAP_LABELS.place.colour),
+  paint('administrative.neighborhood', 'labels.text.stroke', LABEL_HALO),
+];
+
 const PLAIN_STREET_STYLES: google.maps.MapTypeStyle[] = [
   ...PLAIN_STYLES,
   { featureType: 'road', elementType: 'geometry', stylers: [{ visibility: 'simplified' }, { color: TRAIL_BASE.road }] },
@@ -103,9 +113,10 @@ const PLAIN_STREET_STYLES: google.maps.MapTypeStyle[] = [
   paint('road', 'labels.text.stroke', LABEL_HALO),
 ];
 
-/** The base map around an open trail: just the ground, until you zoom right in. */
+/** The base map around an open trail: just the ground, with town names far out and streets close in. */
 export function openTrailStyles(zoom: number): google.maps.MapTypeStyle[] {
-  return zoom >= STREETS_ZOOM ? PLAIN_STREET_STYLES : PLAIN_STYLES;
+  if (zoom >= STREETS_ZOOM) return PLAIN_STREET_STYLES;
+  return zoom < NEARBY_ZOOM ? PLAIN_TOWN_STYLES : PLAIN_STYLES;
 }
 
 /** Strips the base map back around an open trail. Returns a function that puts it back. */

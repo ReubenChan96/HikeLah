@@ -39,6 +39,8 @@ interface ExploreMapProps {
   /** Space the bottom sheet and floating buttons cover, so fitted views stay visible. */
   insets: MapInsets;
   userLocation: LatLng | null;
+  /** Tag the nearest MRT stations around an open trail. Off while the map is only a strip on a phone. */
+  showStations: boolean;
   /** Every NParks path, under our trails. Off until someone asks for it. */
   showPaths: boolean;
   onSelect: (id: number) => void;
@@ -61,6 +63,7 @@ export default function ExploreMap({
   trailLines,
   insets,
   userLocation,
+  showStations,
   showPaths,
   onSelect,
   onTrailLines,
@@ -92,6 +95,8 @@ export default function ExploreMap({
           zoom: 11,
           styles: MAP_STYLES,
           disableDefaultUI: true,
+          // So a trail fills the space it has, not the nearest whole zoom level.
+          isFractionalZoomEnabled: true,
           zoomControl: desktop,
           clickableIcons: false,
           // The map fills the screen on phones, so one finger pans it.
@@ -207,7 +212,7 @@ export default function ExploreMap({
 
   // Google's own names go once a trail is open, so tag its nearest stations.
   const [stations, setStations] = useState<Record<string, TrailStation[]> | null>(null);
-  const wantStations = chosen !== null;
+  const wantStations = chosen !== null && showStations;
   useEffect(() => {
     if (!wantStations || stations) return;
     fetch(STATIONS_URL)
@@ -217,10 +222,10 @@ export default function ExploreMap({
   }, [wantStations, stations]);
   useEffect(() => {
     const maps = mapsRef.current;
-    if (!map || !maps || !chosen || !selectedName) return;
-    const tags = (stations?.[selectedName] ?? []).map(s => mapTag(maps, map, { lat: s.lat, lng: s.lng }, s.station, 'mrt', false));
+    if (!map || !maps || !wantStations || !selectedName) return;
+    const tags = (stations?.[selectedName] ?? []).map(s => mapTag(maps, map, { lat: s.lat, lng: s.lng }, s.station, 'mrt', 'on'));
     return () => tags.forEach(tag => tag.setMap(null));
-  }, [map, chosen, selectedName, stations]);
+  }, [map, wantStations, selectedName, stations]);
 
   // One pin per trail.
   useEffect(() => {
@@ -262,10 +267,11 @@ export default function ExploreMap({
   const selectedPin = selectedId !== null ? pins[selectedId] : null;
   useEffect(() => {
     if (!map || selectedId === null) return;
-    // Never pad away the whole map: keep at least 90px of it for the trail.
+    // Room for the name tags above and below the trail (lib/trailOverlay.ts), but
+    // never pad away the whole map: keep at least 90px of it for the trail.
     const height = map.getDiv().offsetHeight;
-    const bottom = Math.max(0, Math.min(insets.bottom + 20, height - insets.top - 16 - 90));
-    const padding = { top: insets.top + 16, right: 32, bottom, left: 32 };
+    const bottom = Math.max(0, Math.min(insets.bottom + 44, height - insets.top - 20 - 90));
+    const padding = { top: insets.top + 20, right: 32, bottom, left: 32 };
     if (selectedBounds) {
       map.fitBounds(
         { south: selectedBounds.south, west: selectedBounds.west, north: selectedBounds.north, east: selectedBounds.east },

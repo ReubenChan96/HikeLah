@@ -270,6 +270,7 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
           trailLines={framing}
           insets={insets}
           userLocation={userLocation}
+          showStations={mapButtons}
           showPaths={showPaths}
           onSelect={select}
           onTrailLines={setTrailLines}

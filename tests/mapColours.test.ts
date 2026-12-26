@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAP_BASE, MAP_LABELS, MAP_STYLES, openTrailStyles, TRAIL_BASE } from '@/lib/mapStyle';
+import { MAP_BASE, MAP_LABELS, MAP_STYLES, NEARBY_ZOOM, openTrailStyles, TRAIL_BASE } from '@/lib/mapStyle';
 import {
   EDGE_COLOUR,
   pathLineOptions,
@@ -81,10 +81,12 @@ describe('the plain map around an open trail', () => {
     expect(NEARBY_PATH.bandWeight).toBeGreaterThanOrEqual(MIN_LINE_WEIGHT * 2);
   });
 
-  it('shows no names or streets until you zoom right in', () => {
-    const labels = (zoom: number) => openTrailStyles(zoom).filter(s => s.elementType?.startsWith('labels'));
-    expect(labels(13)).toEqual([{ featureType: 'all', elementType: 'labels', stylers: [{ visibility: 'off' }] }]);
-    expect(labels(16).length).toBeGreaterThan(1);
+  it('names only towns far out, nothing at trail size, and streets close in', () => {
+    const named = (zoom: number) =>
+      openTrailStyles(zoom).filter(s => s.stylers.some(r => 'visibility' in r && r.visibility === 'on')).map(s => s.featureType);
+    expect(named(12)).toEqual(['administrative.neighborhood']);
+    expect(named(NEARBY_ZOOM)).toEqual([]);
+    expect(named(16)).toEqual(['road']);
   });
 });
 

@@ -1,14 +1,15 @@
+import { NEARBY_ZOOM } from '@/lib/mapStyle';
 import { tilesInBounds, type PathCollection } from '@/lib/pathNetwork';
 import { BIKE_ONLY, MIN_LINE_WEIGHT, NEARBY_PATH, pathLineOptions } from '@/lib/trailLines';
 
 const OVERVIEW_URL = '/api/paths/overview';
 const TILE_URL = '/api/paths/tiles';
 // From this zoom (a park or two on screen) the map swaps the overview for detail tiles.
-const DETAIL_ZOOM = 14;
+const DETAIL_ZOOM = NEARBY_ZOOM;
 
 /**
  * 'kinds' shows each kind of path in its own look, for the "Park paths" button.
- * 'nearby' is the backdrop to an open trail: soft green bands, all alike.
+ * 'nearby' is the backdrop to an open trail: soft green bands, all alike, and nothing until you're close.
  */
 export type PathLook = 'kinds' | 'nearby';
 
@@ -35,7 +36,7 @@ const LOOKS: Record<PathLook, { overview: Style[]; detail: Style[] }> = {
       type === BIKE_ONLY
         ? pathLineOptions(type)
         : { strokeColor: NEARBY_PATH.colour, strokeOpacity: 1, strokeWeight: MIN_LINE_WEIGHT - 1 };
-    return { overview: [band, core], detail: [band, core] };
+    return { overview: [], detail: [band, core] };
   })(),
 };
 

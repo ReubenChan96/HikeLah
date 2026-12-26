@@ -17,12 +17,12 @@ export interface TrailShape {
 export interface ShapeStop {
   name: string;
   at: Position;
-  /** Words on the map where the walk starts, finishes or turns back. */
-  tag: 'Start' | 'Finish' | 'Turn back' | 'Start and finish' | null;
+  /** Words on the map where the walk starts, finishes or turns back. A loop only starts: the panel says it ends there too. */
+  tag: 'Start' | 'Finish' | 'Turn back' | null;
 }
 
 function stopTag(shape: RouteSummary['shape'], index: number, count: number): ShapeStop['tag'] {
-  if (index === 0) return shape === 'loop' ? 'Start and finish' : 'Start';
+  if (index === 0) return 'Start';
   if (index < count - 1 || shape === 'loop') return null;
   return shape === 'out-and-back' ? 'Turn back' : 'Finish';
 }
