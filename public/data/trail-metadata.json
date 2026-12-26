@@ -2,7 +2,7 @@
   "Punggol Promenade Nature Walk": {
     "imageUrl": "/assets/img/punggol-promenade.jpeg",
     "trailGuideUrl": "https://pcn.nparks.gov.sg/explore-park-connectors/punggol-promenade-nature-walk/",
-    "headerSubtext": "Partially Closed",
+    "headerSubtext": "",
     "extraPills": ["Family-friendly", "Bike-friendly"]
   },
   "Round Island Park Connector": {
@@ -62,7 +62,7 @@
   "Southern Ridges": {
     "imageUrl": "/assets/img/southern-ridges.webp",
     "trailGuideUrl": "https://www.nparks.gov.sg/docs/default-source/parks-docs/shared/hortpark-southern-ridges-diy-walk.pdf",
-    "headerSubtext": "Partially Closed",
+    "headerSubtext": "",
     "extraPills": ["Family-friendly"]
   },
   "Bukit Timah Nature Reserve": {

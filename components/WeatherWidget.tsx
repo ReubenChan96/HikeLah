@@ -4,13 +4,16 @@ import { useEffect, useState } from 'react';
 import { formatPeriod, weatherIcon } from '@/lib/weather';
 import { withClosure, type HikeAdvice, type Verdict } from '@/lib/hikeAdvice';
 import type { WeatherReport } from '@/lib/neaClient';
+import type { ClosureLevel } from '@/lib/closures';
 
 interface WeatherWidgetProps {
   lat: number | null;
   lng: number | null;
   regionKey: string;
-  /** Set when the whole trail is closed; that outranks the weather. */
-  closedReason?: string | null;
+  /** How much of the trail is shut; a whole closure outranks the weather. */
+  closure: ClosureLevel;
+  /** Why, when the whole trail is shut. */
+  closureReason: string | null;
 }
 
 const VERDICT_STYLE: Record<Verdict, { box: string; icon: string }> = {
@@ -25,7 +28,7 @@ const fmtTime = (iso: string) =>
 
 const toKmh = (r: { value: number; unit: string }) => Math.round(/km/i.test(r.unit) ? r.value : r.value * 1.852);
 
-export default function WeatherWidget({ lat, lng, regionKey, closedReason }: WeatherWidgetProps) {
+export default function WeatherWidget({ lat, lng, regionKey, closure, closureReason }: WeatherWidgetProps) {
   const [status, setStatus] = useState<'loading' | 'ok' | 'error'>('loading');
   const [report, setReport] = useState<WeatherReport | null>(null);
 
@@ -63,12 +66,13 @@ export default function WeatherWidget({ lat, lng, regionKey, closedReason }: Wea
   if (status === 'error' || !report) {
     const advice = withClosure(
       { verdict: 'unknown', headline: "We couldn't check the weather right now", reasons: [] },
-      closedReason,
+      closure,
+      closureReason,
     );
     return <VerdictBox advice={advice} footer="Try again in a few minutes, or check a weather app." />;
   }
 
-  const advice = withClosure(report.advice, closedReason);
+  const advice = withClosure(report.advice, closure, closureReason);
   const { temperature, humidity, rainfall, windSpeed } = report.readings;
   const shown = [temperature, humidity, rainfall, windSpeed].filter(r => r !== undefined);
   const stations = new Set(shown.map(r => r.station));
