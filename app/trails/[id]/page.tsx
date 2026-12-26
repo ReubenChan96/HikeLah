@@ -35,10 +35,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const trail = await getTrail(parseInt(id));
   if (!trail) return { title: 'Trail not found', robots: { index: false } };
+  const description = summarise(trail.description);
+  // Link previews (WhatsApp, Telegram, social) show the trail's own photo;
+  // trails without one fall back to the site-wide image in app/opengraph-image.tsx.
+  const photo = trailImage(trailMetadata[trail.name]);
+  const images = photo ? [{ url: photo, alt: trail.name }] : undefined;
   return {
     title: trail.name,
-    description: summarise(trail.description),
+    description,
     alternates: { canonical: `/trails/${trail.id}` },
+    openGraph: { title: trail.name, description, url: `/trails/${trail.id}`, images },
+    twitter: { card: 'summary_large_image', title: trail.name, description, images },
   };
 }
 
