@@ -42,6 +42,7 @@ app/                        → Next.js App Router pages (server components by d
   trails/[id]/page.tsx      → Trail detail: hero, stats, map, weather widget
   map/page.tsx              → Redirects to /explore (the old map page)
   about-me/page.tsx
+  icon.tsx / apple-icon.tsx / opengraph-image.tsx → Favicon, home screen icon and default link preview, drawn in lib/brandImage.tsx
   not-found.tsx / error.tsx → 404 and "something went wrong" pages (components/states/StatePage.tsx); error.tsx reports to PostHog
   global-error.tsx          → Last resort when the root layout fails (inline styles only)
   explore/loading.tsx, trails/[id]/loading.tsx → Skeletons while the database answers
