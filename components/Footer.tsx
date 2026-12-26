@@ -28,7 +28,7 @@ export default function Footer() {
           </ul>
         </nav>
       </div>
-      <p className="container mx-auto px-4 pb-6 text-xs text-ink/50">
+      <p className="container mx-auto px-4 pb-6 text-xs text-ink/70">
         Hikelah is an independent community project, not a government service. Trail details are a guide, so{' '}
         <Link href="/useful-links#before-you-go" className="underline hover:text-brand-dark">
           check for closures
