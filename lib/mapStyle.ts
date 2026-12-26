@@ -8,6 +8,8 @@
 export const MAP_BASE = {
   land: '#ebe3cd',
   open: '#e2d8b8',
+  /** Nature reserves such as MacRitchie, which Google doesn't class as parks. */
+  forest: '#d2d6a6',
   park: '#b9c48f',
   water: '#b9d6d0',
   road: '#f7f1e1',
@@ -46,7 +48,7 @@ export const MAP_STYLES: google.maps.MapTypeStyle[] = [
   paint('administrative', 'geometry.stroke', '#c9b2a6'),
   paint('administrative.land_parcel', 'geometry.stroke', '#dcd2be'),
   off('administrative.land_parcel', 'labels'),
-  paint('landscape.natural', 'geometry', MAP_BASE.open),
+  paint('landscape.natural', 'geometry', MAP_BASE.forest),
 
   // Places: names of parks and sights only, no icons to compete with our pins.
   off('poi', 'labels.icon'),

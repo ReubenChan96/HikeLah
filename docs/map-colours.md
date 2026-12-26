@@ -48,5 +48,6 @@ paths beside it (difference 6 to 9; under about 10 is hard to tell apart), and
 footpaths looked the same as boardwalks (1.7). Seven kinds of path in seven
 colours can't all stay apart, so they became the four a family needs to know.
 
-The simulation is a model of complete colour blindness. It is a good filter,
+The numbers come from the same formulas the tests use (`tests/colour.ts`), on
+the fills Google actually drew. The simulation is a model of complete colour blindness. It is a good filter,
 but not a replacement for asking someone who has it.
