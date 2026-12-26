@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  buildAttractions, buildLoops, buildTracks, descriptionFields, diffCollections, diffPoints, fixMojibake,
+  buildAttractions, buildCycling, buildLoops, buildTracks, descriptionFields, diffCollections, diffPoints, fixMojibake,
   httpsUrl, parkName, plainText, pointOf, roundPoint, shorten, simplifyLine, summaryMarkdown, unknownTypes,
   validateCollection,
 } from '../scripts/opendata/transform.mjs';
@@ -117,6 +117,18 @@ describe('buildLoops', () => {
   it('names each loop and connector', () => {
     const built = buildLoops(collection([feature({ PARK: 'ADAM PC', PCN_LOOP: 'CENTRAL URBAN LOOP' })]));
     expect(built.features[0].properties).toEqual({ loop: 'Central Urban Loop', park: 'Adam Park Connector' });
+  });
+});
+
+describe('buildCycling', () => {
+  it('keeps the lines, grouped by path kind and the agency that looks after them', () => {
+    const built = buildCycling(collection([
+      feature({ CYL_PATH: 'Cycling Path', AGENCY_MAINT: 'LTA' }),
+      feature({ CYL_PATH: 'Cycling Path', AGENCY_MAINT: 'LTA' }, line(0.01)),
+    ]));
+    expect(built.features).toHaveLength(1);
+    expect(built.features[0].properties).toEqual({ kind: 'Cycling Path', agency: 'LTA' });
+    expect(built.features[0].geometry.coordinates).toHaveLength(2);
   });
 });
 

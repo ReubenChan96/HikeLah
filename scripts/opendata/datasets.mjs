@@ -1,7 +1,7 @@
 // The data.gov.sg datasets HikeLah builds its map data from.
 // Publishers: National Parks Board (NParks) for tracks, loops, park
 // facilities and heritage trees, Singapore Tourism Board (STB) for
-// attractions, Land Transport Authority (LTA) for MRT exits. Licence:
+// attractions, Land Transport Authority (LTA) for MRT exits and cycling paths. Licence:
 // Singapore Open Data Licence,
 // https://data.gov.sg/open-data-licence (attribution shown on /explore and on
 // each trail page).
@@ -67,6 +67,18 @@ export const DATASETS = [
     minFeatures: 100,
     points: true,
   },
+  {
+    key: 'cycling',
+    id: 'd_8f468b25193f64be8a16fa7d8f60f553',
+    name: 'Cycling Path Network',
+    page: 'https://data.gov.sg/datasets/d_8f468b25193f64be8a16fa7d8f60f553/view',
+    // Publisher: Land Transport Authority (LTA), with town councils. Lines.
+    // Fields used: CYL_PATH, AGENCY_MAINT. Updated every 6 months. Fills the
+    // gaps between park connectors in routes (lib/routeGraph.ts); never
+    // drawn as a trail of its own. LTA's DataMall copy is for personal use
+    // only, so we use this one, under the Singapore Open Data Licence.
+    minFeatures: 100,
+  },
 ];
 
 // Files the build writes, relative to the repository root.
@@ -77,5 +89,6 @@ export const OUTPUTS = {
   exits: 'public/data/mrt-exits.geojson',
   facilities: 'public/data/park-facilities.geojson',
   trees: 'public/data/heritage-trees.geojson',
+  cycling: 'public/data/cycling-paths.geojson',
   sources: 'public/data/opendata-sources.json',
 };
