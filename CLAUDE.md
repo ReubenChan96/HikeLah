@@ -10,6 +10,7 @@ HikeLah is a hiking trail discovery web app for Singapore. Built with Next.js 15
 - **GitHub:** https://github.com/ReubenChan96/HikeLah
 - **Vercel project ID:** `prj_O4eG5ULoThSyo7Fck9golV1QwyDU` (team: `team_RgrIWjJuw9a5qcAyY43PZoTT`)
 - **Deployment:** Push to `main` → Vercel auto-deploys
+- **Server region:** `sin1` (Singapore, `vercel.json`), next to the Supabase database in ap-southeast-1
 
 ## Commands
 
