@@ -9,7 +9,8 @@ import type { Trail } from '@/types/trail';
 // date null when NParks gives none, and recheck those entries first.
 //
 // `kind`: 'closed' means part of the route is shut and you'll need a detour.
-// 'works' means works nearby that may affect the walk; the trail stays open.
+// 'works' means works nearby, or a shut playground or toilet, that may affect
+// the visit; the trail stays open.
 
 export type ClosureKind = 'closed' | 'works';
 
@@ -203,6 +204,25 @@ export const CLOSURES: Closure[] = [
     what: 'Some parts of the nature reserve are closed for slope works.',
     from: '2023-03-01',
     until: null,
+    source: { name: 'NParks: Labrador Nature Park', url: 'https://www.nparks.gov.sg/visit/parks/park-detail/labrador-nature-reserve/' },
+    checkedOn: '2026-12-26',
+  },
+  {
+    trail: 'Labrador Nature Park',
+    kind: 'closed',
+    what: 'The Casemate and the Rocky Shore are closed for safety.',
+    from: null,
+    until: null,
+    source: { name: 'NParks: Labrador Nature Park', url: 'https://www.nparks.gov.sg/visit/parks/park-detail/labrador-nature-reserve/' },
+    checkedOn: '2026-12-26',
+  },
+  {
+    trail: 'Labrador Nature Park',
+    kind: 'works',
+    what: 'The playground near the Keppel Coastal Trail is closed.',
+    detour: 'Use the playground near the Red Beacon instead.',
+    from: '2026-12-14',
+    until: '2027-03-14',
     source: { name: 'NParks: Labrador Nature Park', url: 'https://www.nparks.gov.sg/visit/parks/park-detail/labrador-nature-reserve/' },
     checkedOn: '2026-12-26',
   },
