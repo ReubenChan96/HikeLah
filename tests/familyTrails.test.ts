@@ -44,10 +44,11 @@ describe('isFamilyFriendly', () => {
 
   it('rejects a trail while NParks lists a closure on it', () => {
     const ecp = makeTrail({ ...easyWalk, name: 'East Coast Park' });
-    // Area D footpath closed 10 Dec 2026 to 4 Feb 2027; Area F beachfront to 31 Mar 2027.
+    // Area D footpath closed 10 Dec 2026 to 4 Feb 2027; Area F beachfront to 31 Mar 2027; Area C beachfront to 31 Oct 2027.
     expect(isFamilyFriendly(ecp, meta(), new Date('2026-12-26T04:00:00Z'))).toBe(false);
     expect(isFamilyFriendly(ecp, meta(), new Date('2027-03-01T04:00:00Z'))).toBe(false);
-    expect(isFamilyFriendly(ecp, meta(), new Date('2027-04-01T04:00:00Z'))).toBe(true);
+    expect(isFamilyFriendly(ecp, meta(), new Date('2027-10-31T04:00:00Z'))).toBe(false);
+    expect(isFamilyFriendly(ecp, meta(), new Date('2027-11-01T04:00:00Z'))).toBe(true);
   });
 
   it('rejects trails without a real photo', () => {
