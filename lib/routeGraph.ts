@@ -34,11 +34,37 @@ export const LONG_BRIDGE_PENALTY = 6;
 // cycle track when it's the way through, not to save a few metres.
 // Paths NParks closes to walkers (mostly mountain-bike trails) cost the same
 // as a bridge, so a route only uses one where nothing else gets through.
+// The gap fillers below come from other datasets (routeNetwork): a park
+// connector costs the same as a footpath, and a cycling path beside a road
+// costs a little more, so a route keeps to parks and park connectors where
+// it can and follows the road only to get between them.
+export const PARK_CONNECTOR = 'Park connector';
+export const ROADSIDE_CYCLING_PATH = 'Cycling path beside a road';
 const TYPE_COST: Record<string, number> = {
   'Service Track/Road': 1.25,
   'Cycle Track': 1.1,
+  [ROADSIDE_CYCLING_PATH]: 1.4,
   [BIKE_ONLY]: BRIDGE_PENALTY,
 };
+
+interface LineCollection {
+  features: { properties?: unknown; geometry: TrackCollection['features'][number]['geometry'] }[];
+}
+
+/**
+ * The network routes are traced on: the NParks Tracks lines, plus the Park
+ * Connector Loop lines (connectors the Tracks file leaves out) and LTA's
+ * Cycling Path Network (the paths beside roads that link one connector to
+ * the next). Only the Tracks lines are drawn as paths on the map.
+ */
+export function routeNetwork(tracks: TrackCollection, loops?: LineCollection | null, cycling?: LineCollection | null): TrackCollection {
+  const tagged = (collection: LineCollection | null | undefined, type: string) =>
+    (collection?.features ?? []).map(f => ({ type: 'Feature' as const, properties: { type, walk: true }, geometry: f.geometry }));
+  return {
+    ...tracks,
+    features: [...tracks.features, ...tagged(loops, PARK_CONNECTOR), ...tagged(cycling, ROADSIDE_CYCLING_PATH)],
+  } as TrackCollection;
+}
 
 export interface Edge {
   a: number;
