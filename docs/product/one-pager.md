@@ -2,6 +2,8 @@
 
 Dec 25, 2026 · @Reuben Chan
 
+> Kept as written on that day. The direction since is a simpler, Singapore-only trail guide for families (`docs/discovery/README.md`), and the placeholder AI recommender is gone.
+
 ## Problem
 
 People exploring Singapore on foot struggle to find accurate, current trail information, and to see where they have already been. The first half comes from HikeLah’s own problem statement. The second is a proposed addition for 2.0.
