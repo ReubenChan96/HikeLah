@@ -1,4 +1,4 @@
-import { LEVELS } from '@/lib/levels';
+import { LEVEL_ORDER, LEVELS } from '@/lib/levels';
 
 export interface FilterOption {
   value: string;
@@ -14,7 +14,7 @@ export interface FilterGroup {
 export const FILTER_GROUPS: FilterGroup[] = [
   {
     label: 'Level',
-    options: Object.entries(LEVELS).map(([level, { label }]) => ({ value: `level-${level}`, label })),
+    options: LEVEL_ORDER.map(level => ({ value: `level-${level}`, label: LEVELS[level].label })),
   },
   {
     label: 'Region',

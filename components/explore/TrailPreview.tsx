@@ -5,12 +5,7 @@ import TrailPhoto from './TrailPhoto';
 import { LEVELS } from '@/lib/levels';
 import { LEVEL_STYLES } from '@/components/levelStyles';
 import type { RouteSummary } from '@/lib/buildRoutes';
-
-const SHAPE: Record<RouteSummary['shape'], string> = {
-  loop: 'loop',
-  'one-way': 'one way',
-  'out-and-back': 'there and back',
-};
+import { SHAPE_LABELS } from '@/lib/routes';
 
 export default function TrailPreview({
   trail,
@@ -67,7 +62,7 @@ export default function TrailPreview({
       {route && (
         <section className="mt-3 rounded-xl bg-brand-pale px-3 py-2.5" aria-label="Route">
           <p className="text-sm font-semibold text-brand-dark">
-            {route.name} · {route.km} km {SHAPE[route.shape]}
+            {route.name} · {route.km} km {SHAPE_LABELS[route.shape]}
           </p>
           {route.stops.length > 1 && (
             <ol className="mt-1 flex flex-wrap items-center gap-x-1 text-xs text-ink/80">
@@ -80,6 +75,15 @@ export default function TrailPreview({
             </ol>
           )}
         </section>
+      )}
+
+      {trail.walks && (
+        <Link
+          href={`${trail.href}#walks`}
+          className="mt-3 inline-flex min-h-11 items-center gap-1 font-semibold text-brand-dark underline underline-offset-4"
+        >
+          {trail.walks} <i className="fas fa-arrow-right text-xs" aria-hidden="true" />
+        </Link>
       )}
 
       <div className="mt-4">

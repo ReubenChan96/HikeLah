@@ -7,7 +7,8 @@ import type { Position } from '@/lib/geo';
 //
 // Adding a route:
 //   1. `trail` is the trail's name in the database (one trail can have
-//      several routes; the first is the one the map shows).
+//      several routes; the first is the one the map shows, and lib/walks.ts
+//      describes the rest).
 //   2. Stops are [longitude, latitude]. Named stops show on the map; stops
 //      without a name only steer the route onto the right path.
 //   3. `reference` is a published length to check against (NParks or
@@ -30,6 +31,12 @@ export interface RouteDefinition {
   stops: RouteStop[];
   reference?: { km: number; source: string };
 }
+
+export const SHAPE_LABELS: Record<RouteDefinition['shape'], string> = {
+  loop: 'loop',
+  'one-way': 'one way',
+  'out-and-back': 'there and back',
+};
 
 export const ROUTES: RouteDefinition[] = [
   {
@@ -88,6 +95,76 @@ export const ROUTES: RouteDefinition[] = [
     reference: { km: 12.1, source: 'AllTrails, MacRitchie Reservoir and TreeTop Walk Loop (read 26 Dec 2026)' },
   },
   {
+    id: 'macritchie-prunus-petai',
+    trail: 'MacRitchie Reservoir Trail',
+    name: 'Prunus and Petai boardwalks',
+    shape: 'loop',
+    stops: [
+      { name: 'MacRitchie Reservoir Park', at: [103.8331, 1.3418] },
+      { at: [103.836, 1.3459] },
+      { name: 'Prunus Trail', at: [103.8325, 1.3455] },
+      { name: 'Petai Trail', at: [103.8297, 1.3478] },
+      { at: [103.8296, 1.351] },
+      { at: [103.8325, 1.349] },
+      { at: [103.836, 1.3459] },
+    ],
+  },
+  {
+    id: 'macritchie-chemperai',
+    trail: 'MacRitchie Reservoir Trail',
+    name: 'Chemperai, Jering and Lornie loop',
+    shape: 'loop',
+    stops: [
+      { name: 'MacRitchie Reservoir Park', at: [103.8331, 1.3418] },
+      { at: [103.8297, 1.3413] },
+      { name: 'Chemperai Trail', at: [103.8236, 1.3442] },
+      { name: 'Jering Trail', at: [103.8174, 1.3385] },
+      { name: 'Lornie Trail', at: [103.823, 1.343] },
+      { at: [103.8297, 1.3413] },
+    ],
+    reference: { km: 4.8, source: 'NParks, Central Catchment map, Route 2 (read 27 Dec 2026)' },
+  },
+  {
+    id: 'macritchie-jelutong',
+    trail: 'MacRitchie Reservoir Trail',
+    name: 'Long loop by Jelutong Tower',
+    shape: 'loop',
+    stops: [
+      { name: 'MacRitchie Reservoir Park', at: [103.8331, 1.3418] },
+      { at: [103.836, 1.3459] },
+      { name: 'MacRitchie Nature Trail', at: [103.8183, 1.3525] },
+      { at: [103.8148, 1.356] },
+      { at: [103.8112, 1.3565] },
+      { name: 'Jelutong Tower', at: [103.808, 1.3535] },
+      { at: [103.8145, 1.345] },
+      { at: [103.8172, 1.3385] },
+      { name: 'Lornie Trail', at: [103.8236, 1.3442] },
+      { at: [103.8297, 1.3413] },
+    ],
+    reference: { km: 11, source: 'NParks, Central Catchment map, Route 4 (read 27 Dec 2026)' },
+  },
+  {
+    id: 'macritchie-rifle-range',
+    trail: 'MacRitchie Reservoir Trail',
+    name: 'MacRitchie to Rifle Range Road',
+    shape: 'one-way',
+    stops: [
+      { name: 'MacRitchie Reservoir Park', at: [103.8331, 1.3418] },
+      { at: [103.836, 1.3459] },
+      { name: 'MacRitchie Nature Trail', at: [103.8183, 1.3525] },
+      { at: [103.8148, 1.356] },
+      { at: [103.8125, 1.3608] },
+      { name: 'TreeTop Walk', at: [103.8093, 1.3613] },
+      { at: [103.807, 1.3562] },
+      { at: [103.808, 1.3535] },
+      { name: 'Sime Track', at: [103.805, 1.3568] },
+      { at: [103.797, 1.355] },
+      { at: [103.7855, 1.3533] },
+      { name: 'Rifle Range Road', at: [103.7877, 1.346] },
+    ],
+    reference: { km: 9.5, source: 'NParks, Central Catchment map, Route 5 (read 27 Dec 2026)' },
+  },
+  {
     id: 'windsor-treetop',
     trail: 'TreeTop Walk (From Windsor Nature Park)',
     name: 'Windsor Nature Park to the TreeTop Walk',
@@ -108,6 +185,21 @@ export const ROUTES: RouteDefinition[] = [
       { at: [103.7795, 1.3525] },
     ],
     reference: { km: 2.7, source: 'AllTrails, Main Path, Cave and South View Loop (read 26 Dec 2026)' },
+  },
+  {
+    id: 'bukit-timah-dairy-farm',
+    trail: 'Bukit Timah Nature Reserve',
+    name: 'Summit and Dairy Farm Loop',
+    shape: 'loop',
+    stops: [
+      { name: 'Visitor Centre', at: [103.77668, 1.34839] },
+      { name: 'Summit', at: [103.7763, 1.3546] },
+      { name: 'Dairy Farm Loop', at: [103.7763, 1.359] },
+      { at: [103.7748, 1.3595] },
+      { at: [103.7763, 1.3546] },
+    ],
+    // Route 4 (3 km) ends back at the summit; this one also walks down the 1.2 km main road.
+    reference: { km: 4.2, source: 'NParks, Bukit Timah Nature Reserve, Routes 4 and 1 (read 27 Dec 2026)' },
   },
   {
     id: 'labrador-coast',
@@ -216,3 +308,8 @@ export const ROUTES: RouteDefinition[] = [
     ],
   },
 ];
+
+/** One route per trail for the map: drawing every walk at once would be a tangle. */
+export function mapRoutes(routes: RouteDefinition[] = ROUTES): RouteDefinition[] {
+  return routes.filter((route, i) => routes.findIndex(r => r.trail === route.trail) === i);
+}

@@ -33,6 +33,7 @@ export default function TrailListItem({
             {facts && <span>{facts}</span>}
             {away && <span className="font-medium text-brand-dark">{away}</span>}
           </span>
+          {trail.walks && <span className="mt-0.5 block truncate text-xs font-medium text-brand-dark">{trail.walks}</span>}
           {(trail.note || trail.nearestMRT) && (
             <span className="mt-0.5 block truncate text-xs text-gray-500">
               {trail.note && <span className={trail.closed || /closed/i.test(trail.note) ? 'text-red-700' : ''}>{trail.note}</span>}
