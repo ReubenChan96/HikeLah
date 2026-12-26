@@ -13,7 +13,8 @@
     "test:watch": "vitest",
     "check": "npm run lint && npm run typecheck && npm test",
     "postinstall": "prisma generate",
-    "data:tracks": "node scripts/update-tracks.mjs"
+    "data:check": "node scripts/opendata.mjs check",
+    "data:build": "node scripts/opendata.mjs build"
   },
   "dependencies": {
     "@prisma/client": "^5.14.0",

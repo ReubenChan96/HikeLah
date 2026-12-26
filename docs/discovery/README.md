@@ -23,4 +23,5 @@ for families, young parents and people curious about Singapore's trails.
 
 | Date | Type | File | Summary |
 | --- | --- | --- | --- |
-| | | | |
+| 2026-12-25 | Data | data/nparks-tracks.md | Map track lines; refreshed by the open data pipeline |
+| 2026-12-25 | Data | data/park-connector-loop.md | PCN loop names and routes; refreshed by the open data pipeline |

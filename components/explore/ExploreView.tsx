@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Bounds, LatLng } from '@/lib/geo';
 import { FILTER_GROUPS, filterTrails } from '@/lib/filters';
+import { openDataCredit } from '@/lib/openDataSources';
 import { formatDistanceAway, sortByDistance, type ExploreTrail } from '@/lib/explore';
 import { trailPin } from '@/lib/trailNavigation';
 import { haversineKm } from '@/lib/weather';
@@ -286,7 +287,7 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
               </ul>
             )}
             <p className="px-4 pb-6 pt-2 text-[11px] leading-snug text-gray-500">
-              Map lines contain information from NParks Tracks accessed on 25 December 2026 from data.gov.sg under the
+              Map lines contain information from {openDataCredit()} from data.gov.sg under the
               terms of the{' '}
               <a href="https://data.gov.sg/open-data-licence" className="underline">
                 Singapore Open Data Licence

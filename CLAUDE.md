@@ -18,7 +18,8 @@ npm run dev                # Run dev server on http://localhost:3000
 npm run check              # Lint + typecheck + unit tests (run before every PR)
 npm test                   # Vitest unit tests (tests/)
 npm run build              # Production build
-npm run data:tracks        # Refresh the NParks tracks GeoJSON from data.gov.sg (then update the date on /map)
+npm run data:check         # Has data.gov.sg published a new version of a dataset we use?
+npm run data:build         # Rebuild public/data/ map files from data.gov.sg (see docs/opendata.md)
 npm start                  # Serve production build locally
 npx prisma studio          # Open Prisma DB GUI in browser
 ```
@@ -27,6 +28,8 @@ Database migrations: read `docs/database.md`. Never run `prisma db push`,
 `migrate deploy` or `migrate resolve` against the live database; a person does that.
 
 CI (`.github/workflows/ci.yml`) runs lint, typecheck, tests and build on every pull request.
+`.github/workflows/opendata-refresh.yml` checks data.gov.sg every Monday and opens
+a pull request when NParks data changes (docs/opendata.md).
 
 ## Architecture
 
@@ -64,6 +67,10 @@ lib/
   weather.ts                → Weather icon, nearest forecast area, time formatting
   gmaps.ts / useGoogleMap.ts → Typed one-time Google Maps loader and map hook
   trailMetadata.ts          → Typed import of trail-metadata.json
+  openDataSources.ts        → Map data credit on /explore, from opendata-sources.json
+scripts/
+  opendata.mjs              → check / build commands for the open data pipeline
+  opendata/                 → dataset list, data.gov.sg client, pure transforms (tested)
 tests/                      → Vitest unit tests for lib/ (fixtures in tests/fixtures.ts)
 docs/
   database.md               → Migrations, planned schema changes, RLS note
@@ -72,7 +79,9 @@ types/
   trail.ts                  → Trail, TrailMeta, TrailSighting, TrailCardData interfaces
 public/
   data/
-    merged-NParks-tracks.geojson  → GeoJSON loaded client-side by InteractiveMap
+    merged-NParks-tracks.geojson  → NParks Tracks, read by lib/pathSource.ts and lib/trailTracks.ts (built by scripts/opendata.mjs)
+    park-connector-loops.geojson  → PCN loop routes (built by scripts/opendata.mjs; not shown in the UI yet)
+    opendata-sources.json         → Which data.gov.sg versions the files were built from; feeds the map credit
     trail-metadata.json           → Display-only fields (images, links, pills) keyed by trail name
 prisma/
   schema.prisma             → Trail model
