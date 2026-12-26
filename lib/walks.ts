@@ -120,9 +120,11 @@ export const WALKS: Walk[] = [
   },
 ];
 
-/** The walks on one trail, shortest first. Empty when the trail has only one. */
+/** The walks on one trail, gentlest level first, then shortest. Empty when the trail has only one. */
 export function walksOf(trail: string): Walk[] {
-  return WALKS.filter(w => w.trail === trail).sort((a, b) => a.km - b.km);
+  return WALKS.filter(w => w.trail === trail).sort(
+    (a, b) => LEVEL_ORDER.indexOf(a.level) - LEVEL_ORDER.indexOf(b.level) || a.km - b.km,
+  );
 }
 
 /** The landmarks along a walk, in order. */
