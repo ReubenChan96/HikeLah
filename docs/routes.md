@@ -54,7 +54,8 @@ the dataset lists its landmarks instead, like the Cave Path at Bukit Timah.
 2. Run `npm test`: `tests/routes.test.ts` traces every route on the real
    file and checks it stays on mapped paths (under 15% bridged), its stops are
    within 300 m of a path, and its length is within 30% of the published one.
-3. Look at it on the explore map in the preview deploy.
+3. Look at it on the explore map in the preview deploy (name the branch
+   `claude/preview-<topic>` to get one).
 
 The routes rebuild from the stops whenever the open data pipeline refreshes
 the tracks file, so a route doesn't depend on park names in the dataset.

@@ -49,10 +49,23 @@ Without a reachable database the home page still loads, and /explore shows the
 
 ## Making a change
 
-1. Branch from `main` and open a pull request.
-2. CI runs lint, typecheck, tests and a build. Vercel builds a preview (behind
-   your Vercel login).
-3. Merge to `main`. Vercel deploys to production in a few minutes.
+1. Branch from `main`. The branch name decides whether Vercel builds a preview:
+
+   | Branch | Preview? | Use it for |
+   | --- | --- | --- |
+   | `claude/preview-<topic>` or `preview-<topic>` | Yes, behind your Vercel login | Anything a visitor would see or press |
+   | Any other name, such as `claude/<topic>` | No | Docs, tests, workflows, dependency updates |
+
+2. Test locally (`npm run check`, then `npm run build`), and push once, when the
+   pull request is finished. Put small related fixes in one pull request.
+3. Open the pull request. GitHub runs lint, typecheck, tests and a build on it
+   whatever the branch is called.
+4. Merge to `main`. Vercel deploys to production in a few minutes.
+
+Vercel's free plan allows 100 deployments a day. Every push to a preview branch
+and every merge to `main` uses one. The branch rules are in `vercel.json`
+(`git.deploymentEnabled`). An Ignored Build Step is no substitute: the builds it
+skips still count.
 
 Database changes, trail descriptions included, go through Prisma migrations,
 never `prisma db push` (see `docs/database.md`). Read `docs/voice.md` before
