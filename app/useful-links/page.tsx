@@ -115,7 +115,7 @@ export default function UsefulLinksPage() {
       <div className="container mx-auto space-y-12 px-4 pt-8">
         {/* Link groups */}
         {LINK_GROUPS.map(group => (
-          <section key={group.id} id={group.id} aria-labelledby={`${group.id}-title`} className="scroll-mt-24">
+          <section key={group.id} id={group.id} aria-labelledby={`${group.id}-title`} className="scroll-mt-6">
             <div className="flex items-center gap-3">
               <span
                 aria-hidden="true"
@@ -144,7 +144,7 @@ export default function UsefulLinksPage() {
         ))}
 
         {/* A guide for every trail */}
-        <section id="trail-guides" aria-labelledby="trail-guides-title" className="scroll-mt-24">
+        <section id="trail-guides" aria-labelledby="trail-guides-title" className="scroll-mt-6">
           <div className="rounded-[2rem] bg-brand-pale px-5 py-8 sm:px-8">
             <div className="flex items-center gap-3">
               <span

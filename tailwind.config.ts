@@ -20,6 +20,8 @@ const config: Config = {
           DEFAULT: '#F6B93B',
           light:   '#FAD27A',
         },
+        // The header's leaf green, its hairlines, and the footer's paler one.
+        leaf: { DEFAULT: '#CBDBA3', line: '#A8BC7B', mist: '#E9F0D8' },
         ink: '#1F2A14',
       },
       fontFamily: {

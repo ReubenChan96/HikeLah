@@ -1,0 +1,123 @@
+/* The home page's layout tricks and motion, from the Claude Design canvas.
+   Everything still reads with no motion at all: people who prefer less get the
+   finished picture, and browsers without scroll-driven animation do too. */
+
+/* Hero photo: fades into the dark panel, beside the words on wide screens and
+   under them on phones. */
+.home-view {
+  position: relative;
+  width: 100%;
+  height: 330px;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 34%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 34%);
+}
+@media (min-width: 861px) {
+  .home-view {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 67%;
+    height: auto;
+    -webkit-mask-image: linear-gradient(90deg, transparent 2%, #000 46%);
+    mask-image: linear-gradient(90deg, transparent 2%, #000 46%);
+  }
+}
+
+/* Three trail cards: swiped on phones, side by side on wide screens, where the
+   one you point at (or tab to) opens up. */
+.home-trio {
+  display: flex;
+  gap: 12px;
+  height: 460px;
+  margin: 0 -20px;
+  padding: 0 20px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.home-trio::-webkit-scrollbar { display: none; }
+.home-trio > li { flex: 0 0 84%; scroll-snap-align: center; }
+@media (min-width: 861px) {
+  .home-trio { gap: 16px; height: 520px; margin: 0; padding: 0; overflow: visible; }
+  .home-trio > li { flex: 1 1 0; min-width: 0; }
+  .home-trio > li:first-child { flex-grow: 1.75; }
+  .home-trio:hover > li, .home-trio:focus-within > li { flex-grow: 1; }
+  .home-trio > li:hover, .home-trio > li:focus-within { flex-grow: 1.75; }
+}
+
+/* The first visit's opening (components/home/FirstVisitIntro.tsx) */
+.home-veil { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .home-trio > li { transition: flex-grow 0.55s cubic-bezier(0.3, 0.7, 0.2, 1); }
+
+  /* The trail along the bridge draws itself, then its end appears. */
+  .home-draw { animation: home-draw 3.4s cubic-bezier(0.5, 0, 0.2, 1) var(--intro, 0.5s) both; }
+  .home-arrive { animation: home-arrive 0.5s ease calc(var(--intro, 0.5s) + 3s) both; }
+
+  html[data-intro] { --intro: 2.5s; }
+  html[data-intro] .home-veil {
+    --x: 35%;
+    --y: 588px;
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(20px, 4vh, 44px);
+    visibility: hidden;
+    pointer-events: none;
+    background: #24380A;
+    animation: home-hold 2.6s linear both, home-close 0.85s cubic-bezier(0.7, 0, 0.25, 1) 1.75s both;
+  }
+  .home-isle {
+    width: min(82vw, 760px);
+    height: auto;
+    -webkit-mask: linear-gradient(90deg, #000 45%, transparent 55%) 0 0 / 222% 100% no-repeat;
+    mask: linear-gradient(90deg, #000 45%, transparent 55%) 0 0 / 222% 100% no-repeat;
+    animation: home-chart 1.35s cubic-bezier(0.4, 0, 0.3, 1) 0.1s both;
+  }
+  .home-mark { width: auto; height: clamp(64px, 9vh, 88px); animation: home-mark 0.6s ease-out 0.75s both; }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 861px) {
+  html[data-intro] .home-veil { --x: 58%; --y: 246px; }
+}
+
+/* Motion tied to scrolling, where the browser has it. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .home-drift { animation: home-drift linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
+    .home-pan { animation: home-pan linear both; animation-timeline: view(); }
+    .home-icon { view-timeline-name: --icon; }
+    .home-icon path { stroke-dasharray: 1; animation: home-draw linear both; animation-timeline: --icon; animation-range: cover 8% cover 36%; }
+    .home-band { animation: home-widen ease-out both; animation-timeline: view(); animation-range: entry 0% entry 75%; }
+    .home-net {
+      -webkit-mask: linear-gradient(90deg, #000 45%, transparent 55%) 0 0 / 222% 100% no-repeat;
+      mask: linear-gradient(90deg, #000 45%, transparent 55%) 0 0 / 222% 100% no-repeat;
+      animation: home-chart linear both;
+      animation-timeline: view();
+      animation-range: entry 35% cover 58%;
+    }
+  }
+  /* Cards open one after another; on phones they already slide in sideways. */
+  @media (prefers-reduced-motion: no-preference) and (min-width: 861px) {
+    .home-trio > li { animation: home-open cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-timeline: view(); animation-range: entry 0% cover 34%; }
+    .home-trio > li:nth-child(2) { animation-range: entry 12% cover 40%; }
+    .home-trio > li:nth-child(3) { animation-range: entry 24% cover 46%; }
+  }
+}
+
+@keyframes home-draw { from { stroke-dashoffset: 1; } }
+@keyframes home-arrive { from { opacity: 0; } }
+@keyframes home-drift { to { transform: translateY(16%) scale(1.05); } }
+@keyframes home-pan { from { transform: translateY(-6.5%); } to { transform: translateY(6.5%); } }
+@keyframes home-open { from { clip-path: inset(34% 0 0 round 24px); } to { clip-path: inset(0 round 24px); } }
+@keyframes home-widen { from { clip-path: inset(0 9% round 56px); } to { clip-path: inset(0 round 32px); } }
+@keyframes home-chart {
+  from { -webkit-mask-position: 100% 0; mask-position: 100% 0; }
+  to { -webkit-mask-position: 0 0; mask-position: 0 0; }
+}
+@keyframes home-hold { from, 99% { visibility: visible; } to { visibility: hidden; } }
+@keyframes home-close { from { clip-path: circle(150% at var(--x) var(--y)); } to { clip-path: circle(0 at var(--x) var(--y)); } }
+@keyframes home-mark { from { opacity: 0; transform: translateY(10px); } }

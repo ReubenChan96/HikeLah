@@ -1,8 +1,8 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { Position } from '@/lib/geo';
-import { buildTiles, stitchByType, type PathCollection } from '@/lib/pathNetwork';
-import type { TrackCollection } from '@/lib/trailTracks';
+import { buildTiles, stitchByType, stitchLines, type PathCollection } from '@/lib/pathNetwork';
+import { linesOf, type TrackCollection } from '@/lib/trailTracks';
 import { buildGraph, type Graph } from '@/lib/routeGraph';
 import { buildRoutes, type RouteCollection } from '@/lib/buildRoutes';
 import { ROUTES } from '@/lib/routes';
@@ -10,6 +10,7 @@ import { ROUTES } from '@/lib/routes';
 // Server only: reads the NParks Tracks file once per build worker. The
 // routes that use it are static, so this runs at build time, not per visit.
 const SOURCE = path.join(process.cwd(), 'public', 'data', 'merged-NParks-tracks.geojson');
+const LOOPS = path.join(process.cwd(), 'public', 'data', 'park-connector-loops.geojson');
 
 let tracks: Promise<TrackCollection> | null = null;
 let stitched: Promise<Map<string, Position[][]>> | null = null;
@@ -40,4 +41,10 @@ export function loadRouteGraph(): Promise<Graph> {
 export function loadRoutes(): Promise<RouteCollection> {
   routes ??= loadRouteGraph().then(g => buildRoutes(g, ROUTES));
   return routes;
+}
+
+/** The park connector loops' lines, joined up. */
+export async function loadLoops(): Promise<Position[][]> {
+  const loops = JSON.parse(await readFile(LOOPS, 'utf8')) as TrackCollection;
+  return stitchLines(loops.features.flatMap(f => linesOf(f.geometry)));
 }

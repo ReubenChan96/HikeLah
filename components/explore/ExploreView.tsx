@@ -233,7 +233,7 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
   );
 
   return (
-    <div className="relative h-[calc(100dvh-89px)] overflow-hidden lg:grid lg:grid-cols-[400px_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
+    <div className="relative h-[calc(100dvh_-_var(--header-h))] overflow-hidden lg:grid lg:grid-cols-[400px_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]">
       <div ref={sheetAreaRef} className="absolute inset-0 lg:static lg:order-2">
         <ExploreMap
           apiKey={apiKey}

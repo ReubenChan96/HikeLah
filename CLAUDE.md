@@ -37,7 +37,8 @@ a pull request when NParks data changes (docs/opendata.md).
 ```
 app/                        → Next.js App Router pages (server components by default)
   layout.tsx                → Root layout: Navbar, Footer, fonts (app/fonts.ts, self-hosted)
-  page.tsx                  → Home page: family hero, featured trails and facts from the DB (lib/familyTrails.ts)
+  home.css                  → Home page layout and motion (off for people who prefer less motion)
+  page.tsx                  → Home page: hero, featured trails and facts from the DB (lib/familyTrails.ts)
   explore/page.tsx          → Explore: trail list and map in one view (ExploreView); ?trail=ID&f=filters
   trails/[id]/page.tsx      → Trail detail: hero, stats, map, weather widget
   map/page.tsx              → Redirects to /explore (the old map page)
@@ -49,12 +50,14 @@ app/                        → Next.js App Router pages (server components by d
   useful-links/page.tsx    → Useful links: grouped, checked links (lib/usefulLinks.ts) + a guide for every trail
   api/
     paths/overview, paths/tiles/[tile] → Static: every mapped path, as one light overview and ~4 km detail tiles (lib/pathNetwork.ts)
+    paths/picture           → Static: every mapped path as one SVG, for the home page (lib/networkPicture.ts)
     trail-tracks/route.ts   → Static: our trails' lines only, cut from the NParks Tracks GeoJSON at build
     routes/route.ts         → Static: linked routes (line, gaps, stops, km), traced at build
     weather/route.ts        → GET /api/weather?lat&lng&region → NEA weather near a trail + hike verdict (cached 5 min)
 components/                 → React components ('use client' where interactivity needed)
-  Navbar.tsx                → Mobile toggle via useState
-  Footer.tsx                → Dynamic year
+  Navbar.tsx                → Sticky header; its height is --header-h in app/globals.css
+  Footer.tsx                → Link columns, dynamic year
+  LineIcon.tsx              → Hikelah's line icons
   explore/ExploreView.tsx   → Client: filters, selection, location; map + bottom sheet (side panel on lg)
   explore/ExploreMap.tsx    → Google Map: trail pins, trail lines, selected-trail highlight, park paths (on by default)
   explore/BottomSheet.tsx   → Draggable sheet with peek/half/full stops on phones
@@ -68,7 +71,8 @@ components/                 → React components ('use client' where interactivi
   TrailClosures.tsx         → Trail page: closure box, from the database and lib/closures.ts (docs/closures.md)
   FromTheMrt.tsx            → Trail page: nearest stations, which exit, and the walk to the trail
   NParksFacilities.tsx / HeritageTrees.tsx → Trail page: toilets, water, shelters, playgrounds and heritage trees near the paths
-  FamilyTrailCard.tsx / TrailLineHero.tsx → Home page: a featured trail, the animated trail line
+  FamilyTrailCard.tsx       → Home page: a featured trail's tall photo card
+  home/HeroPhoto.tsx / home/FirstVisitIntro.tsx → Home page: the photo with its drawn trail; the once-only opening
 lib/
   prisma.ts                 → Singleton PrismaClient (globalForPrisma pattern)
   buildTrailData.ts         → Derives CSS filter classes and pill labels from DB fields
@@ -167,6 +171,7 @@ Optional:
 Defined in `tailwind.config.ts`:
 - `brand-dark: #3D550C`, `brand-mid: #4A7212`, `brand-light: #6BA51A`
 - `brand-pale: #f0f7e6`, `brand-bg: #FFF9EC`, `brand-deep: #24380A`
+- `leaf: #CBDBA3` for the header (`leaf-line: #A8BC7B`, `leaf-mist: #E9F0D8` for the footer)
 - `sun: #F6B93B` (`sun-light: #FAD27A`), `ink: #1F2A14` for text
 
 ## Software factory (Claude Code subagents)

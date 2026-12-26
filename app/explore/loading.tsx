@@ -5,7 +5,7 @@
 export default function ExploreLoading() {
   return (
     <div
-      className="relative h-[calc(100dvh-89px)] overflow-hidden lg:grid lg:grid-cols-[400px_minmax(0,1fr)]"
+      className="relative h-[calc(100dvh_-_var(--header-h))] overflow-hidden lg:grid lg:grid-cols-[420px_minmax(0,1fr)]"
       aria-busy="true"
     >
       <p className="sr-only" role="status">Loading trails…</p>
