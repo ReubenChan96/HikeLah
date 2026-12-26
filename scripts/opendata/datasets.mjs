@@ -45,11 +45,14 @@ export const DATASETS = [
     // Publisher: Land Transport Authority (LTA). Points. Fields used:
     // STATION_NA, EXIT_CODE. Feeds "From the MRT" on trail pages.
     minFeatures: 300,
+    points: true,
+  },
+  {
     key: 'facilities',
     id: 'd_14d807e20158338fd578c2913953516e',
     name: 'Park Facilities',
     page: 'https://data.gov.sg/datasets/d_14d807e20158338fd578c2913953516e/view',
-    // Points. Fields used: CLASS, NAME. Updated every 6 months. HikeLah keeps
+    // Points. Fields used: CLASS. Updated every 6 months. HikeLah keeps
     // toilets, drinking water, shelters and playgrounds (FACILITY_KINDS).
     minFeatures: 1000,
     points: true,

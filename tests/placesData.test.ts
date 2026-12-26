@@ -87,3 +87,14 @@ describe('buildTrees (NParks Heritage Trees)', () => {
     expect(treeDescription(null)).toEqual({ common: '', where: '' });
   });
 });
+
+describe('the dataset list', () => {
+  it('has one entry per output file, each with a unique id, and none missing its point flag', async () => {
+    const { DATASETS, OUTPUTS } = await import('../scripts/opendata/datasets.mjs');
+    const keys = DATASETS.map((d: { key: string }) => d.key);
+    expect(keys).toEqual(Object.keys(OUTPUTS).filter(k => k !== 'sources'));
+    expect(new Set(DATASETS.map((d: { id: string }) => d.id)).size).toBe(DATASETS.length);
+    const points = DATASETS.filter((d: { points?: boolean }) => d.points).map((d: { key: string }) => d.key);
+    expect(points).toEqual(['attractions', 'exits', 'facilities', 'trees']);
+  });
+});
