@@ -65,7 +65,7 @@ export default function WeatherWidget({ lat, lng, regionKey, closedReason }: Wea
       { verdict: 'unknown', headline: "We couldn't check the weather right now", reasons: [] },
       closedReason,
     );
-    return <VerdictBox advice={advice} footer="Try again in a few minutes, or check the NEA weather app." />;
+    return <VerdictBox advice={advice} footer="Try again in a few minutes, or check a weather app." />;
   }
 
   const advice = withClosure(report.advice, closedReason);
@@ -93,7 +93,7 @@ export default function WeatherWidget({ lat, lng, regionKey, closedReason }: Wea
           <p className="text-xs text-gray-500 mb-1.5">
             {stations.size === 1
               ? `Now at ${nearest.station} weather station, ${nearest.distanceKm.toFixed(1)} km away`
-              : `Now at the nearest NEA weather stations, up to ${Math.max(...shown.map(r => r.distanceKm)).toFixed(1)} km away`}
+              : `Now at the nearest weather stations, up to ${Math.max(...shown.map(r => r.distanceKm)).toFixed(1)} km away`}
           </p>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {temperature && <Reading label="Temp" value={`${temperature.value.toFixed(1)}°C`} />}

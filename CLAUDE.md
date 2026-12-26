@@ -86,7 +86,7 @@ lib/
   attractionSource.ts       → Server only: reads attractions.geojson and our trails' lines once
   site.ts                   → SITE_URL (NEXT_PUBLIC_SITE_URL), name, description, absoluteUrl, summarise
   structuredData.ts         → schema.org JSON-LD: WebSite (home), TouristAttraction (trail pages)
-  usefulLinks.ts            → /useful-links groups, who publishes a link (official or not), trail guide list
+  usefulLinks.ts            → /useful-links groups, who publishes a link, trail guide list
 scripts/
   opendata.mjs              → check / build commands for the open data pipeline
   opendata/                 → dataset list, data.gov.sg client, pure transforms (tested)
@@ -114,6 +114,10 @@ prisma/
 - **Explore page:** `app/explore/page.tsx` (server component) calls `prisma.trail.findMany()`, merges with `trail-metadata.json` via `buildExploreTrail()`, passes `ExploreTrail[]` to `<ExploreView>`. Filtering, selection and "near me" sorting are client-side. The map fetches `/api/trail-tracks` (our trails' lines) and only loads the full 1.5 MB NParks file when someone turns on "All park paths".
 - **Trail detail:** `app/trails/[id]/page.tsx` fetches one trail by ID, merges metadata, passes `GOOGLE_MAPS_API_KEY` down to `<TrailMap>`. `<WeatherWidget>` calls `/api/weather`, which calls NEA's APIs on data.gov.sg server-side (`lib/neaClient.ts`). The browser never calls data.gov.sg, so the optional API key stays on the server.
 - **Google Maps hand-off:** `lib/trailNavigation.ts` builds Maps URLs (no key, no cost). Directions go to a named start place per trail (`TRAIL_STARTS`); a few trails have a curated multi-stop route (`TRAIL_ROUTES`, max 3 waypoints because that's what Google Maps follows on phones). New trail? Add its start there, and its NParks park names to `TRAIL_TRACK_PARKS` in `lib/trailTracks.ts`.
+
+### Words visitors read
+
+Read `docs/voice.md` before writing or changing any text a visitor sees. Hikelah is an independent community app: it names an agency only in a data credit, on a closure notice, as the publisher of an outside link, or on the About page. `tests/voice.test.ts` fails on any other mention.
 
 ### Trail Model (Prisma)
 

@@ -11,20 +11,24 @@ export const metadata: Metadata = {
 
 const sources = [
   {
-    name: 'NParks',
-    what: 'Trail paths and park connector loops, through data.gov.sg. Closures are checked by hand against NParks’ own pages.',
+    name: 'Paths and closures',
+    what: 'Trail paths and park connector loops come from NParks, through data.gov.sg. Closures are checked by hand against the notices on its website.',
   },
   {
-    name: 'NEA',
-    what: 'Live weather readings and forecasts on each trail page, through data.gov.sg.',
+    name: 'MRT exits',
+    what: 'Station exits come from LTA, through data.gov.sg. Hikelah works out the walk from there.',
   },
   {
-    name: 'Singapore Tourism Board',
-    what: 'The attractions near each trail, through data.gov.sg.',
+    name: 'Weather',
+    what: 'Live readings and forecasts come from NEA, through data.gov.sg.',
   },
   {
-    name: 'Google Maps',
-    what: 'The maps, and directions when you tap to go.',
+    name: 'Nearby attractions',
+    what: 'Places to visit come from the Singapore Tourism Board, through data.gov.sg.',
+  },
+  {
+    name: 'Maps and directions',
+    what: 'Google Maps draws the maps, and takes over when you tap for directions.',
   },
 ];
 
@@ -68,9 +72,10 @@ export default function AboutMePage() {
         </h2>
         <div className="mt-4 max-w-2xl space-y-4 text-lg leading-relaxed text-ink/85">
           <p>
-            Planning a walk with kids shouldn&apos;t take a whole evening of research. Information about
-            Singapore&apos;s trails is spread across many sites, and some of it is out of date. When it&apos;s hard to
-            tell whether there&apos;s a toilet, some shade or an MRT nearby, a lot of people just stay home.
+            Planning a walk with kids shouldn&apos;t take a whole evening of research. Parks, park connectors,
+            footpaths and MRT stations are looked after by different agencies, so what you need for one walk is spread
+            across many sites. When it&apos;s hard to tell whether there&apos;s a toilet, some shade or an MRT nearby, a
+            lot of people just stay home.
           </p>
           <p>Hikelah puts those answers in one place, so you can pick an easy trail and set off with fewer surprises.</p>
         </div>
@@ -95,6 +100,7 @@ export default function AboutMePage() {
             <p className="mt-3 leading-relaxed text-ink/85">
               By day I&apos;m a product manager at GovTech, Singapore&apos;s government technology agency, and I&apos;ve
               worked on data and digital government since 2022. I studied political science and communication at SMU.
+              Hikelah is a personal project, separate from my job.
             </p>
             <p className="mt-3 leading-relaxed text-ink/85">
               Away from the screen you&apos;ll find me trekking, planning the next trip, or at the piano, guitar or
@@ -123,8 +129,12 @@ export default function AboutMePage() {
           <a href="https://data.gov.sg/open-data-licence" className="underline hover:text-brand-dark">
             Singapore Open Data Licence
           </a>
-          . Map lines contain information from {openDataCredit()}. Trail details are a guide, so check NParks for
-          closures before you go.
+          . Map lines contain information from {openDataCredit()}. Hikelah isn&apos;t run or endorsed by any
+          of these organisations. Trail details are a guide, so{' '}
+          <Link href="/useful-links#before-you-go" className="underline hover:text-brand-dark">
+            check for closures
+          </Link>{' '}
+          before you go.
         </p>
       </section>
 
