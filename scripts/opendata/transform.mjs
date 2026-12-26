@@ -492,6 +492,8 @@ export const FACILITY_KINDS = [
   { kind: 'water', match: /\bDRINKING|\bWATER POINT|\bWATER COOLER/ },
   { kind: 'shelter', match: /\bSHELTER|\bPAVILION|\bGAZEBO/ },
   { kind: 'playground', match: /\bPLAYGROUND/ },
+  // Park entrances: where "From the MRT" walks lead (lib/mrtAccess.ts).
+  { kind: 'entrance', match: /\bACCESS POINT/ },
 ];
 
 /** The kind HikeLah shows for a facility's CLASS, or null to leave it out. */
@@ -516,8 +518,11 @@ export function buildFacilities(raw) {
     const point = pointOf(f);
     if (!kind || !point || !inSingapore(point)) continue;
     const [lng, lat] = roundPoint(point);
-    // NParks' NAME is mostly empty, "NULL" or a surface ("EPDM"), so it's left out.
-    out.push({ type: 'Feature', properties: { kind }, geometry: { type: 'Point', coordinates: [lng, lat] } });
+    // NAME is mostly empty, "NULL" or a surface ("EPDM"), so it's kept only
+    // for entrances, where it can name the road or gate.
+    const name = kind === 'entrance' ? plainText(field(f.properties, 'NAME')) : '';
+    const properties = name && !/^null$/i.test(name) ? { kind, name: shorten(name, 80) } : { kind };
+    out.push({ type: 'Feature', properties, geometry: { type: 'Point', coordinates: [lng, lat] } });
   }
   out.sort((a, b) => a.properties.kind.localeCompare(b.properties.kind)
     || a.geometry.coordinates[0] - b.geometry.coordinates[0]
@@ -602,7 +607,7 @@ export function facilityClassesMarkdown(classes) {
   return [
     '### NParks facility classes',
     '',
-    'HikeLah shows toilets, drinking water, shelters and playgrounds (`FACILITY_KINDS` in scripts/opendata/transform.mjs). Add a class there if it belongs.',
+    'HikeLah shows toilets, drinking water, shelters and playgrounds, and uses access points as park entrances (`FACILITY_KINDS` in scripts/opendata/transform.mjs). Add a class there if it belongs.',
     '',
     '| Class | Count | Shown as |',
     '| --- | --- | --- |',
