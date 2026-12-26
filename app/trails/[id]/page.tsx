@@ -17,7 +17,7 @@ import NearbyAttractions from '@/components/NearbyAttractions';
 import { attractionsNearTrail } from '@/lib/attractionSource';
 import { datasetUpdatedMonth } from '@/lib/openDataSources';
 import { guideLabel, linkSource } from '@/lib/usefulLinks';
-import { summarise } from '@/lib/site';
+import { SITE_NAME, summarise } from '@/lib/site';
 import { trailJsonLd } from '@/lib/structuredData';
 import JsonLd from '@/components/JsonLd';
 
@@ -44,7 +44,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: trail.name,
     description,
     alternates: { canonical: `/trails/${trail.id}` },
-    openGraph: { title: trail.name, description, url: `/trails/${trail.id}`, images },
+    // openGraph replaces the layout's whole openGraph object, so repeat the site fields
+    openGraph: { siteName: SITE_NAME, locale: 'en_SG', type: 'website', title: trail.name, description, url: `/trails/${trail.id}`, images },
     twitter: { card: 'summary_large_image', title: trail.name, description, images },
   };
 }
