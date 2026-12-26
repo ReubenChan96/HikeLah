@@ -23,7 +23,8 @@ export function loadAttractions(): Promise<Attraction[]> {
   return attractions;
 }
 
-function loadTrailLines(): Promise<Map<string, Position[][]>> {
+/** Each of our trails' NParks lines, by trail name (also used by lib/mrtSource.ts). */
+export function loadTrailLines(): Promise<Map<string, Position[][]>> {
   trailLines ??= loadTracks()
     .then(tracks => {
       const byTrail = new Map<string, Position[][]>();

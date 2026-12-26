@@ -345,9 +345,48 @@ export function buildAttractions(raw, { drop = DROP, rename = RENAME } = {}) {
   return { type: 'FeatureCollection', features };
 }
 
+/** "BISHAN MRT STATION" -> "Bishan MRT Station"; keeps MRT and LRT in capitals. */
+export function stationName(raw) {
+  return plainText(raw).toLowerCase().replace(/\b\w/g, c => c.toUpperCase())
+    .replace(/\b(Mrt|Lrt)\b/g, m => m.toUpperCase());
+}
+
+/** "A" or "EXIT A" -> "Exit A". */
+export function exitLabel(raw) {
+  const code = plainText(raw).replace(/^exit\s*/i, '').trim().toUpperCase();
+  return code ? `Exit ${code}` : '';
+}
+
+/**
+ * LTA MRT Station Exit -> one Point per exit with its station and exit
+ * label. Drops exits with no station or a location outside Singapore, and
+ * repeats of the same exit. Sorted, so a rebuild of the same data gives the
+ * same file.
+ */
+export function buildExits(raw) {
+  const seen = new Map();
+  for (const f of raw.features) {
+    const p = f.properties ?? {};
+    const station = stationName(field(p, 'STATION_NA'));
+    const point = pointOf(f);
+    if (!station || !point || !inSingapore(point)) continue;
+    const exit = exitLabel(field(p, 'EXIT_CODE'));
+    const [lng, lat] = roundPoint(point);
+    seen.set(`${station}|${exit}|${lng},${lat}`, { station, exit, lng, lat });
+  }
+  const features = [...seen.values()]
+    .sort((a, b) => a.station.localeCompare(b.station) || a.exit.localeCompare(b.exit, 'en', { numeric: true }) || a.lng - b.lng)
+    .map(({ station, exit, lng, lat }) => ({
+      type: 'Feature',
+      properties: { station, exit },
+      geometry: { type: 'Point', coordinates: [lng, lat] },
+    }));
+  return { type: 'FeatureCollection', features };
+}
+
 /** Added, removed and changed attractions by name, for the PR. */
-export function diffPoints(before, after) {
-  const index = fc => new Map((fc?.features ?? []).map(f => [f.properties.name, JSON.stringify(f)]));
+export function diffPoints(before, after, keyOf = p => p.name, unit = 'Places') {
+  const index = fc => new Map((fc?.features ?? []).map(f => [keyOf(f.properties), JSON.stringify(f)]));
   const a = index(before);
   const b = index(after);
   return {
@@ -356,9 +395,12 @@ export function diffPoints(before, after) {
     added: [...b.keys()].filter(k => !a.has(k)).sort(),
     removed: [...a.keys()].filter(k => !b.has(k)).sort(),
     changed: [...b.keys()].filter(k => a.has(k) && a.get(k) !== b.get(k)).sort(),
-    unit: 'Places',
+    unit,
   };
 }
+
+/** Added, removed and moved MRT exits, for the PR. */
+export const diffExits = (before, after) => diffPoints(before, after, p => `${p.station} ${p.exit}`.trim(), 'Exits');
 
 /** What changed between the file in the repo and the new build, for the PR. */
 export function diffCollections(before, after, labelOf) {

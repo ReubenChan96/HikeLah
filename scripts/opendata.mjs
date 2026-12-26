@@ -5,6 +5,7 @@
 //
 // build options:
 //   --input tracks=raw.geojson --input loops=raw.geojson --input attractions=raw.geojson
+//   --input exits=raw.geojson
 //                         use local downloads
 //   --summary out.md      write the pull request description
 //   --allow-shrink        accept a build with far fewer lines than before
@@ -17,8 +18,8 @@ import { DATASETS, OUTPUTS } from './opendata/datasets.mjs';
 import { downloadDataset, fetchMetadata } from './opendata/datagovsg.mjs';
 import { trackReport } from './opendata/trackReport.mjs';
 import {
-  buildAttractions, buildLoops, buildTracks, diffCollections, diffPoints, summaryMarkdown,
-  unknownTypes, validateCollection,
+  buildAttractions, buildExits, buildLoops, buildTracks, diffCollections, diffPoints, summaryMarkdown,
+  unknownTypes, validateCollection, diffExits,
 } from './opendata/transform.mjs';
 
 const root = new URL('../', import.meta.url);
@@ -32,6 +33,7 @@ const REQUIRED = {
   tracks: ['PARK', 'TYPE'],
   loops: ['PARK', 'PCN_LOOP'],
   attractions: ['PAGETITLE'],
+  exits: ['STATION_NA'],
 };
 
 const args = process.argv.slice(2);
@@ -92,11 +94,13 @@ async function build() {
     tracks: buildTracks(raw.tracks, raw.loops),
     loops: buildLoops(raw.loops),
     attractions: buildAttractions(raw.attractions),
+    exits: buildExits(raw.exits),
   };
   const diffs = {
     'NParks tracks': diffCollections(await readJson(OUTPUTS.tracks), built.tracks, p => `${p.park || '(unnamed)'} (${p.type})`),
     'Park connector loops': diffCollections(await readJson(OUTPUTS.loops), built.loops, p => `${p.loop}: ${p.park}`),
     'Tourist attractions': diffPoints(await readJson(OUTPUTS.attractions), built.attractions),
+    'MRT exits': diffExits(await readJson(OUTPUTS.exits), built.exits),
   };
 
   for (const [label, d] of Object.entries(diffs)) {
@@ -107,7 +111,7 @@ async function build() {
   const warnings = unknownTypes(built.tracks).map(t =>
     `New track type "${t}" has no colour in lib/trailLines.ts, so it shows grey on the map.`);
 
-  for (const key of ['tracks', 'loops', 'attractions']) {
+  for (const key of ['tracks', 'loops', 'attractions', 'exits']) {
     await writeFile(path(OUTPUTS[key]), JSON.stringify(built[key]));
   }
   await writeFile(path(OUTPUTS.sources), `${JSON.stringify(sources, null, 2)}\n`);

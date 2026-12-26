@@ -25,3 +25,24 @@ export const TRAIL_LINE_STYLES = [
 export function trailLineColour(type: string | null | undefined): string {
   return TRAIL_LINE_STYLES.find(s => s.types.includes(type ?? ''))?.colour ?? '#555555';
 }
+
+/**
+ * Links HikeLah suggests that aren't mapped paths (an MRT exit to a trail, and
+ * later a gap between park connectors). Always drawn dotted in this colour,
+ * with this label in the legend, so nobody mistakes one for an official path.
+ */
+export const SUGGESTED_LINK = { label: 'Suggested walk (HikeLah)', colour: '#D9730D' } as const;
+
+/** Google Maps polyline options for a dotted SUGGESTED_LINK line (pass a path and map with them). */
+export function suggestedLinkStyle(): google.maps.PolylineOptions {
+  return {
+    strokeOpacity: 0,
+    icons: [{
+      icon: { path: 'M 0,-1 0,1', strokeOpacity: 1, strokeColor: SUGGESTED_LINK.colour, strokeWeight: 4, scale: 2 },
+      offset: '0',
+      repeat: '10px',
+    }],
+    zIndex: 5,
+    clickable: false,
+  };
+}

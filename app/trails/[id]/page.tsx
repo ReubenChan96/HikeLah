@@ -15,6 +15,8 @@ import { trailNavigation, trailPin } from '@/lib/trailNavigation';
 import WeatherWidget from '@/components/WeatherWidget';
 import NearbyAttractions from '@/components/NearbyAttractions';
 import { attractionsNearTrail } from '@/lib/attractionSource';
+import { mrtNearTrail } from '@/lib/mrtSource';
+import FromTheMrt from '@/components/FromTheMrt';
 import { datasetUpdatedMonth } from '@/lib/openDataSources';
 import { guideLabel, linkSource } from '@/lib/usefulLinks';
 import { SITE_NAME, summarise } from '@/lib/site';
@@ -81,7 +83,7 @@ export default async function TrailPage({ params }: Props) {
   // Some rows hold the island's centre or a point off the trail; trailPin fixes those.
   const mapPoint = trailPin(trail.name, storedPoint);
   const navigation = trailNavigation(trail.name, mapPoint);
-  const nearby = await attractionsNearTrail(trail.name, mapPoint);
+  const [nearby, mrt] = await Promise.all([attractionsNearTrail(trail.name, mapPoint), mrtNearTrail(trail.name, mapPoint)]);
   const regionKey = primaryRegion(trail);
 
   const apiKey = process.env.GOOGLE_MAPS_API_KEY ?? '';
@@ -193,6 +195,7 @@ export default async function TrailPage({ params }: Props) {
           ) : (
             <p className="text-sm text-gray-600">We don&apos;t have a start point for this trail yet.</p>
           )}
+          <FromTheMrt stations={mrt} updated={datasetUpdatedMonth('exits')} />
         </section>
       </div>
 
@@ -342,6 +345,11 @@ export default async function TrailPage({ params }: Props) {
                   trailName={trail.name}
                   apiKey={apiKey}
                   places={nearby.attractions.map(a => ({ name: a.name, lat: a.lat, lng: a.lng }))}
+                  mrt={mrt.map(m => ({
+                    label: `${m.station}${m.exit ? `, ${m.exit}` : ''}`,
+                    exit: { lat: m.lat, lng: m.lng },
+                    join: m.join,
+                  }))}
                 />
                 <p className="text-gray-400 text-xs mt-2">
                   <i className="fas fa-map-marker-alt mr-1" aria-hidden="true" />

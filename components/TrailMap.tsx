@@ -2,6 +2,8 @@
 
 import { useGoogleMap } from '@/lib/useGoogleMap';
 import { MAP_STYLES } from '@/lib/mapStyle';
+import { SUGGESTED_LINK, suggestedLinkStyle } from '@/lib/trailLines';
+import type { LatLng } from '@/lib/geo';
 
 /** A numbered pin on the map, matching the "Nearby attractions" list. */
 export interface MapPlace {
@@ -10,18 +12,26 @@ export interface MapPlace {
   lng: number;
 }
 
+/** An MRT exit and where it meets the trail, drawn as a dotted HikeLah line. */
+export interface MapMrtLink {
+  label: string;
+  exit: LatLng;
+  join: LatLng;
+}
+
 interface TrailMapProps {
   lat: number;
   lng: number;
   trailName: string;
   apiKey: string;
   places?: MapPlace[];
+  mrt?: MapMrtLink[];
 }
 
 // Purple, so attractions don't read as trail pins or track lines.
 const PLACE_COLOUR = '#7B4BB7';
 
-export default function TrailMap({ lat, lng, trailName, apiKey, places = [] }: TrailMapProps) {
+export default function TrailMap({ lat, lng, trailName, apiKey, places = [], mrt = [] }: TrailMapProps) {
   const mapRef = useGoogleMap(
     apiKey,
     (maps, container) => {
@@ -36,8 +46,26 @@ export default function TrailMap({ lat, lng, trailName, apiKey, places = [] }: T
       });
       new maps.Marker({ position, map, title: trailName });
 
-      if (places.length === 0) return;
+      if (places.length === 0 && mrt.length === 0) return;
       const bounds = new maps.LatLngBounds(position);
+      for (const link of mrt) {
+        bounds.extend(link.exit);
+        new maps.Polyline({ ...suggestedLinkStyle(), path: [link.exit, link.join], map });
+        new maps.Marker({
+          position: link.exit,
+          map,
+          title: link.label,
+          label: { text: 'M', color: '#ffffff', fontSize: '11px', fontWeight: '700' },
+          icon: {
+            path: maps.SymbolPath.CIRCLE,
+            scale: 10,
+            fillColor: SUGGESTED_LINK.colour,
+            fillOpacity: 1,
+            strokeColor: '#ffffff',
+            strokeWeight: 2,
+          },
+        });
+      }
       places.forEach((place, i) => {
         const at = { lat: place.lat, lng: place.lng };
         bounds.extend(at);
@@ -62,8 +90,20 @@ export default function TrailMap({ lat, lng, trailName, apiKey, places = [] }: T
         if ((map.getZoom() ?? 15) > 16) map.setZoom(16);
       });
     },
-    [lat, lng, trailName, places.map(p => `${p.lat},${p.lng}`).join('|')],
+    [lat, lng, trailName, places.map(p => `${p.lat},${p.lng}`).join('|'), mrt.map(m => `${m.exit.lat},${m.exit.lng}`).join('|')],
   );
 
-  return <div ref={mapRef} className="w-full h-[300px] lg:h-[360px] rounded-xl overflow-hidden" />;
+  return (
+    <div>
+      <div ref={mapRef} className="w-full h-[300px] lg:h-[360px] rounded-xl overflow-hidden" />
+      {mrt.length > 0 && (
+        <p className="mt-2 flex items-center gap-2 text-xs text-gray-600">
+          <svg width="28" height="6" aria-hidden="true">
+            <line x1="1" y1="3" x2="27" y2="3" stroke={SUGGESTED_LINK.colour} strokeWidth="3" strokeDasharray="3 4" strokeLinecap="round" />
+          </svg>
+          {SUGGESTED_LINK.label}: MRT exit (M) to the trail, not a mapped path
+        </p>
+      )}
+    </div>
+  );
 }
