@@ -63,7 +63,7 @@ export async function getWeatherReport(
   now: Date = new Date(),
   fetcher: Fetcher = fetchNea,
 ): Promise<WeatherReport> {
-  const apis = [
+  const apis: string[] = [
     FORECAST_APIS.twoHour,
     FORECAST_APIS.day,
     ...Object.values(STATION_APIS),
