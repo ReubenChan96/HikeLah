@@ -63,6 +63,15 @@ function lastLight(now: Date): Date {
   return new Date(sg.getTime() - 8 * 3600_000);
 }
 
+/** The forecast period covering the next 9am in Singapore, if there is one. */
+function nextMorning(now: Date, periods: HikeConditions['periods']) {
+  const sg = new Date(now.getTime() + 8 * 3600_000);
+  if (singaporeHour(now) >= 9) sg.setUTCDate(sg.getUTCDate() + 1);
+  sg.setUTCHours(9, 0, 0, 0);
+  const nineAm = sg.getTime() - 8 * 3600_000;
+  return periods.find(p => new Date(p.start).getTime() <= nineAm && new Date(p.end).getTime() > nineAm) ?? null;
+}
+
 export function hikeAdvice(c: HikeConditions): HikeAdvice {
   const hasData =
     c.nowcast !== null || c.rainMm !== null || c.tempC !== null || c.windKnots !== null || c.periods.length > 0;
@@ -97,10 +106,22 @@ export function hikeAdvice(c: HikeConditions): HikeAdvice {
 
   // Daylight.
   const hour = singaporeHour(c.now);
-  if (hour >= LAST_LIGHT_HOUR) {
-    add('caution', "It's dark now, and most trails are best in daylight. Check again in the morning.");
-  } else if (hour < FIRST_LIGHT_HOUR - 1) {
-    add('caution', 'It is still dark. Start after sunrise, around 7am.');
+  const dark = hour >= LAST_LIGHT_HOUR || hour < FIRST_LIGHT_HOUR - 1;
+  if (dark) {
+    add(
+      'wait',
+      hour >= LAST_LIGHT_HOUR
+        ? "It's dark now, and trails are best in daylight. Check again in the morning."
+        : "It's still dark. Start after sunrise, around 7am.",
+    );
+    const morning = nextMorning(c.now, c.periods);
+    if (morning) {
+      reasons.push(
+        isThundery(morning.text)
+          ? 'Thundery showers are forecast for the morning too.'
+          : `Morning forecast: ${morning.text}.`,
+      );
+    }
   } else {
     // Storms later today, while there is still light to hike in.
     const now = c.now.getTime();

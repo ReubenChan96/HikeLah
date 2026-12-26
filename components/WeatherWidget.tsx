@@ -103,7 +103,7 @@ export default function WeatherWidget({ lat, lng, regionKey, closedReason }: Wea
       {report.today.length > 0 && (
         <div>
           <p className="text-xs uppercase tracking-wider text-gray-500 font-semibold mb-1.5">
-            Later today
+            Coming up
             {report.general?.low != null && report.general?.high != null
               ? `, ${report.general.low}–${report.general.high}°C`
               : ''}

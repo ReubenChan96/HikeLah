@@ -48,6 +48,30 @@ describe('getWeatherReport', () => {
     expect(r.advice.verdict).toBe('go');
   });
 
+  it('leaves out a 2-hour forecast whose window has passed, and old station readings', async () => {
+    const lateNight = new Date('2026-12-26T12:30:00Z'); // 8.30pm; fixture forecast ends 3.30pm
+    const r = await getWeatherReport(
+      { ...MACRITCHIE, region: 'central' },
+      lateNight,
+      fakeFetch({ 'air-temperature': stationBody({ S1: 30 }, 'deg C', '2026-12-26T14:00:00+08:00') }),
+    );
+    expect(r.nowcast).toBeNull();
+    expect(r.readings.temperature).toBeUndefined();
+    expect(r.missing).toContain('two-hr-forecast (out of date)');
+    expect(r.missing).toContain('air-temperature (out of date)');
+  });
+
+  it('uses the newest 2-hour forecast item', async () => {
+    const body = twoHourBody({ Bishan: 'Cloudy' });
+    body.data.items.unshift({
+      ...body.data.items[0],
+      update_timestamp: '2026-12-26T11:00:00+08:00',
+      forecasts: [{ area: 'Bishan', forecast: 'Thundery Showers' }],
+    });
+    const r = await getWeatherReport({ ...MACRITCHIE, region: 'central' }, NOW, fakeFetch({ 'two-hr-forecast': body }));
+    expect(r.nowcast?.text).toBe('Cloudy');
+  });
+
   it('says unknown when every API fails', async () => {
     const down = Object.fromEntries(Object.keys(responses).map(k => [k, new Error('down')]));
     const r = await getWeatherReport({ ...MACRITCHIE, region: 'central' }, NOW, fakeFetch(down));

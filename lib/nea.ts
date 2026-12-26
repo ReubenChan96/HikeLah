@@ -142,12 +142,23 @@ export function nearestReading(
   return best;
 }
 
+/** NEA data older than this is not "now" any more. */
+export const STALE_MINUTES = 60;
+
+/** True when a timestamp is missing or more than maxMinutes before now. */
+export function isStale(iso: string | null, now: Date, maxMinutes = STALE_MINUTES): boolean {
+  if (!iso) return false; // no timestamp to judge by; keep the value
+  const t = new Date(iso).getTime();
+  return Number.isFinite(t) && now.getTime() - t > maxMinutes * 60_000;
+}
+
 // ---------------------------------------------------------------------------
 // 2-hour forecast (by town)
 
 export interface TwoHourForecast {
   areas: { name: string; lat: number; lng: number; forecast: string }[];
   validText: string | null;
+  validEnd: string | null;
   updatedAt: string | null;
 }
 
@@ -163,7 +174,11 @@ export function parseTwoHourForecast(body: unknown): TwoHourForecast | null {
     if (name && point) meta.set(name, point);
   }
 
-  const item = arr(data.items).filter(isObj)[0];
+  // Take the newest item rather than trusting the order.
+  const items = arr(data.items).filter(isObj);
+  const stamp = (i: Json) => String(i.update_timestamp ?? i.updateTimestamp ?? i.timestamp ?? '');
+  items.sort((a, b) => stamp(b).localeCompare(stamp(a)));
+  const item = items[0];
   if (!item) return null;
 
   const areas: TwoHourForecast['areas'] = [];
@@ -180,6 +195,7 @@ export function parseTwoHourForecast(body: unknown): TwoHourForecast | null {
   return {
     areas,
     validText: str(valid?.text),
+    validEnd: str(valid?.end),
     updatedAt: str(item.update_timestamp) ?? str(item.updateTimestamp) ?? str(item.timestamp),
   };
 }

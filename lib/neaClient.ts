@@ -13,6 +13,7 @@ import { hikeAdvice, type HikeAdvice } from '@/lib/hikeAdvice';
 import {
   FORECAST_APIS,
   NEA_BASE,
+  isStale,
   STATION_APIS,
   nearestForecastArea,
   nearestReading,
@@ -90,11 +91,19 @@ export async function getWeatherReport(
   const readings: WeatherReport['readings'] = {};
   for (const [kind, api] of Object.entries(STATION_APIS) as [StationKind, string][]) {
     const set = parsed(api, parseStationReadings);
+    if (set && isStale(set.timestamp, now)) {
+      missing.push(`${api} (out of date)`);
+      continue;
+    }
     const near = point ? nearestReading(point.lat, point.lng, set) : null;
     if (near) readings[kind] = near;
   }
 
-  const area = point ? nearestForecastArea(point.lat, point.lng, twoHour) : null;
+  // NEA's 2-hour forecast sometimes stops updating; one whose window has
+  // passed says nothing about the next two hours, so leave it out.
+  const nowcastOk = twoHour !== null && !isStale(twoHour.validEnd, now, 0);
+  if (twoHour && !nowcastOk) missing.push(`${FORECAST_APIS.twoHour} (out of date)`);
+  const area = point && nowcastOk ? nearestForecastArea(point.lat, point.lng, twoHour) : null;
   const today = (day?.periods ?? [])
     .map(p => ({ start: p.start, end: p.end, text: periodText(p, region) ?? '' }))
     .filter(p => p.text && new Date(p.end).getTime() > now.getTime());
@@ -115,7 +124,7 @@ export async function getWeatherReport(
     readings,
     today,
     general: day?.general ?? null,
-    updatedAt: twoHour?.updatedAt ?? day?.updatedAt ?? null,
+    updatedAt: (nowcastOk ? twoHour?.updatedAt : null) ?? day?.updatedAt ?? null,
     missing,
   };
 }

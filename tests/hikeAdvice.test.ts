@@ -77,9 +77,23 @@ describe('hikeAdvice', () => {
     expect(a.verdict).toBe('go');
   });
 
-  it('says it is dark in the evening and before dawn', () => {
-    expect(hikeAdvice(fine({ now: new Date('2026-12-26T12:30:00Z') })).reasons[0]).toMatch(/dark now/);
+  it('says wait when it is dark, in the evening and before dawn', () => {
+    const evening = hikeAdvice(fine({ now: new Date('2026-12-26T12:30:00Z') }));
+    expect(evening.verdict).toBe('wait');
+    expect(evening.reasons[0]).toMatch(/dark now/);
     expect(hikeAdvice(fine({ now: new Date('2026-12-26T20:00:00Z') })).reasons[0]).toMatch(/still dark/);
+  });
+
+  it("adds the next morning's forecast at night", () => {
+    const periods = [
+      { start: '2026-12-26T18:00:00+08:00', end: '2026-12-27T06:00:00+08:00', text: 'Partly Cloudy (Night)' },
+      { start: '2026-12-27T06:00:00+08:00', end: '2026-12-27T12:00:00+08:00', text: 'Thundery Showers' },
+    ];
+    // 8.30pm and 4am: both look at the 6am-12pm period of Dec 27.
+    expect(hikeAdvice(fine({ now: new Date('2026-12-26T12:30:00Z'), periods })).reasons[1]).toMatch(/morning too/);
+    expect(hikeAdvice(fine({ now: new Date('2026-12-26T20:00:00Z'), periods })).reasons[1]).toMatch(/morning too/);
+    const calm = periods.map(p => ({ ...p, text: 'Fair (Day)' }));
+    expect(hikeAdvice(fine({ now: new Date('2026-12-26T12:30:00Z'), periods: calm })).reasons[1]).toBe('Morning forecast: Fair (Day).');
   });
 
   it('says unknown when no data came back', () => {
