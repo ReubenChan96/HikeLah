@@ -17,8 +17,19 @@ jobs:
     name: Lint, typecheck, test and build
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    services:
+      # A throwaway database for the build and the browser tests, gone when the job ends.
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: ci
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U ci" --health-interval 2s --health-timeout 5s --health-retries 20
     env:
-      # Placeholder so Prisma and the build can start. CI never touches the live database.
+      # The throwaway database above. CI never touches the live one.
       DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
       NEXT_TELEMETRY_DISABLED: '1'
     steps:
@@ -41,5 +52,29 @@ jobs:
       - name: Unit tests
         run: npm test
 
+      - name: Fill the throwaway database
+        run: |
+          npx prisma migrate deploy
+          npx prisma db execute --file tests/browser/seed.sql --schema prisma/schema.prisma
+
       - name: Build
         run: npm run build
+
+      # Main journeys at phone size (docs/browser-tests.md).
+      - name: Browser tests
+        run: |
+          npx playwright install --only-shell chromium
+          npm run test:browser
+
+      # The repo is public, so anyone signed in to GitHub can download these.
+      # They only ever show sample data and pages the site already shows.
+      - name: Keep the phone screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: phone-screenshots
+          path: |
+            phone-screenshots/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 14
