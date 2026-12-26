@@ -23,9 +23,26 @@ function LineSwatch({ colour, pattern, thick = false }: { colour: string; patter
   );
 }
 
+function PinSwatch({ fill, ring, text }: { fill: string; ring: string; text?: string }) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" className="flex-none" aria-hidden="true">
+      <circle cx="8" cy="8" r="6.5" fill={fill} stroke={ring} strokeWidth="2" />
+      {text && (
+        <text x="8" y="11.2" textAnchor="middle" fontSize="9" fontWeight="700" fill={ring}>
+          {text}
+        </text>
+      )}
+    </svg>
+  );
+}
+
 interface MapKeyProps {
+  /** The trail's own line is on this map (we have no lines for a few trails). */
+  trail?: boolean;
   /** Dotted links are on this map. */
   links?: boolean;
+  /** MRT exit pins are on this map. */
+  exits?: boolean;
   /** The NParks paths are on this map. */
   paths?: boolean;
   /** Numbered attraction pins are on this map. */
@@ -34,32 +51,43 @@ interface MapKeyProps {
 }
 
 /** What each line and pin on the map means, drawn from the same styles as the map. */
-export default function MapKey({ links = false, paths = false, places = false, className = '' }: MapKeyProps) {
+export default function MapKey({
+  trail = true,
+  links = false,
+  exits = false,
+  paths = false,
+  places = false,
+  className = '',
+}: MapKeyProps) {
+  const row = 'flex items-center gap-2';
   return (
     <ul className={`text-xs text-ink ${className}`} aria-label="Map key">
-      <li className="flex items-center gap-2">
-        <LineSwatch colour={TRAIL_LINE.colour} pattern="solid" thick />
+      <li className={row}>
+        {trail ? <LineSwatch colour={TRAIL_LINE.colour} pattern="solid" thick /> : <PinSwatch fill={TRAIL_LINE.colour} ring={EDGE_COLOUR} />}
         {TRAIL_LINE.label}
       </li>
       {links && (
-        <li className="flex items-center gap-2">
+        <li className={row}>
           <LineSwatch colour={SUGGESTED_LINK.colour} pattern="dots" />
           {SUGGESTED_LINK.label}: not a mapped path
         </li>
       )}
+      {exits && (
+        <li className={row}>
+          <PinSwatch fill={SUGGESTED_LINK.colour} ring={EDGE_COLOUR} text="M" />
+          MRT exit
+        </li>
+      )}
       {paths &&
         TRAIL_LINE_STYLES.map(style => (
-          <li key={style.label} className="flex items-center gap-2">
+          <li key={style.label} className={row}>
             <LineSwatch colour={style.colour} pattern={style.pattern} />
             {style.label}
           </li>
         ))}
       {places && (
-        <li className="flex items-center gap-2">
-          <svg width="30" height="16" viewBox="0 0 30 16" className="flex-none" aria-hidden="true">
-            <circle cx="15" cy="8" r="6.5" fill={EDGE_COLOUR} stroke={PLACE_COLOUR} strokeWidth="2" />
-            <text x="15" y="11.2" textAnchor="middle" fontSize="9" fontWeight="700" fill={PLACE_COLOUR}>1</text>
-          </svg>
+        <li className={row}>
+          <PinSwatch fill={EDGE_COLOUR} ring={PLACE_COLOUR} text="1" />
           Nearby attractions
         </li>
       )}

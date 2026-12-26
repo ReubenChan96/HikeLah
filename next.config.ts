@@ -7,7 +7,11 @@ const nextConfig: NextConfig = {
   // The trail page re-renders hourly and reads these at runtime
   // (lib/attractionSource.ts), so they ship with its function.
   outputFileTracingIncludes: {
-    '/trails/*': ['./public/data/attractions.geojson', './public/data/merged-NParks-tracks.geojson'],
+    '/trails/*': [
+      './public/data/attractions.geojson',
+      './public/data/merged-NParks-tracks.geojson',
+      './public/data/mrt-exits.geojson',
+    ],
   },
   async rewrites() {
     return [

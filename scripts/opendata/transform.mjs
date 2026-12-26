@@ -345,9 +345,82 @@ export function buildAttractions(raw, { drop = DROP, rename = RENAME } = {}) {
   return { type: 'FeatureCollection', features };
 }
 
+/**
+ * LTA names some newer stations only by code. These are the ones in its Dec
+ * 2026 data, checked against LTA's opening announcements (all open by
+ * 26 Dec 2026). A code not listed here builds as "XX99 station" and is
+ * flagged in the pull request, so add it here.
+ */
+export const STATION_CODES = {
+  CC9: 'Paya Lebar MRT Station',
+  CC30: 'Keppel MRT Station',
+  CC31: 'Cantonment MRT Station',
+  CC32: 'Prince Edward Road MRT Station',
+  DT4: 'Hume MRT Station',
+  DT18: 'Telok Ayer MRT Station',
+  DT36: 'Xilin MRT Station',
+  DT37: 'Sungei Bedok MRT Station',
+  TE30: 'Bedok South MRT Station',
+  TE31: 'Sungei Bedok MRT Station',
+  NE18: 'Punggol Coast MRT Station',
+};
+
+const STATION_CODE = /^[A-Z]{2}\d{1,2}$/;
+
+/** "BISHAN MRT STATION" -> "Bishan MRT Station"; "DT4" -> "Hume MRT Station". Keeps MRT and LRT in capitals. */
+export function stationName(raw, codes = STATION_CODES) {
+  const text = plainText(raw).toUpperCase();
+  // "DT37 / TE31": an interchange named by both codes.
+  const parts = text.split('/').map(p => p.trim()).filter(Boolean);
+  if (parts.length && parts.every(p => STATION_CODE.test(p))) {
+    const known = parts.map(p => codes[p]).find(Boolean);
+    return known ?? `${parts.join(' / ')} station`;
+  }
+  return plainText(raw).toLowerCase().replace(/\b\w/g, c => c.toUpperCase())
+    .replace(/\b(Mrt|Lrt)\b/g, m => m.toUpperCase());
+}
+
+/** Stations still named by an unknown code after a build, for the pull request's Check these. */
+export function unknownStationCodes(exits) {
+  return [...new Set(exits.features.map(f => f.properties.station).filter(s => / station$/.test(s)))].sort();
+}
+
+/** "A" or "EXIT A" -> "Exit A". */
+export function exitLabel(raw) {
+  const code = plainText(raw).replace(/^exit\s*/i, '').trim().toUpperCase();
+  return code ? `Exit ${code}` : '';
+}
+
+/**
+ * LTA MRT Station Exit -> one Point per exit with its station and exit
+ * label. Drops exits with no station or a location outside Singapore, and
+ * repeats of the same exit. Sorted, so a rebuild of the same data gives the
+ * same file.
+ */
+export function buildExits(raw) {
+  const seen = new Map();
+  for (const f of raw.features) {
+    const p = f.properties ?? {};
+    const station = stationName(field(p, 'STATION_NA'));
+    const point = pointOf(f);
+    if (!station || !point || !inSingapore(point)) continue;
+    const exit = exitLabel(field(p, 'EXIT_CODE'));
+    const [lng, lat] = roundPoint(point);
+    seen.set(`${station}|${exit}|${lng},${lat}`, { station, exit, lng, lat });
+  }
+  const features = [...seen.values()]
+    .sort((a, b) => a.station.localeCompare(b.station) || a.exit.localeCompare(b.exit, 'en', { numeric: true }) || a.lng - b.lng)
+    .map(({ station, exit, lng, lat }) => ({
+      type: 'Feature',
+      properties: { station, exit },
+      geometry: { type: 'Point', coordinates: [lng, lat] },
+    }));
+  return { type: 'FeatureCollection', features };
+}
+
 /** Added, removed and changed attractions by name, for the PR. */
-export function diffPoints(before, after) {
-  const index = fc => new Map((fc?.features ?? []).map(f => [f.properties.name, JSON.stringify(f)]));
+export function diffPoints(before, after, keyOf = p => p.name, unit = 'Places') {
+  const index = fc => new Map((fc?.features ?? []).map(f => [keyOf(f.properties), JSON.stringify(f)]));
   const a = index(before);
   const b = index(after);
   return {
@@ -356,9 +429,12 @@ export function diffPoints(before, after) {
     added: [...b.keys()].filter(k => !a.has(k)).sort(),
     removed: [...a.keys()].filter(k => !b.has(k)).sort(),
     changed: [...b.keys()].filter(k => a.has(k) && a.get(k) !== b.get(k)).sort(),
-    unit: 'Places',
+    unit,
   };
 }
+
+/** Added, removed and moved MRT exits, for the PR. */
+export const diffExits = (before, after) => diffPoints(before, after, p => `${p.station} ${p.exit}`.trim(), 'Exits');
 
 /** What changed between the file in the repo and the new build, for the PR. */
 export function diffCollections(before, after, labelOf) {
