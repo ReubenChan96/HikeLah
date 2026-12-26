@@ -34,6 +34,7 @@ export default function TrailListItem({
             {/* ph-no-capture: PostHog records a tapped button's text. A few of these distances together would show where the visitor is. */}
             {away && <span className="ph-no-capture font-medium text-brand-dark">{away}</span>}
           </span>
+          {trail.walks && <span className="mt-0.5 block truncate text-xs font-medium text-brand-dark">{trail.walks}</span>}
           {(trail.note || trail.nearestMRT) && (
             <span className="mt-0.5 block truncate text-xs text-gray-500">
               {trail.note && <span className={trail.closed || /closed/i.test(trail.note) ? 'text-red-700' : ''}>{trail.note}</span>}

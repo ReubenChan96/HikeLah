@@ -5,7 +5,7 @@ import { buildTiles, stitchByType, type PathCollection } from '@/lib/pathNetwork
 import type { TrackCollection } from '@/lib/trailTracks';
 import { buildGraph, type Graph } from '@/lib/routeGraph';
 import { buildRoutes, type RouteCollection } from '@/lib/buildRoutes';
-import { ROUTES } from '@/lib/routes';
+import { mapRoutes } from '@/lib/routes';
 
 // Server only: reads the NParks Tracks file once per build worker. The
 // routes that use it are static, so this runs at build time, not per visit.
@@ -38,6 +38,6 @@ export function loadRouteGraph(): Promise<Graph> {
 }
 
 export function loadRoutes(): Promise<RouteCollection> {
-  routes ??= loadRouteGraph().then(g => buildRoutes(g, ROUTES));
+  routes ??= loadRouteGraph().then(g => buildRoutes(g, mapRoutes()));
   return routes;
 }

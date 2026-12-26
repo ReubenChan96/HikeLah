@@ -16,6 +16,8 @@ import { trailImage } from '@/lib/buildTrailData';
 import { formatDuration } from '@/lib/familyTrails';
 import { LEVELS, levelOf } from '@/lib/levels';
 import { LEVEL_STYLES } from '@/components/levelStyles';
+import { walksOf } from '@/lib/walks';
+import TrailWalks from '@/components/TrailWalks';
 import { trailNavigation, trailPin } from '@/lib/trailNavigation';
 import WeatherWidget from '@/components/WeatherWidget';
 import NearbyAttractions from '@/components/NearbyAttractions';
@@ -202,6 +204,8 @@ export default async function TrailPage({ params }: Props) {
                 <p className="text-[#2D3748]">{trail.description}</p>
               </section>
             )}
+
+            <TrailWalks walks={walksOf(trail.name)} />
 
             {/* What to expect */}
             <section className="bg-white border border-gray-200 rounded-xl p-6">

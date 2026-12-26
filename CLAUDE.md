@@ -86,6 +86,7 @@ lib/
   trailNavigation.ts        → Google Maps URLs: start place per trail, curated routes, pin placement
   trailTracks.ts            → Links NParks track lines to our trails by park name; simplifies them
   routes.ts                 → Linked routes: the walks people do, as stops (docs/routes.md)
+  walks.ts                  → Trails with several walks: each one's level, distance, time and tips
   routeGraph.ts             → Repairs the NParks lines into one walkable network; shortest paths
   buildRoutes.ts            → Traces each route stop to stop into one line with distance and gaps
   geo.ts / sheet.ts         → Line simplification and bounds; bottom sheet stops

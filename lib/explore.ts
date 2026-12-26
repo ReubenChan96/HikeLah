@@ -4,6 +4,7 @@ import { closureLevel, type ClosureLevel } from '@/lib/closures';
 import { buildCardClasses, buildPills, trailImage } from '@/lib/buildTrailData';
 import { formatDuration } from '@/lib/familyTrails';
 import { levelOf, type Level } from '@/lib/levels';
+import { walksSummary } from '@/lib/walks';
 import { haversineKm } from '@/lib/weather';
 import { TRAIL_TRACK_PARKS } from '@/lib/trailTracks';
 import { trailNavigation, trailPin, type TrailNavigation } from '@/lib/trailNavigation';
@@ -19,6 +20,8 @@ export interface ExploreTrail {
   note: string;
   closed: boolean;
   level: Level | null;
+  /** "5 walks, Basic to Advanced" on trails with several. */
+  walks: string | null;
   distance: string | null;
   duration: string | null;
   nearestMRT: string | null;
@@ -57,6 +60,7 @@ export function buildExploreTrail(trail: Trail, meta: TrailMeta | undefined, now
     note: CLOSURE_NOTE[closure] || (meta?.headerSubtext?.trim() ?? ''),
     closed: closure === 'whole',
     level: levelOf(trail.difficulty),
+    walks: walksSummary(trail.name),
     distance: trail.lengthKm !== null ? `${trail.lengthKm} km` : null,
     duration: formatDuration(trail.estimatedHours),
     nearestMRT: trail.nearestMRT?.trim() || null,

@@ -3,6 +3,9 @@
 
 export type Level = 'basic' | 'intermediate' | 'advanced';
 
+/** Easiest first. */
+export const LEVEL_ORDER: Level[] = ['basic', 'intermediate', 'advanced'];
+
 export const LEVELS: Record<Level, { label: string; means: string }> = {
   basic: {
     label: 'Basic',
