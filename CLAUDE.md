@@ -29,6 +29,8 @@ Database migrations: read `docs/database.md`. Never run `prisma db push`,
 `migrate deploy` or `migrate resolve` against the live database; a person does that.
 
 CI (`.github/workflows/ci.yml`) runs lint, typecheck, tests and build on every pull request.
+`.github/workflows/security.yml` runs npm audit and CodeQL on every pull request and a weekly
+OWASP ZAP scan of the live site (docs/security.md).
 `.github/workflows/opendata-refresh.yml` checks data.gov.sg every Monday and opens
 a pull request when NParks data changes (docs/opendata.md).
 `.github/workflows/db-backup.yml` backs up the database every Monday and test-restores it
@@ -44,6 +46,7 @@ app/                        → Next.js App Router pages (server components by d
   trails/[id]/page.tsx      → Trail detail: hero, stats, map, weather widget
   map/page.tsx              → Redirects to /explore (the old map page)
   about-me/page.tsx
+  icon.tsx / apple-icon.tsx / opengraph-image.tsx → Favicon, home screen icon and default link preview, drawn in lib/brandImage.tsx
   not-found.tsx / error.tsx → 404 and "something went wrong" pages (components/states/StatePage.tsx); error.tsx reports to PostHog
   global-error.tsx          → Last resort when the root layout fails (inline styles only)
   explore/loading.tsx, trails/[id]/loading.tsx → Skeletons while the database answers
