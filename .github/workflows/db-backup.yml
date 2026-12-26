@@ -1,10 +1,12 @@
 name: Database backup
 
-# Weekly copy of the live database's public schema, kept as a workflow artifact
-# for 30 days, and restored into a throwaway Postgres to prove the copy works.
-# Needs the BACKUP_DATABASE_URL secret (see docs/database.md#backups).
-# The repo is public, so anyone signed in to GitHub can download the artifact:
-# it holds only the trails data the site already shows.
+# Weekly copy of the trails table and Prisma's migration history, kept as a
+# workflow artifact for 30 days, and restored into a throwaway Postgres to prove
+# the copy works. Needs the BACKUP_DATABASE_URL secret (docs/database.md#backups).
+#
+# The repo is public, so anyone signed in to GitHub can download the artifact.
+# That is why the dump names its tables one by one and never takes a whole
+# schema: a table with private data must never be added to this list.
 
 on:
   schedule:
@@ -39,10 +41,11 @@ jobs:
             exit 1
           fi
 
-      - name: Dump the public schema
+      - name: Dump the trails table and migration history
         run: |
-          $PG sh -c 'pg_dump "$LIVE" --schema=public --no-owner --no-privileges --format=custom --file=hikelah-public.dump'
-          ls -l hikelah-public.dump
+          # Only these two tables, by name. Their sequence and RLS policy come with them.
+          $PG sh -c 'pg_dump "$LIVE" --table=public.trails --table=public._prisma_migrations --no-owner --no-privileges --format=custom --file=hikelah-trails.dump'
+          ls -l hikelah-trails.dump
           $PG psql "$LIVE" -At -c "select count(*) from public.trails" > live-count.txt
           echo "Live trails: $(cat live-count.txt)"
 
@@ -50,7 +53,7 @@ jobs:
         run: |
           # Supabase's RLS policies name these roles, so they must exist first.
           $PG psql "$RESTORE" -v ON_ERROR_STOP=1 -c "create role anon; create role authenticated; create role service_role;"
-          $PG pg_restore --dbname="$RESTORE" --no-owner --no-privileges --exit-on-error hikelah-public.dump
+          $PG pg_restore --dbname="$RESTORE" --no-owner --no-privileges --exit-on-error hikelah-trails.dump
 
       - name: Check the restored data matches
         run: |
@@ -66,5 +69,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: hikelah-db-${{ github.run_id }}
-          path: hikelah-public.dump
+          path: hikelah-trails.dump
           retention-days: 30

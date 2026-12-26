@@ -59,26 +59,48 @@ on in the Actions tab.
 Supabase's free plan keeps no backups you can download, so
 `.github/workflows/db-backup.yml` makes one every Monday at 2 am Singapore time:
 
-1. `pg_dump` copies the `public` schema (the `trails` table, its RLS policy and
-   Prisma's `_prisma_migrations`).
+1. `pg_dump` copies two tables by name: `trails` (with its id sequence and RLS
+   policy) and Prisma's `_prisma_migrations`.
 2. It restores the copy into a throwaway Postgres 17 and checks the trail count
    matches the live table. A backup that can't be restored fails the run, and
    GitHub emails the repo owner.
 3. The dump is kept as a workflow artifact for 30 days.
 
-**Setup (once, by a person):** in Supabase, open Connect, choose **Session
-pooler** (GitHub's runners can't reach the direct IPv6 address), and copy the
-URI with the password filled in. Add it as the repository secret
-`BACKUP_DATABASE_URL` (Settings > Secrets and variables > Actions). Then run the
-workflow once from the Actions tab to check it.
+**The backup is public.** The repo is public, so anyone signed in to GitHub can
+download the artifact. It only ever holds trail data the site already shows.
+**A table with private data (users, emails, saved trips) must never go in this
+backup:** don't add it to the `--table` list, don't grant the backup role access
+to it, and back it up some other, private way.
+
+**Setup (once, by a person):**
+
+1. In Supabase, open the SQL editor and create a read-only role for the backup.
+   Pick a long random password and keep it out of the repo:
+
+   ```sql
+   create role hikelah_backup login password 'CHOOSE-A-LONG-RANDOM-PASSWORD' bypassrls;
+   grant usage on schema public to hikelah_backup;
+   grant select on public.trails, public._prisma_migrations to hikelah_backup;
+   grant select on sequence public.trails_id_seq to hikelah_backup;
+   ```
+
+   It can read those two tables and nothing else, and can't change anything.
+   `bypassrls` lets it read every trail row; RLS limits the site's own roles,
+   not this one. New tables are not readable by it unless someone grants them.
+2. Open Connect, choose **Session pooler** (GitHub's runners can't reach the
+   direct IPv6 address), and copy the URI. Swap the user for
+   `hikelah_backup.<project-ref>` and the password for the one you just chose.
+3. Add it as the repository secret `BACKUP_DATABASE_URL` (Settings > Secrets
+   and variables > Actions). Then run the workflow once from the Actions tab
+   to check it.
 
 **Restoring for real:** download the artifact from the run, then
 
 ```bash
-pg_restore --dbname="$TARGET_DATABASE_URL" --no-owner --no-privileges --clean --if-exists hikelah-public.dump
+pg_restore --dbname="$TARGET_DATABASE_URL" --no-owner --no-privileges --clean --if-exists hikelah-trails.dump
 ```
 
-`--clean` drops and recreates the tables first, so point it at the right
+`--clean` drops and recreates the two tables first, so point it at the right
 database and only when the live data is lost.
 
 ## Security: Row Level Security
