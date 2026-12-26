@@ -1,6 +1,5 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { CONTACT_EMAIL } from '@/lib/site';
 
 const columns = [
   {
@@ -37,7 +36,6 @@ const columns = [
       { href: '/about-me', label: 'About' },
       { href: '/useful-links', label: 'Useful links' },
       { href: '/about-me#measuring', label: 'What we measure' },
-      { href: `mailto:${CONTACT_EMAIL}`, label: 'Email us' },
     ],
   },
 ];
