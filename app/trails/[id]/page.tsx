@@ -9,7 +9,7 @@ import { primaryRegion } from '@/lib/regions';
 import TrailMap from '@/components/TrailMap';
 import NavigateButtons from '@/components/NavigateButtons';
 import { trailImage } from '@/lib/buildTrailData';
-import { isIslandCentre, trailNavigation } from '@/lib/trailNavigation';
+import { trailNavigation, trailPin } from '@/lib/trailNavigation';
 import WeatherWidget from '@/components/WeatherWidget';
 
 const getTrail = cache((id: number) =>
@@ -52,8 +52,8 @@ export default async function TrailPage({ params }: Props) {
   const meta = trailMetadata[trail.name] ?? {};
   const heroImage = trailImage(meta);
   const storedPoint = trail.lat !== null && trail.lng !== null ? { lat: trail.lat, lng: trail.lng } : null;
-  // Some rows hold the island's centre instead of the trail's location.
-  const mapPoint = storedPoint && !isIslandCentre(storedPoint) ? storedPoint : null;
+  // Some rows hold the island's centre or a point off the trail; trailPin fixes those.
+  const mapPoint = trailPin(trail.name, storedPoint);
   const navigation = trailNavigation(trail.name, mapPoint);
   const regionKey = primaryRegion(trail);
 

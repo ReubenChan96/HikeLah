@@ -53,9 +53,9 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
 
   const pins = useMemo(() => {
     const result: Record<number, LatLng | null> = {};
-    for (const t of trails) result[t.id] = trailPin(t.storedPoint, trailLines[t.name] ?? null);
+    for (const t of trails) result[t.id] = trailPin(t.name, t.storedPoint);
     return result;
-  }, [trails, trailLines]);
+  }, [trails]);
 
   const ordered = useMemo(
     () => (userLocation ? sortByDistance(visible, pins, userLocation) : visible),

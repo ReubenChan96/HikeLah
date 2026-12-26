@@ -4,7 +4,7 @@ import { buildCardClasses, buildPills, trailImage } from '@/lib/buildTrailData';
 import { formatDuration } from '@/lib/familyTrails';
 import { haversineKm } from '@/lib/weather';
 import { TRAIL_TRACK_PARKS } from '@/lib/trailTracks';
-import { trailNavigation, type TrailNavigation } from '@/lib/trailNavigation';
+import { trailNavigation, trailPin, type TrailNavigation } from '@/lib/trailNavigation';
 
 // Everything the explore page (list + map) needs about one trail, built on
 // the server so the browser gets a small, ready-to-render list.
@@ -70,7 +70,7 @@ export function buildExploreTrail(trail: Trail, meta: TrailMeta | undefined): Ex
     cardClasses: buildCardClasses(trail),
     storedPoint,
     hasTracks: Object.hasOwn(TRAIL_TRACK_PARKS, trail.name),
-    navigation: trailNavigation(trail.name, storedPoint),
+    navigation: trailNavigation(trail.name, trailPin(trail.name, storedPoint)),
   };
 }
 

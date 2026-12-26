@@ -8,6 +8,7 @@ import {
   routeUrl,
   trailNavigation,
   trailPin,
+  TRAIL_PINS,
 } from '@/lib/trailNavigation';
 
 const query = (url: string) => new URL(url).searchParams;
@@ -86,27 +87,17 @@ describe('isIslandCentre', () => {
 });
 
 describe('trailPin', () => {
-  const lines = { south: 1.3668, west: 103.7511, north: 1.3679, east: 103.7535 };
-
-  it('keeps a stored point that sits on the trail', () => {
-    expect(trailPin({ lat: 1.367, lng: 103.752 }, lines)).toEqual({ lat: 1.367, lng: 103.752 });
+  it('keeps a stored point when the trail has no fixed pin', () => {
+    expect(trailPin('Labrador Nature Park', { lat: 1.266, lng: 103.8025 })).toEqual({ lat: 1.266, lng: 103.8025 });
   });
 
-  const expectMiddle = (pin: { lat: number; lng: number } | null) => {
-    expect(pin?.lat).toBeCloseTo(1.36735, 6);
-    expect(pin?.lng).toBeCloseTo(103.7523, 6);
-  };
-
-  it('moves a stored point that is far from the lines to their middle', () => {
-    expectMiddle(trailPin({ lat: 1.3583, lng: 103.7521 }, lines));
+  it('uses the fixed pin when the stored point is known to be wrong', () => {
+    expect(trailPin('Rail Corridor', { lat: 1.3318, lng: 103.8239 })).toEqual(TRAIL_PINS['Rail Corridor']);
+    expect(trailPin('Bukit Gombak Park', null)).toEqual(TRAIL_PINS['Bukit Gombak Park']);
   });
 
-  it('replaces the island-centre placeholder with the lines', () => {
-    expectMiddle(trailPin({ lat: 1.3521, lng: 103.8198 }, lines));
-  });
-
-  it('shows no pin for an island-wide trail with no lines', () => {
-    expect(trailPin({ lat: 1.3521, lng: 103.8198 }, null)).toBeNull();
-    expect(trailPin(null, null)).toBeNull();
+  it('gives no pin for the island-centre placeholder or a missing point', () => {
+    expect(trailPin('Round Island Park Connector', { lat: 1.3521, lng: 103.8198 })).toBeNull();
+    expect(trailPin('Labrador Nature Park', null)).toBeNull();
   });
 });

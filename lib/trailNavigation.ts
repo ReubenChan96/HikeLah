@@ -1,4 +1,4 @@
-import type { Bounds, LatLng } from '@/lib/geo';
+import type { LatLng } from '@/lib/geo';
 
 // Hand-off to Google Maps. These are Maps URLs
 // (https://developers.google.com/maps/documentation/urls/get-started):
@@ -149,28 +149,35 @@ export function isIslandCentre(point: LatLng): boolean {
   return Math.abs(point.lat - ISLAND_CENTRE.lat) < 0.0015 && Math.abs(point.lng - ISLAND_CENTRE.lng) < 0.0015;
 }
 
-// About 500 metres of slack around a trail's lines.
-const PIN_SLACK = 0.0045;
-
-function inside(point: LatLng, b: Bounds, slack: number): boolean {
-  return (
-    point.lat >= b.south - slack &&
-    point.lat <= b.north + slack &&
-    point.lng >= b.west - slack &&
-    point.lng <= b.east + slack
-  );
-}
+/**
+ * Pins for trails whose stored point is the island's centre or more than
+ * 500 m from the trail's NParks lines (measured 26 Dec 2026). Each one is a
+ * point on NParks' own lines at the trail's official start or on the trail.
+ */
+export const TRAIL_PINS: Record<string, LatLng> = {
+  // Stored point was near Adam Road, 4.6 km off the corridor. Now the former
+  // Bukit Timah Railway Station, the start the directions use.
+  'Rail Corridor': { lat: 1.34067, lng: 103.77905 },
+  // Stored point was the island's centre. Now Windsor Nature Park.
+  'TreeTop Walk (From Windsor Nature Park)': { lat: 1.35981, lng: 103.82385 },
+  // Stored point was the island's centre. NParks starts it at Jurong Lake Gardens.
+  'Coast to Coast Trail': { lat: 1.33685, lng: 103.72632 },
+  // Stored point was Bukit Gombak MRT station, 940 m from the park.
+  'Bukit Gombak Park': { lat: 1.36749, lng: 103.75208 },
+  // Stored points about 550 to 580 m off; moved to the nearest NParks line.
+  'Punggol Promenade Nature Walk': { lat: 1.41379, lng: 103.91448 },
+  'Southern Ridges': { lat: 1.27294, lng: 103.8024 },
+};
 
 /**
- * Where to put a trail's pin. The stored point when it is plausible, the
- * middle of the trail's lines when the stored point is the island's centre or
- * far from them, and no pin when neither is usable.
+ * Where to put a trail's pin: a fixed pin when the stored point is known to
+ * be wrong, otherwise the stored point. No pin for the island-centre
+ * placeholder, which marks trails with no single start, like the Round
+ * Island Route.
  */
-export function trailPin(stored: LatLng | null, lines: Bounds | null): LatLng | null {
-  if (lines) {
-    if (stored && !isIslandCentre(stored) && inside(stored, lines, PIN_SLACK)) return stored;
-    return { lat: (lines.south + lines.north) / 2, lng: (lines.west + lines.east) / 2 };
-  }
+export function trailPin(name: string, stored: LatLng | null): LatLng | null {
+  const fixed = TRAIL_PINS[name];
+  if (fixed) return fixed;
   if (!stored || isIslandCentre(stored)) return null;
   return stored;
 }
