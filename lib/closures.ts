@@ -15,8 +15,8 @@ import type { Trail } from '@/types/trail';
 export type ClosureKind = 'closed' | 'works';
 
 export interface Closure {
-  /** The trail's name exactly as in the trails table. */
-  trail: string;
+  /** Every trail that uses the closed path, named exactly as in the trails table. */
+  trails: string[];
   kind: ClosureKind;
   /** What is shut, in plain words. */
   what: string;
@@ -35,7 +35,7 @@ export interface Closure {
 
 export const CLOSURES: Closure[] = [
   {
-    trail: 'Bukit Batok Nature Park Walking Trail',
+    trails: ['Bukit Batok Nature Park Walking Trail'],
     kind: 'closed',
     what: 'A hillside trail is closed because the slope could fail.',
     detour: 'Follow the alternative routes marked in yellow on the closure map.',
@@ -48,7 +48,7 @@ export const CLOSURES: Closure[] = [
     checkedOn: '2026-12-26',
   },
   {
-    trail: 'Rail Corridor',
+    trails: ['Rail Corridor'],
     kind: 'closed',
     what: 'The southern stretch between the Henderson Road and Spooner Road access points is closed for trail improvement works.',
     from: '2026-03-02',
@@ -57,7 +57,7 @@ export const CLOSURES: Closure[] = [
     checkedOn: '2026-12-26',
   },
   {
-    trail: 'Coast to Coast Trail',
+    trails: ['Coast to Coast Trail'],
     kind: 'closed',
     what: 'The Ang Mo Kio Park Connector along Ang Mo Kio Ave 6 is closed for North-South Corridor and MRT works, and part of Ang Mo Kio Town Garden West (checkpoint 5) is on an interim path.',
     detour: 'Use the surrounding park connectors and the interim path.',
@@ -68,7 +68,7 @@ export const CLOSURES: Closure[] = [
     checkedOn: '2026-12-26',
   },
   {
-    trail: 'Marang Trail and Faber Walk, Mt Faber Park',
+    trails: ['Marang Trail and Faber Walk, Mt Faber Park', 'Southern Ridges', 'Mount Faber to Labrador', 'Henderson Waves and Telok Blangah Hill'],
     kind: 'closed',
     what: 'Part of the Mount Faber Loop footpath between Henderson Waves and Mount Faber Peak is closed after a slope failure.',
     detour: 'Use the alternative routes shown on the notice\u2019s map.',
@@ -78,7 +78,7 @@ export const CLOSURES: Closure[] = [
     checkedOn: '2026-12-26',
   },
   {
-    trail: 'Southern Ridges',
+    trails: ['Southern Ridges', 'Mount Faber to Labrador', 'Henderson Waves and Telok Blangah Hill'],
     kind: 'closed',
     what: 'The Forest Walk at Telok Blangah Hill Park is closed after a slope failure.',
     detour: 'Take the route along Depot Road, or enter opposite Blk 88A Telok Blangah Heights for the Earth Trail.',
@@ -91,17 +91,7 @@ export const CLOSURES: Closure[] = [
     checkedOn: '2026-12-26',
   },
   {
-    trail: 'Southern Ridges',
-    kind: 'closed',
-    what: 'Part of the Mount Faber Loop footpath between Henderson Waves and Mount Faber Peak is closed after a slope failure.',
-    detour: 'Use the alternative routes shown on the notice\u2019s map.',
-    from: '2025-01-14',
-    until: null,
-    source: { name: 'NParks: Mount Faber Park', url: 'https://www.nparks.gov.sg/visit/parks/park-detail/mount-faber-park' },
-    checkedOn: '2026-12-26',
-  },
-  {
-    trail: 'Southern Ridges',
+    trails: ['Southern Ridges', 'Mount Faber to Labrador', 'Henderson Waves and Telok Blangah Hill'],
     kind: 'closed',
     what: 'A section of footpath below the Therapeutic Garden at Telok Blangah Hill Park is closed for slope works.',
     detour: 'Use the alternative route on the notice.',
@@ -111,7 +101,7 @@ export const CLOSURES: Closure[] = [
     checkedOn: '2026-12-26',
   },
   {
-    trail: 'East Coast Park',
+    trails: ['East Coast Park'],
     kind: 'closed',
     what: 'The footpath at Area D is closed for upgrading.',
     from: '2026-12-10',
@@ -120,7 +110,7 @@ export const CLOSURES: Closure[] = [
     checkedOn: '2026-12-26',
   },
   {
-    trail: 'East Coast Park',
+    trails: ['East Coast Park'],
     kind: 'closed',
     what: 'The beachfront at Area F is closed.',
     from: '2026-11-01',
@@ -130,7 +120,7 @@ export const CLOSURES: Closure[] = [
     checkedOn: '2026-12-26',
   },
   {
-    trail: 'Chestnut Nature Park',
+    trails: ['Chestnut Nature Park'],
     kind: 'closed',
     what: 'Part of the Blue Quail Trail is closed for slope repair.',
     detour: 'Follow the alternative route on the notice.',
@@ -141,7 +131,7 @@ export const CLOSURES: Closure[] = [
     checkedOn: '2026-12-26',
   },
   {
-    trail: 'Eastern Corridor',
+    trails: ['Eastern Corridor'],
     kind: 'closed',
     what: 'Two stretches of the Bedok Park Connector are closed: Laguna88 to Upper East Coast Road for MRT works, and a stretch near Bedok Reservoir for a new bridge.',
     detour: 'Use the alternative routes on the notices.',
@@ -151,7 +141,7 @@ export const CLOSURES: Closure[] = [
     checkedOn: '2026-12-26',
   },
   {
-    trail: 'Kent Ridge Park',
+    trails: ['Kent Ridge Park'],
     kind: 'closed',
     what: 'The cross-country trail along the mountain bike trail is closed for maintenance.',
     from: '2027-01-04',
@@ -160,7 +150,7 @@ export const CLOSURES: Closure[] = [
     checkedOn: '2026-12-26',
   },
   {
-    trail: 'Coney Island Park',
+    trails: ['Coney Island Park'],
     kind: 'closed',
     what: 'A section of the main track is closed.',
     detour: 'Use the alternative route on the notice.',
@@ -170,7 +160,7 @@ export const CLOSURES: Closure[] = [
     checkedOn: '2026-12-26',
   },
   {
-    trail: 'Coney Island Park',
+    trails: ['Coney Island Park'],
     kind: 'closed',
     what: 'The mangrove boardwalk is closed for upgrading.',
     detour: 'Use the alternative route on the notice.',
@@ -180,7 +170,7 @@ export const CLOSURES: Closure[] = [
     checkedOn: '2026-12-26',
   },
   {
-    trail: 'Punggol Promenade Nature Walk',
+    trails: ['Punggol Promenade Nature Walk'],
     kind: 'closed',
     what: 'Punggol Point Park, at the Punggol Point end of this walk, is closed for upgrading, and so is its car park. The toilets there stay open.',
     detour: 'Follow the temporary footpath marked on the closure map.',
@@ -190,7 +180,7 @@ export const CLOSURES: Closure[] = [
     checkedOn: '2026-12-26',
   },
   {
-    trail: 'Labrador Nature Park',
+    trails: ['Labrador Nature Park', 'Mount Faber to Labrador'],
     kind: 'closed',
     what: 'The Berlayar Creek boardwalk is closed for improvement works.',
     from: '2026-06-03',
@@ -199,7 +189,7 @@ export const CLOSURES: Closure[] = [
     checkedOn: '2026-12-26',
   },
   {
-    trail: 'Labrador Nature Park',
+    trails: ['Labrador Nature Park', 'Mount Faber to Labrador'],
     kind: 'closed',
     what: 'Some parts of the nature reserve are closed for slope works.',
     from: '2023-03-01',
@@ -208,7 +198,7 @@ export const CLOSURES: Closure[] = [
     checkedOn: '2026-12-26',
   },
   {
-    trail: 'Labrador Nature Park',
+    trails: ['Labrador Nature Park'],
     kind: 'closed',
     what: 'The Casemate and the Rocky Shore are closed for safety.',
     from: null,
@@ -217,7 +207,7 @@ export const CLOSURES: Closure[] = [
     checkedOn: '2026-12-26',
   },
   {
-    trail: 'Labrador Nature Park',
+    trails: ['Labrador Nature Park'],
     kind: 'works',
     what: 'The playground near the Keppel Coastal Trail is closed.',
     detour: 'Use the playground near the Red Beacon instead.',
@@ -227,7 +217,7 @@ export const CLOSURES: Closure[] = [
     checkedOn: '2026-12-26',
   },
   {
-    trail: 'Sungei Buloh Wetland Reserve',
+    trails: ['Sungei Buloh Wetland Reserve'],
     kind: 'closed',
     what: 'A section of the boardwalk to Eagle Point is closed for maintenance.',
     detour: 'Use the alternative route on the notice.',
@@ -237,7 +227,7 @@ export const CLOSURES: Closure[] = [
     checkedOn: '2026-12-26',
   },
   {
-    trail: 'Bishan-Ang Mo Kio Park',
+    trails: ['Bishan-Ang Mo Kio Park'],
     kind: 'closed',
     what: 'The bridge nearest Bishan Park Condominium is closed for improvement works.',
     from: '2026-09-16',
@@ -246,7 +236,7 @@ export const CLOSURES: Closure[] = [
     checkedOn: '2026-12-26',
   },
   {
-    trail: 'Bishan-Ang Mo Kio Park',
+    trails: ['Bishan-Ang Mo Kio Park'],
     kind: 'closed',
     what: 'The bridge near the foot reflexology path is closed.',
     from: '2026-12-14',
@@ -255,7 +245,7 @@ export const CLOSURES: Closure[] = [
     checkedOn: '2026-12-26',
   },
   {
-    trail: 'Bishan-Ang Mo Kio Park',
+    trails: ['Bishan-Ang Mo Kio Park'],
     kind: 'closed',
     what: 'The bridge near the Butterfly Habitat is closed for improvement works.',
     from: '2027-01-04',
@@ -264,7 +254,7 @@ export const CLOSURES: Closure[] = [
     checkedOn: '2026-12-26',
   },
   {
-    trail: 'Bukit Timah Nature Reserve',
+    trails: ['Bukit Timah Nature Reserve'],
     kind: 'works',
     what: 'Demolition works are under way at the summit. Check the notice for any path changes before you go.',
     from: '2026-07-01',
@@ -299,7 +289,7 @@ export function isCurrent(closure: Closure, day: string): boolean {
 export function currentClosures(trailName: string, now: Date = new Date(), list = CLOSURES): Closure[] {
   const day = singaporeDate(now);
   return list
-    .filter(c => c.trail === trailName && isCurrent(c, day))
+    .filter(c => c.trails.includes(trailName) && isCurrent(c, day))
     .sort((a, b) => Number(b.kind === 'closed') - Number(a.kind === 'closed'));
 }
 

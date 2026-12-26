@@ -3,14 +3,10 @@ import type { ExploreTrail } from '@/lib/explore';
 import NavigateButtons from '@/components/NavigateButtons';
 import TrackTrailOpened from '@/components/TrackTrailOpened';
 import TrailPhoto from './TrailPhoto';
-import { difficultyBadge } from './difficulty';
+import { LEVELS } from '@/lib/levels';
+import { LEVEL_STYLES } from '@/components/levelStyles';
 import type { RouteSummary } from '@/lib/buildRoutes';
-
-const SHAPE: Record<RouteSummary['shape'], string> = {
-  loop: 'loop',
-  'one-way': 'one way',
-  'out-and-back': 'there and back',
-};
+import { SHAPE_LABELS } from '@/lib/routes';
 
 export default function TrailPreview({
   trail,
@@ -37,9 +33,9 @@ export default function TrailPreview({
       )}
 
       <div className="flex flex-wrap items-center gap-2">
-        {trail.difficulty && (
-          <span className={`rounded px-2 py-0.5 text-xs font-semibold ${difficultyBadge(trail.difficulty)}`}>
-            {trail.difficulty}
+        {trail.level && (
+          <span className={`rounded px-2 py-0.5 text-xs font-semibold ${LEVEL_STYLES[trail.level].badge}`}>
+            {LEVELS[trail.level].label}
           </span>
         )}
         {trail.note && (
@@ -68,7 +64,7 @@ export default function TrailPreview({
       {route && (
         <section className="mt-3 rounded-xl bg-brand-pale px-3 py-2.5" aria-label="Route">
           <p className="text-sm font-semibold text-brand-dark">
-            {route.name} · {route.km} km {SHAPE[route.shape]}
+            {route.name} · {route.km} km {SHAPE_LABELS[route.shape]}
           </p>
           {route.stops.length > 1 && (
             <ol className="mt-1 flex flex-wrap items-center gap-x-1 text-xs text-ink/80">
@@ -81,6 +77,15 @@ export default function TrailPreview({
             </ol>
           )}
         </section>
+      )}
+
+      {trail.walks && (
+        <Link
+          href={`${trail.href}#walks`}
+          className="mt-3 inline-flex min-h-11 items-center gap-1 font-semibold text-brand-dark underline underline-offset-4"
+        >
+          {trail.walks} <i className="fas fa-arrow-right text-xs" aria-hidden="true" />
+        </Link>
       )}
 
       <div className="mt-4">

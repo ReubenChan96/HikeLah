@@ -6,7 +6,7 @@ const columns = [
     title: 'Explore',
     links: [
       { href: '/explore', label: 'All trails' },
-      { href: '/explore?f=difficulty-easy', label: 'Easy trails' },
+      { href: '/explore?f=level-basic', label: 'Basic trails' },
       { href: '/explore?f=type-connector', label: 'Park connectors' },
       { href: '/explore?f=type-park', label: 'Nature parks' },
     ],

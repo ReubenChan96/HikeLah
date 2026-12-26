@@ -1,4 +1,5 @@
 import { hasClosure } from '@/lib/closures';
+import { levelOf } from '@/lib/levels';
 import type { Trail, TrailMeta } from '@/types/trail';
 import { trailImage } from '@/lib/buildTrailData';
 
@@ -20,7 +21,6 @@ export interface FamilyTrail {
 
 export interface TrailFacts {
   total: number;
-  easy: number;
   withToilets: number;
   stepFree: number;
   dogFriendly: number;
@@ -35,10 +35,10 @@ function hasRealImage(meta: TrailMeta | undefined): boolean {
   return trailImage(meta) !== null;
 }
 
-/** Easy, open, short, paved-or-casual trails with toilets and a real photo. */
+/** Basic, open, short, paved-or-casual trails with toilets and a real photo. */
 export function isFamilyFriendly(trail: Trail, meta: TrailMeta | undefined, now: Date = new Date()): boolean {
   return (
-    trail.difficulty?.toLowerCase() === 'easy' &&
+    levelOf(trail.difficulty) === 'basic' &&
     trail.casualWalk &&
     trail.toilets &&
     trail.lengthKm !== null &&
@@ -48,9 +48,11 @@ export function isFamilyFriendly(trail: Trail, meta: TrailMeta | undefined, now:
   );
 }
 
-/** "1h 30min", "30min", "2h". Null when the trail has no estimate. */
+/** "1h 30min", "30min", "2h", "Several days". Null when the trail has no estimate. */
 export function formatDuration(hours: number | null): string | null {
   if (hours === null || !Number.isFinite(hours) || hours <= 0) return null;
+  // Nobody walks for 24 hours straight: that's a route to do in stages.
+  if (hours >= 24) return 'Several days';
   const totalMinutes = Math.round(hours * 60);
   const h = Math.floor(totalMinutes / 60);
   const m = totalMinutes % 60;
@@ -96,7 +98,6 @@ export function countTrailFacts(trails: Trail[], now: Date = new Date()): TrailF
   const count = (fn: (t: Trail) => boolean) => trails.filter(fn).length;
   return {
     total: trails.length,
-    easy: count(t => t.difficulty?.toLowerCase() === 'easy'),
     withToilets: count(t => t.toilets),
     stepFree: count(t => t.wheelchairAccess),
     dogFriendly: count(t => t.dogFriendly),

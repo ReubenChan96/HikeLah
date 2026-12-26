@@ -1,3 +1,5 @@
+import { LEVEL_ORDER, LEVELS } from '@/lib/levels';
+
 export interface FilterOption {
   value: string;
   label: string;
@@ -11,12 +13,8 @@ export interface FilterGroup {
 // Option values match the classes buildCardClasses() puts on each card.
 export const FILTER_GROUPS: FilterGroup[] = [
   {
-    label: 'Difficulty',
-    options: [
-      { value: 'difficulty-easy', label: 'Easy' },
-      { value: 'difficulty-moderate', label: 'Moderate' },
-      { value: 'difficulty-hard', label: 'Hard' },
-    ],
+    label: 'Level',
+    options: LEVEL_ORDER.map(level => ({ value: `level-${level}`, label: LEVELS[level].label })),
   },
   {
     label: 'Region',
@@ -73,8 +71,15 @@ export function filterTrails<T extends { cardClasses: string }>(
   });
 }
 
+// Links shared before the levels were renamed still open the right filter.
+const RENAMED: Record<string, string> = {
+  'difficulty-easy': 'level-basic',
+  'difficulty-moderate': 'level-intermediate',
+  'difficulty-hard': 'level-advanced',
+};
+
 /** Keeps only values that are real filter options, e.g. from a shared link. */
 export function knownFilters(values: string[], groups: FilterGroup[] = FILTER_GROUPS): string[] {
   const known = new Set(groups.flatMap(g => g.options.map(o => o.value)));
-  return [...new Set(values)].filter(v => known.has(v));
+  return [...new Set(values.map(v => RENAMED[v] ?? v))].filter(v => known.has(v));
 }

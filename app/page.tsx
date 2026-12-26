@@ -89,8 +89,8 @@ export default async function HomePage() {
           </p>
           <div className="mt-[34px] flex flex-wrap gap-3">
             <Link href="/explore" className={pillYellow}>Explore trails</Link>
-            <Link href={featured.length > 0 ? '#easy' : '/explore?f=difficulty-easy'} className={pillLine}>
-              See easy walks
+            <Link href={featured.length > 0 ? '#basic' : '/explore?f=level-basic'} className={pillLine}>
+              See Basic walks
             </Link>
           </div>
         </div>
@@ -98,10 +98,10 @@ export default async function HomePage() {
       </section>
 
       {featured.length > 0 && (
-        <section id="easy" aria-labelledby="easy-title" className="mx-auto max-w-[1240px] px-5 pt-[104px]">
+        <section id="basic" aria-labelledby="basic-title" className="mx-auto max-w-[1240px] px-5 pt-[104px]">
           <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
             <div>
-              <h2 id="easy-title" className={`${sectionTitle} text-brand-deep`}>Easy to start with</h2>
+              <h2 id="basic-title" className={`${sectionTitle} text-brand-deep`}>Basic walks to start with</h2>
               <p className="mt-2">Short, easy and open, with toilets on the way.</p>
             </div>
             <Link href="/explore" className="py-2.5 font-semibold text-brand-dark underline underline-offset-[6px] hover:text-brand-deep">

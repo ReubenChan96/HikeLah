@@ -7,7 +7,6 @@ const meta: TrailMeta = {
   imageUrl: '/assets/img/test.jpeg',
   trailGuideUrl: 'https://example.com',
   headerSubtext: 'Recommended by Hikelah',
-  distanceText: '2.5km | Est. 1h 00min',
   extraPills: ['Family-friendly'],
 };
 
@@ -29,8 +28,8 @@ describe('buildCardClasses', () => {
     ]);
   });
 
-  it('adds a difficulty class', () => {
-    expect(buildCardClasses(makeTrail({ trailType: 'x', difficulty: ' Easy ' }))).toBe('difficulty-easy');
+  it('adds a level class', () => {
+    expect(buildCardClasses(makeTrail({ trailType: 'x', difficulty: 'Basic' }))).toBe('level-basic');
   });
 
   it('skips unknown trail types', () => {

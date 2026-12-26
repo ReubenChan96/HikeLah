@@ -9,7 +9,8 @@ Hikelah shows two kinds of closure on a trail page:
    repairs, MRT works, upgrading and so on, typed in from NParks' pages with a
    link to each notice.
 
-Each entry in `lib/closures.ts` has a first and last day (Singapore time). The
+One entry can list several trails, when they share the closed path. Each entry
+has a first and last day (Singapore time). The
 trail page re-renders hourly, so an entry appears and drops off on its dates
 without a redeploy. An entry with no end date stays until someone removes it.
 
