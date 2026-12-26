@@ -3,24 +3,21 @@
 // (tests/cleanTracks.test.ts). docs/opendata.md explains the rules.
 //
 // NParks draws its paths for park maintenance as well as for visitors, so the
-// raw file has lines a family can't use: paths closed to walkers (mostly
-// mountain-bike trails) and slips of the pen a few centimetres long.
+// raw file has lines a family can't use: paths closed to walkers, which in
+// the Aug 2025 data are almost all mountain-bike trails.
 //
-// Not a rule: short scraps that touch nothing else. A Dec 2026 trial dropped
-// 0.7 km of them, and one in Bedok Reservoir Park was a stepping stone the
-// route network (lib/routeGraph.ts) bridges across, so the Bedok Reservoir
-// loop came out 1.7 times its length.
+// Tried and dropped in Dec 2026 (see docs/opendata.md): removing lines under
+// 1 m and stray scraps under 50 m. Together they were under 2 km, and the
+// route network (lib/routeGraph.ts) leans on them, so the Bedok Reservoir
+// loop came out 1.7 times its length without them.
 // Each rule below removes one kind; every rebuild reports what each removed,
 // in the pull request and in public/data/opendata-sources.json.
 
 const METRES_PER_DEGREE = 111_320;
 
-/** Lines shorter than this are drawing slips, not paths. */
-export const MIN_LINE_METRES = 1;
 /** Why a line was dropped, in words for the pull request. Order is the order the rules run. */
 export const RULES = {
   'not-walkable': 'NParks marks it closed to walkers (ALLOW_WALKING is N)',
-  'too-short': `Shorter than ${MIN_LINE_METRES} m: a slip in the drawing, not a path`,
 };
 
 /** "Y" -> true, "N" -> false, anything else (blank, missing, new codes) -> null. */
@@ -80,10 +77,6 @@ export function cleanTracks(features) {
       const metres = lineMetres(line);
       if (yesNo(get(p, 'ALLOW_WALKING')) === false) {
         tally(dropped['not-walkable'], metres, park);
-        continue;
-      }
-      if (metres < MIN_LINE_METRES) {
-        tally(dropped['too-short'], metres, park);
         continue;
       }
       if (!keptLines.has(f)) keptLines.set(f, []);

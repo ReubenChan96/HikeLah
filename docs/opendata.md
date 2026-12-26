@@ -65,11 +65,13 @@ family can't use. The rules run in this order, line by line:
 | Rule | Drops | Why |
 | --- | --- | --- |
 | `not-walkable` | Lines with `ALLOW_WALKING` = N | NParks closes them to walkers. In the Aug 2025 data that's 24.7 km, almost all mountain-bike trails (Chestnut, Pulau Ubin West, Bukit Timah, Kent Ridge) |
-| `too-short` | Lines under 1 m | Slips in the drawing, not paths |
 
-Short scraps that touch no other path are kept on purpose: the route network
-(`lib/routeGraph.ts`) bridges across them, and dropping them made the Bedok
-Reservoir loop route 1.7 times its length.
+Two more rules were tried in Dec 2026 and dropped: removing lines under 1 m
+(2,056 lines, 1 km) and stray scraps under 50 m (75 to 413 lines, under
+1 km). They looked like noise, but the route network (`lib/routeGraph.ts`)
+joins and bridges across them, and without them the Bedok Reservoir loop
+route came out 1.7 times its length. Fix the network's joins before trying
+them again.
 
 A line with no `ALLOW_WALKING` value is kept, so an older download still
 builds. Every rebuild reports what each rule dropped (lines, km, and metres in

@@ -43,7 +43,6 @@ describe('cleanTracks', () => {
   const tracks = [
     feature(walkable, straight(200), straight(3, 200)), // a 200 m path and a 3 m stub on its end
     feature({ ...walkable, ALLOW_WALKING: 'N', PARK: 'SERVICE YARD' }, straight(300, 0, 500)),
-    feature({ ...walkable, PARK: 'SLIP' }, straight(0.3, 0, 1000)),
     feature({ ...walkable, PARK: 'SCRAP' }, straight(30, 0, 2000)), // touches nothing, but routes may bridge to it
     feature({ PARK: 'OLD DOWNLOAD', TYPE: 'Footpath' }, straight(80, 0, 3000)), // no ALLOW_ fields: kept
     { type: 'Feature', properties: { PARK: 'NO GEOMETRY' }, geometry: null },
@@ -56,12 +55,7 @@ describe('cleanTracks', () => {
     expect(report.dropped['not-walkable']).toEqual({ lines: 1, km: 0.3, byPark: { 'SERVICE YARD': 300 } });
   });
 
-  it('drops slips shorter than a metre', () => {
-    expect(parks).not.toContain('SLIP');
-    expect(report.dropped['too-short'].lines).toBe(1);
-  });
-
-  it('keeps short scraps that touch nothing, and a short stub on a real path', () => {
+  it('keeps short scraps and stubs, which the route network bridges across', () => {
     expect(parks).toContain('SCRAP');
     expect(features.find(f => f.properties.PARK === 'BISHAN PK')?.geometry.coordinates).toHaveLength(2);
   });
