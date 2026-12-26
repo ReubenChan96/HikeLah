@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { Baloo_2 } from 'next/font/google';
 import { prisma } from '@/lib/prisma';
 import { trailMetadata } from '@/lib/trailMetadata';
 import { countTrailFacts, pickFamilyTrails, type TrailFacts } from '@/lib/familyTrails';
@@ -8,7 +7,6 @@ import type { Trail } from '@/types/trail';
 import TrailLineHero from '@/components/TrailLineHero';
 import FamilyTrailCard from '@/components/FamilyTrailCard';
 
-const display = Baloo_2({ subsets: ['latin'], weight: ['600', '700', '800'], variable: '--font-display' });
 
 export const metadata: Metadata = {
   title: 'Hikelah! Easy Singapore trails for families',
@@ -61,7 +59,7 @@ export default async function HomePage() {
   const facts = countTrailFacts(trails);
 
   return (
-    <div className={`${display.variable} text-ink`}>
+    <div className="text-ink">
       {/* Hero */}
       <section className="px-3 sm:px-4 pt-2">
         <div className="container mx-auto rounded-[2rem] bg-brand-deep text-brand-bg overflow-hidden">

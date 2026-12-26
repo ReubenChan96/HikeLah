@@ -31,8 +31,8 @@ const nextConfig: NextConfig = {
             value: [
               "default-src 'self'",
               `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''} https://cdn.jsdelivr.net https://maps.googleapis.com https://www.googletagmanager.com`,
-              "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com",
-              "font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com",
+              "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com",
+              "font-src 'self' https://cdnjs.cloudflare.com",
               "img-src 'self' data: https://maps.gstatic.com https://maps.googleapis.com",
               "connect-src 'self' https://maps.googleapis.com https://www.google-analytics.com https://analytics.google.com https://stats.g.doubleclick.net",
               "frame-src 'none'",

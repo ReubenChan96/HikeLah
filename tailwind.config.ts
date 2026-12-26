@@ -23,9 +23,9 @@ const config: Config = {
         ink: '#1F2A14',
       },
       fontFamily: {
-        sans: ['Inter', 'sans-serif'],
-        // Set by next/font on pages that load Baloo 2 (the home page)
-        display: ['var(--font-display)', 'Inter', 'sans-serif'],
+        sans: ['var(--font-sans)', 'sans-serif'],
+        // Both variables are set on <html> by app/fonts.ts
+        display: ['var(--font-display)', 'var(--font-sans)', 'sans-serif'],
       },
     },
   },

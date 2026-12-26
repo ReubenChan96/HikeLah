@@ -5,7 +5,7 @@
 @layer base {
   body {
     background-color: #FFF9EC;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-sans), sans-serif;
   }
 }
 
