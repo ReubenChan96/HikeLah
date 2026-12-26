@@ -3,18 +3,22 @@ import path from 'node:path';
 import type { Position } from '@/lib/geo';
 import { buildTiles, stitchByType, type PathCollection } from '@/lib/pathNetwork';
 import type { TrackCollection } from '@/lib/trailTracks';
-import { buildGraph, type Graph } from '@/lib/routeGraph';
+import { buildGraph, routeNetwork, type Graph } from '@/lib/routeGraph';
 import { buildRoutes, type RouteCollection } from '@/lib/buildRoutes';
 import { mapRoutes } from '@/lib/routes';
 
-// Server only: reads the NParks Tracks file once per build worker. The
+// Server only: reads the NParks Tracks file (and, for routes, the park
+// connector and cycling path files) once per build worker. The
 // routes that use it are static, so this runs at build time, not per visit.
 const SOURCE = path.join(process.cwd(), 'public', 'data', 'merged-NParks-tracks.geojson');
+const LOOPS = path.join(process.cwd(), 'public', 'data', 'park-connector-loops.geojson');
+const CYCLING = path.join(process.cwd(), 'public', 'data', 'cycling-paths.geojson');
 
 let tracks: Promise<TrackCollection> | null = null;
 let stitched: Promise<Map<string, Position[][]>> | null = null;
 let tiles: Promise<Map<string, PathCollection>> | null = null;
 let graph: Promise<Graph> | null = null;
+let connectorGraph: Promise<Graph> | null = null;
 let routes: Promise<RouteCollection> | null = null;
 
 export function loadTracks(): Promise<TrackCollection> {
@@ -32,12 +36,22 @@ export function loadPathTiles(): Promise<Map<string, PathCollection>> {
   return tiles;
 }
 
+const readLines = (file: string) => readFile(file, 'utf8').then(text => JSON.parse(text));
+
 export function loadRouteGraph(): Promise<Graph> {
   graph ??= loadTracks().then(collection => buildGraph(collection));
   return graph;
 }
 
+/** The network for routes marked `network: 'connectors'` (lib/routes.ts). */
+export function loadConnectorGraph(): Promise<Graph> {
+  connectorGraph ??= Promise.all([loadTracks(), readLines(LOOPS), readLines(CYCLING)])
+    .then(([tracks, loops, cycling]) => buildGraph(routeNetwork(tracks, loops, cycling)));
+  return connectorGraph;
+}
+
 export function loadRoutes(): Promise<RouteCollection> {
-  routes ??= loadRouteGraph().then(g => buildRoutes(g, mapRoutes()));
+  routes ??= Promise.all([loadRouteGraph(), loadConnectorGraph()])
+    .then(([parks, connectors]) => buildRoutes(parks, mapRoutes(), connectors));
   return routes;
 }

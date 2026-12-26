@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Position } from '@/lib/geo';
-import { buildGraph, metres, shortestPath, snap } from '@/lib/routeGraph';
-import { legPath } from '@/lib/buildRoutes';
+import { buildGraph, metres, PARK_CONNECTOR, ROADSIDE_CYCLING_PATH, routeNetwork, shortestPath, snap } from '@/lib/routeGraph';
+import { buildRoute, legPath } from '@/lib/buildRoutes';
 import type { TrackCollection } from '@/lib/trailTracks';
 
 // About 11 m per 0.0001 degree at Singapore's latitude.
@@ -75,5 +75,46 @@ describe('legPath', () => {
     expect(leg.gap).toBeDefined();
     expect(graph.nodes[leg.gap![0]]).toEqual([103.801, 1.3]);
     expect(graph.nodes[leg.gap![1]]).toEqual([103.81, 1.3]);
+  });
+});
+
+describe('routeNetwork', () => {
+  it('adds park connector and cycling path lines as walkable paths', () => {
+    const tracks = collection(line([103.8, 1.3], [103.801, 1.3]));
+    const network = routeNetwork(tracks, collection(line([103.801, 1.3], [103.802, 1.3])), collection(line([103.802, 1.3], [103.803, 1.3])));
+    expect(network.features.map(f => f.properties?.type)).toEqual(['Footpath', PARK_CONNECTOR, ROADSIDE_CYCLING_PATH]);
+    const graph = buildGraph(network);
+    const path = shortestPath(graph, snap(graph, [103.8, 1.3], 0).node, snap(graph, [103.803, 1.3], 0).node);
+    expect(path).not.toBeNull();
+  });
+
+  it('prefers a park connector to a cycling path beside a road', () => {
+    // Two ways from A to B the same length: one on a park connector, one on
+    // a roadside cycling path.
+    const tracks = collection(line([103.8, 1.3], [103.8, 1.3001]), line([103.81, 1.3], [103.81, 1.3001]));
+    const loops = collection(line([103.8, 1.3], [103.805, 1.301], [103.81, 1.3]));
+    const cycling = collection(line([103.8, 1.3], [103.805, 1.299], [103.81, 1.3]));
+    const graph = buildGraph(routeNetwork(tracks, loops, cycling));
+    const path = shortestPath(graph, snap(graph, [103.8, 1.3], 0).node, snap(graph, [103.81, 1.3], 0).node)!;
+    expect(path.nodes.map(n => graph.nodes[n])).toContainEqual([103.805, 1.301]);
+  });
+});
+
+describe('suggested links', () => {
+  it('draws the leg to a stop marked suggested as a straight gap, not traced', () => {
+    // Two paths of about 330 m, 220 m apart.
+    const graph = buildGraph(collection(line([103.8, 1.3], [103.803, 1.3]), line([103.805, 1.3], [103.808, 1.3])));
+    const built = buildRoute(graph, {
+      id: 't', trail: 'Test', name: 'Test', shape: 'one-way',
+      stops: [
+        { name: 'A', at: [103.8, 1.3] },
+        { at: [103.803, 1.3] },
+        { at: [103.805, 1.3], link: 'suggested' },
+        { name: 'B', at: [103.808, 1.3] },
+      ],
+    });
+    expect(built.gaps).toEqual([[[103.803, 1.3], [103.805, 1.3]]]);
+    expect(built.bridgedMetres).toBe(Math.round(metres([103.803, 1.3], [103.805, 1.3])));
+    expect(built.km).toBeCloseTo(metres([103.8, 1.3], [103.808, 1.3]) / 1000, 2);
   });
 });

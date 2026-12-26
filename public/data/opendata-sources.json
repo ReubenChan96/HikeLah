@@ -101,6 +101,14 @@
       "lastUpdatedAt": "2025-10-21T00:19:54+08:00",
       "features": 255,
       "sha256": "7f9a1b6413735824704993994b5491c30dcb9d1b746e80a5c17a6f59629d835f"
+    },
+    "cycling": {
+      "id": "d_8f468b25193f64be8a16fa7d8f60f553",
+      "name": "Cycling Path Network",
+      "page": "https://data.gov.sg/datasets/d_8f468b25193f64be8a16fa7d8f60f553/view",
+      "lastUpdatedAt": "2026-07-12T13:02:25+08:00",
+      "features": 8523,
+      "sha256": "80288a2b1e08b9af00b3f03cf5af41cca18b1e46dfbc7f106468266d177cc199"
     }
   }
 }
