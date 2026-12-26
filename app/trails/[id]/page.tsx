@@ -2,10 +2,12 @@ import { cache } from 'react';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import Image from 'next/image';
 import { prisma } from '@/lib/prisma';
 import { trailMetadata } from '@/lib/trailMetadata';
-import { currentClosures } from '@/lib/closures';
+import { closureLevel, currentClosures } from '@/lib/closures';
 import TrailClosures from '@/components/TrailClosures';
+import PhotoCredit from '@/components/PhotoCredit';
 
 import { primaryRegion } from '@/lib/regions';
 import TrailMap from '@/components/TrailMap';
@@ -15,8 +17,17 @@ import { trailNavigation, trailPin } from '@/lib/trailNavigation';
 import WeatherWidget from '@/components/WeatherWidget';
 import NearbyAttractions from '@/components/NearbyAttractions';
 import { attractionsNearTrail } from '@/lib/attractionSource';
+import { placesAlongTrail } from '@/lib/placesSource';
+import NParksFacilities from '@/components/NParksFacilities';
+import HeritageTrees from '@/components/HeritageTrees';
+import { mrtNearTrail } from '@/lib/mrtSource';
+import FromTheMrt from '@/components/FromTheMrt';
+import TrackTrailOpened from '@/components/TrackTrailOpened';
 import { datasetUpdatedMonth } from '@/lib/openDataSources';
-import { guideLabel, linkSource } from '@/lib/usefulLinks';
+import { linkSource } from '@/lib/usefulLinks';
+import { SITE_NAME, summarise } from '@/lib/site';
+import { trailJsonLd } from '@/lib/structuredData';
+import JsonLd from '@/components/JsonLd';
 
 const getTrail = cache((id: number) =>
   prisma.trail.findUnique({ where: { id } })
@@ -31,7 +42,20 @@ export const revalidate = 3600;
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const trail = await getTrail(parseInt(id));
-  return { title: trail ? `${trail.name} — Hikelah!` : 'Trail Not Found' };
+  if (!trail) return { title: 'Trail not found', robots: { index: false } };
+  const description = summarise(trail.description);
+  // Link previews (WhatsApp, Telegram, social) show the trail's own photo;
+  // trails without one fall back to the site-wide image in app/opengraph-image.tsx.
+  const photo = trailImage(trailMetadata[trail.name]);
+  const images = photo ? [{ url: photo, alt: trail.name }] : undefined;
+  return {
+    title: trail.name,
+    description,
+    alternates: { canonical: `/trails/${trail.id}` },
+    // openGraph replaces the layout's whole openGraph object, so repeat the site fields
+    openGraph: { siteName: SITE_NAME, locale: 'en_SG', type: 'website', title: trail.name, description, url: `/trails/${trail.id}`, images },
+    twitter: { card: 'summary_large_image', title: trail.name, description, images },
+  };
 }
 
 const DIFFICULTY_CLASSES: Record<string, string> = {
@@ -65,7 +89,9 @@ export default async function TrailPage({ params }: Props) {
   // Some rows hold the island's centre or a point off the trail; trailPin fixes those.
   const mapPoint = trailPin(trail.name, storedPoint);
   const navigation = trailNavigation(trail.name, mapPoint);
-  const nearby = await attractionsNearTrail(trail.name, mapPoint);
+  const [nearby, mrt, along] = await Promise.all([
+    attractionsNearTrail(trail.name, mapPoint), mrtNearTrail(trail.name, mapPoint), placesAlongTrail(trail.name),
+  ]);
   const regionKey = primaryRegion(trail);
 
   const apiKey = process.env.GOOGLE_MAPS_API_KEY ?? '';
@@ -76,13 +102,12 @@ export default async function TrailPage({ params }: Props) {
   const difficultyKey = trail.difficulty?.toLowerCase() ?? '';
 
   const closures = currentClosures(trail.name);
-  const sectionClosed = Boolean(trail.closureReason) || closures.some(c => c.kind === 'closed');
-  // Closures come from the database and lib/closures.ts; a "closed" label in
-  // trail-metadata.json is ignored so it can't contradict them.
-  const badgeText = /closed/i.test(meta.headerSubtext ?? '') ? '' : meta.headerSubtext;
+  const closure = closureLevel(trail);
 
   return (
     <div>
+      <JsonLd data={trailJsonLd(trail, mapPoint, heroImage)} />
+      <TrackTrailOpened trail={trail.name} />
       {/* Breadcrumb */}
       <div className="container mx-auto px-4 mb-2">
         <nav aria-label="breadcrumb">
@@ -98,28 +123,25 @@ export default async function TrailPage({ params }: Props) {
 
       {/* Hero */}
       <div className="relative w-full h-[320px] md:h-[420px] overflow-hidden mb-6">
-        <div
-          role="img"
-          aria-hidden="true"
-          className="w-full h-full bg-cover bg-center"
-          style={
-            heroImage
-              ? { backgroundImage: `url('${heroImage}')`, filter: 'brightness(0.65)' }
-              : { backgroundImage: 'linear-gradient(135deg, #24380A, #4A7212)' }
-          }
-        />
+        {heroImage ? (
+          // next/image serves a resized WebP/AVIF for the screen, and priority
+          // starts the download early because this is the largest thing on the page.
+          <Image src={heroImage} alt="" fill priority sizes="100vw" className="object-cover brightness-[0.65]" />
+        ) : (
+          <div aria-hidden="true" className="h-full w-full bg-gradient-to-br from-brand-deep to-brand-mid" />
+        )}
         <div className="absolute bottom-0 left-0 right-0 px-8 pb-6 flex flex-col gap-2">
-          {!trail.isActive ? (
+          {closure === 'whole' ? (
             <span className="inline-block self-start px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-red-600 bg-opacity-90 text-white">
               Trail Closed
             </span>
-          ) : sectionClosed ? (
+          ) : closure === 'part' ? (
             <span className="inline-block self-start px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-amber-600 bg-opacity-90 text-white">
               Section closed
             </span>
-          ) : badgeText ? (
+          ) : meta.headerSubtext ? (
             <span className="inline-block self-start px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-brand-light bg-opacity-90 text-white">
-              {badgeText}
+              {meta.headerSubtext}
             </span>
           ) : null}
           <h1 className="text-white text-3xl md:text-5xl font-extrabold drop-shadow-lg">{trail.name}</h1>
@@ -135,6 +157,8 @@ export default async function TrailPage({ params }: Props) {
           )}
         </div>
       </div>
+
+      {heroImage && meta.imageCredit && <PhotoCredit credit={meta.imageCredit} />}
 
       {/* Closures: the database's own, then NParks' notices (lib/closures.ts) */}
       <TrailClosures
@@ -176,6 +200,7 @@ export default async function TrailPage({ params }: Props) {
           ) : (
             <p className="text-sm text-gray-600">We don&apos;t have a start point for this trail yet.</p>
           )}
+          <FromTheMrt trail={trail.name} stations={mrt} updated={datasetUpdatedMonth('exits')} />
         </section>
       </div>
 
@@ -275,7 +300,10 @@ export default async function TrailPage({ params }: Props) {
                   </span>
                 ))}
               </div>
+              <NParksFacilities counts={along?.counts ?? null} updated={datasetUpdatedMonth('facilities')} />
             </section>
+
+            <HeritageTrees trees={along?.trees ?? []} updated={datasetUpdatedMonth('trees')} />
 
             {/* Nearby attractions: STB's Tourist Attractions, numbered like the map pins */}
             <NearbyAttractions
@@ -284,7 +312,7 @@ export default async function TrailPage({ params }: Props) {
               updated={datasetUpdatedMonth('attractions')}
             />
 
-            {/* Guide link: "official" only when NParks, PCN, NEA or Sentosa publish it */}
+            {/* Guide link, with who publishes it */}
             <section className="bg-white border border-gray-200 rounded-xl p-6" aria-labelledby="plan-more">
               <h2 id="plan-more" className="text-xl font-bold text-brand-dark border-b-2 border-brand-pale pb-2 mb-4">
                 <i className="fas fa-book-open mr-2" aria-hidden="true" />Plan your visit
@@ -298,7 +326,7 @@ export default async function TrailPage({ params }: Props) {
                     className="inline-flex min-h-11 items-center gap-2 px-5 py-2 rounded-[15px] bg-brand-dark text-white font-medium hover:bg-brand-mid transition-colors"
                   >
                     <i className="fas fa-external-link-alt" aria-hidden="true" />
-                    {guideLabel(meta.trailGuideUrl)}
+                    Trail guide
                     <span className="text-white/70 text-sm">· {linkSource(meta.trailGuideUrl).publisher}</span>
                     <span className="sr-only">(opens in a new tab)</span>
                   </a>
@@ -325,6 +353,11 @@ export default async function TrailPage({ params }: Props) {
                   trailName={trail.name}
                   apiKey={apiKey}
                   places={nearby.attractions.map(a => ({ name: a.name, lat: a.lat, lng: a.lng }))}
+                  mrt={mrt.map(m => ({
+                    label: `${m.station}${m.exit ? `, ${m.exit}` : ''}`,
+                    exit: { lat: m.lat, lng: m.lng },
+                    join: m.join,
+                  }))}
                 />
                 <p className="text-gray-400 text-xs mt-2">
                   <i className="fas fa-map-marker-alt mr-1" aria-hidden="true" />
@@ -342,7 +375,8 @@ export default async function TrailPage({ params }: Props) {
                 lat={mapPoint?.lat ?? null}
                 lng={mapPoint?.lng ?? null}
                 regionKey={regionKey}
-                closedReason={trail.closureReason}
+                closure={closure}
+                closureReason={trail.closureReason}
               />
             </section>
           </div>

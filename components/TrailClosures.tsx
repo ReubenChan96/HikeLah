@@ -1,5 +1,6 @@
 import type { Closure } from '@/lib/closures';
 import { closureEndText } from '@/lib/closures';
+import { linkSource } from '@/lib/usefulLinks';
 
 interface Props {
   isActive: boolean;
@@ -18,7 +19,7 @@ function dbUntilText(until: Date | null): string | null {
 /**
  * The closure box on a trail page. Shows the whole trail closed when the
  * database says so, then each section NParks lists as closed or under works,
- * each with its detour, end date and a link to NParks' notice.
+ * each with its detour, end date and a link to the publisher's notice.
  */
 export default function TrailClosures({ isActive, closureReason, closureUntil, closures }: Props) {
   // The database's own reason shows when the trail is shut, or when NParks'
@@ -62,9 +63,9 @@ export default function TrailClosures({ isActive, closureReason, closureUntil, c
                   <p>{c.what}</p>
                   {c.detour && <p className="text-sm mt-0.5">{c.detour}</p>}
                   <p className="text-sm mt-0.5">
-                    {end ? <>NParks expects this until <strong>{end}</strong>. </> : <>NParks hasn&apos;t given an end date. </>}
+                    {end ? <>Expected to last until <strong>{end}</strong>. </> : <>No end date yet. </>}
                     <a href={c.source.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
-                      See NParks&apos; notice
+                      See the {linkSource(c.source.url).publisher} notice
                     </a>
                   </p>
                 </li>

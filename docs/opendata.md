@@ -1,7 +1,8 @@
 # Open data pipeline
 
-HikeLah's map lines come from NParks open data on data.gov.sg, and the
-nearby attractions on trail pages from the Singapore Tourism Board's. This page
+HikeLah's map lines, park facilities and heritage trees come from NParks open
+data on data.gov.sg, the MRT exits from LTA's, and the nearby attractions from
+the Singapore Tourism Board's. This page
 explains how that data gets from data.gov.sg into the app, and what to do
 when it changes.
 
@@ -27,14 +28,19 @@ You can also run it by hand: **Actions → Open data refresh → Run workflow**
 
 | Key | Dataset | id | Fields used |
 | --- | --- | --- | --- |
-| `tracks` | [NParks Tracks](https://data.gov.sg/datasets/d_306cc1018cb733346681883ee6d73054/view) | `d_306cc1018cb733346681883ee6d73054` | PARK, TYPE, PARK_TYPE |
+| `tracks` | [NParks Tracks](https://data.gov.sg/datasets/d_306cc1018cb733346681883ee6d73054/view) | `d_306cc1018cb733346681883ee6d73054` | PARK, TYPE, PARK_TYPE, ALLOW_WALKING, ALLOW_WHEELING, PATH_WIDTH |
 | `loops` | [Park Connector Loop](https://data.gov.sg/datasets/d_a69ef89737379f231d2ae93fd1c5707f/view) | `d_a69ef89737379f231d2ae93fd1c5707f` | PARK, PCN_LOOP |
 | `attractions` | [Tourist Attractions](https://data.gov.sg/datasets/d_0f2f47515425404e6c9d2a040dd87354/view) | `d_0f2f47515425404e6c9d2a040dd87354` | PAGETITLE, LATITUDE, LONGTITUDE, ADDRESS, POSTALCODE, META_DESCRIPTION, OVERVIEW, OPENING_HOURS, URL_PATH, EXTERNAL_LINK |
+| `exits` | [LTA MRT Station Exit](https://data.gov.sg/datasets/d_b39d3a0871985372d7e1637193335da5/view) | `d_b39d3a0871985372d7e1637193335da5` | STATION_NA, EXIT_CODE |
+| `facilities` | [Park Facilities](https://data.gov.sg/datasets/d_14d807e20158338fd578c2913953516e/view) | `d_14d807e20158338fd578c2913953516e` | CLASS (toilets, drinking fountains, shelters and playgrounds are kept; every class's count is in the refresh PR) |
+| `trees` | [Heritage Trees](https://data.gov.sg/datasets/d_644ff187b6d14d6316f47284a4a6c81f/view) | `d_644ff187b6d14d6316f47284a4a6c81f` | NAME, DESCRIPTION ("Common name: ... Found in ..."), HT, HYPERLINK |
 
-Publishers: National Parks Board (tracks, loops) and Singapore Tourism Board
-(attractions). Licence: [Singapore Open Data
+Publishers: National Parks Board (tracks, loops, facilities, heritage trees),
+Singapore Tourism Board (attractions) and Land Transport Authority (MRT
+exits). NParks' facilities map has gaps (it shows no toilets along
+MacRitchie), so trail pages list only what it finds and never say "none". Licence: [Singapore Open Data
 Licence](https://data.gov.sg/open-data-licence); the map credit on /explore and
-the attractions credit on trail pages are generated from
+the credits on trail pages are generated from
 `opendata-sources.json`, so their dates are always right.
 
 **How a change is detected:** `GET
@@ -55,6 +61,41 @@ the git history), now in `scripts/opendata/transform.mjs`:
 | Dissolve 8,740 segments into one feature per park, which kept only the first segment's type | One feature per park **and** track type, so the map colours stay right |
 | Export at full precision with a zero height (6.5 MB) | Drop height, round to about 1 m, simplify within 3 m (about 1.5 MB) |
 | Park names in capitals ("ADAM PC") | Title case with PC and PK spelled out ("Adam Park Connector") |
+
+## NParks path flags
+
+NParks draws its paths for maintenance as well as for visitors, and flags
+each one. The build keeps three flags on every line group of
+`merged-NParks-tracks.geojson`, and drops nothing:
+
+| Property | From | Meaning |
+| --- | --- | --- |
+| `walk` | `ALLOW_WALKING` | false when NParks closes the path to walkers |
+| `wheel` | `ALLOW_WHEELING` | true when NParks marks it fit for wheelchairs and prams |
+| `width` | `PATH_WIDTH` | NParks' width band in metres, such as `<2.5` |
+
+Each is null (or empty, for width) when NParks didn't record it, so an older
+download still builds.
+
+**Closed to walkers.** In the Aug 2025 data NParks marks 24.7 km closed to
+walkers, nearly all of it mountain-bike trails (Chestnut, Pulau Ubin West,
+Bukit Timah, Kent Ridge). Some may still be walkable in practice, so they stay
+on the map, drawn as *Bike only (NParks)* in grey (`displayType()` in
+`lib/trailLines.ts`), and the route network (`lib/routeGraph.ts`) gives them
+the same cost as a bridge, so routes only use one when nothing else gets
+through.
+
+Every rebuild reports, in the pull request and under `datasets.tracks.report`
+in `public/data/opendata-sources.json`, the km by track type, the km fit for
+wheels, and the metres closed to walkers in each park
+(`scripts/opendata/trackReport.mjs`). The git history of that file shows how
+NParks' flags change from one release to the next.
+
+**Tried and dropped (Dec 2026):** removing lines under 1 m (2,056 lines,
+1 km) and stray scraps under 50 m (under 1 km). They look like noise, but the
+route network joins and bridges across them, and without them the Bedok
+Reservoir loop route came out 1.7 times its length. Fix the network's joins
+before trying again.
 
 **Attractions** (new in Dec 2026, `buildAttractions()`): STB's file is a 2018
 export of its website, so the build turns page titles into place names,
@@ -97,9 +138,9 @@ until the table is updated.
 ## What this pipeline doesn't do (yet)
 
 - The 25 trails in the database, their facilities and the photos in
-  `trail-metadata.json` are curated by hand, not open data. Linking each trail
-  to its NParks lines, and moving geometry into the database, are listed in
-  `docs/database.md`. When that happens, the build would produce a migration
+  `trail-metadata.json` are curated by hand, not open data. `lib/trailTracks.ts`
+  links each trail to its NParks lines by park name; moving that geometry into
+  the database is listed in `docs/database.md`. When that happens, the build would produce a migration
   for review here; it would still never write to the live database itself.
 - `park-connector-loops.geojson` is built but not drawn on the map yet.
 - data.gov.sg isn't reachable from Claude's cloud sandbox. To build a new

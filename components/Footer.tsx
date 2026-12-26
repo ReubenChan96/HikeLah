@@ -4,6 +4,7 @@ const links = [
   { href: '/explore', label: 'Explore trails' },
   { href: '/useful-links', label: 'Useful links' },
   { href: '/about-me', label: 'About' },
+  { href: '/about-me#measuring', label: 'What we measure' },
 ];
 
 export default function Footer() {
@@ -28,7 +29,11 @@ export default function Footer() {
         </nav>
       </div>
       <p className="container mx-auto px-4 pb-6 text-xs text-ink/50">
-        Trail details are a guide. Check NParks for closures before you go.
+        Hikelah is an independent community project, not a government service. Trail details are a guide, so{' '}
+        <Link href="/useful-links#before-you-go" className="underline hover:text-brand-dark">
+          check for closures
+        </Link>{' '}
+        before you go.
       </p>
     </footer>
   );

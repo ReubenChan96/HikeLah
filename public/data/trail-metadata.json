@@ -2,7 +2,7 @@
   "Punggol Promenade Nature Walk": {
     "imageUrl": "/assets/img/punggol-promenade.jpeg",
     "trailGuideUrl": "https://pcn.nparks.gov.sg/explore-park-connectors/punggol-promenade-nature-walk/",
-    "headerSubtext": "Partially Closed",
+    "headerSubtext": "",
     "distanceText": "2.5km | Est. 1h 00min",
     "extraPills": ["Family-friendly", "Bike-friendly"]
   },
@@ -72,82 +72,93 @@
   "Southern Ridges": {
     "imageUrl": "/assets/img/southern-ridges.webp",
     "trailGuideUrl": "https://www.nparks.gov.sg/docs/default-source/parks-docs/shared/hortpark-southern-ridges-diy-walk.pdf",
-    "headerSubtext": "Partially Closed",
+    "headerSubtext": "",
     "distanceText": "10km | Est. 3h 30min",
     "extraPills": ["Family-friendly"]
   },
   "Bukit Timah Nature Reserve": {
-    "imageUrl": "",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/A_hike_to_the_Bukit_Timah_Summit_%282025%29_-_img_09.jpg/1280px-A_hike_to_the_Bukit_Timah_Summit_%282025%29_-_img_09.jpg",
+    "imageCredit": {"author": "Chainwit.", "license": "CC BY 4.0", "licenseUrl": "https://creativecommons.org/licenses/by/4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:A_hike_to_the_Bukit_Timah_Summit_%282025%29_-_img_09.jpg", "taken": "2025-03"},
     "trailGuideUrl": "https://www.nparks.gov.sg/visit/parks/bukit-timah-nature-reserve/activities/hiking-and-nature-walks",
     "headerSubtext": "Recommended by Hikelah",
     "distanceText": "2.5km | Est. 1h 30min",
     "extraPills": []
   },
   "MacRitchie Reservoir Trail": {
-    "imageUrl": "",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/MacRitchie_Reservoir_08-08-2025%2844%29.jpg/1280px-MacRitchie_Reservoir_08-08-2025%2844%29.jpg",
+    "imageCredit": {"author": "LN9267", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:MacRitchie_Reservoir_08-08-2025%2844%29.jpg", "taken": "2025-08"},
     "trailGuideUrl": "https://www.nparks.gov.sg/visit/parks/central-catchment-nature-reserve/activities/hiking-nature-walk",
     "headerSubtext": "Recommended by Hikelah",
     "distanceText": "7km | Est. 3h 00min",
     "extraPills": []
   },
   "Labrador Nature Park": {
-    "imageUrl": "",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Labrador_Nature_Reserve_12-11-2023%2821%29.jpg/1280px-Labrador_Nature_Reserve_12-11-2023%2821%29.jpg",
+    "imageCredit": {"author": "LN9267", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Labrador_Nature_Reserve_12-11-2023%2821%29.jpg", "taken": "2023-11"},
     "trailGuideUrl": "https://www.nparks.gov.sg/visit/parks/park-detail/labrador-nature-reserve/",
     "headerSubtext": "",
     "distanceText": "3km | Est. 1h 30min",
     "extraPills": ["Family-friendly", "Wheelchair-friendly"]
   },
   "Sungei Buloh Wetland Reserve": {
-    "imageUrl": "",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Sungei_Buloh_Wetland_Reserve_09-08-2025%2810%29.jpg/1280px-Sungei_Buloh_Wetland_Reserve_09-08-2025%2810%29.jpg",
+    "imageCredit": {"author": "LN9267", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sungei_Buloh_Wetland_Reserve_09-08-2025%2810%29.jpg", "taken": "2025-08"},
     "trailGuideUrl": "https://www.nparks.gov.sg/visit/parks/sungei-buloh-wetland-reserve/activities/nature-walks-tours",
     "headerSubtext": "Recommended by Hikelah",
     "distanceText": "3km | Est. 1h 30min",
     "extraPills": ["Family-friendly", "Wheelchair-friendly"]
   },
   "Chestnut Nature Park": {
-    "imageUrl": "",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Sign_at_Chestnut_Nature_Park.jpg/1280px-Sign_at_Chestnut_Nature_Park.jpg",
+    "imageCredit": {"author": "RectorRocks", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sign_at_Chestnut_Nature_Park.jpg", "taken": "2018-02"},
     "trailGuideUrl": "https://www.nparks.gov.sg/visit/parks/park-detail/chestnut-nature-park",
     "headerSubtext": "",
     "distanceText": "5km | Est. 2h 00min",
     "extraPills": []
   },
   "East Coast Park": {
-    "imageUrl": "",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Beach_at_East_Coast_Park_Singapore.jpg/1280px-Beach_at_East_Coast_Park_Singapore.jpg",
+    "imageCredit": {"author": "AnamikaWrites", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Beach_at_East_Coast_Park_Singapore.jpg", "taken": "2023-08"},
     "trailGuideUrl": "https://www.nparks.gov.sg/visit/parks/park-detail/east-coast-park",
     "headerSubtext": "",
     "distanceText": "13km | Est. 3h 00min",
     "extraPills": ["Family-friendly", "Bike-friendly", "Dog-friendly"]
   },
   "Bedok Reservoir Park": {
-    "imageUrl": "",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Well-shaded_dirt_path_on_the_north-western_shore_of_Bedok_Reservoir.jpg/1280px-Well-shaded_dirt_path_on_the_north-western_shore_of_Bedok_Reservoir.jpg",
+    "imageCredit": {"author": "Wzhkevin", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Well-shaded_dirt_path_on_the_north-western_shore_of_Bedok_Reservoir.jpg", "taken": "2021-10"},
     "trailGuideUrl": "https://www.nparks.gov.sg/visit/parks/park-detail/bedok-reservoir-park/",
     "headerSubtext": "",
     "distanceText": "4.3km | Est. 1h 15min",
     "extraPills": ["Family-friendly"]
   },
   "Kent Ridge Park": {
-    "imageUrl": "",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Kent_Ridge_Park_Canopy_Walk_Singapore.jpg/1280px-Kent_Ridge_Park_Canopy_Walk_Singapore.jpg",
+    "imageCredit": {"author": "kallerna", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kent_Ridge_Park_Canopy_Walk_Singapore.jpg", "taken": "2026-01"},
     "trailGuideUrl": "https://www.nparks.gov.sg/visit/parks/park-detail/kent-ridge-park/",
     "headerSubtext": "",
     "distanceText": "3km | Est. 1h 30min",
     "extraPills": []
   },
   "Coast to Coast Trail": {
-    "imageUrl": "",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Jurong_Lake_Gardens_10-11-2023%2817%29.jpg/1280px-Jurong_Lake_Gardens_10-11-2023%2817%29.jpg",
+    "imageCredit": {"author": "LN9267", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jurong_Lake_Gardens_10-11-2023%2817%29.jpg", "taken": "2023-11"},
     "trailGuideUrl": "https://pcn.nparks.gov.sg/our-pcn/c2c/",
     "headerSubtext": "",
     "distanceText": "36km | Est. 10h 00min",
     "extraPills": ["Bike-friendly"]
   },
   "Sentosa Nature Trails": {
-    "imageUrl": "",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Fort_Siloso_trail_%28164440%29.jpg/1280px-Fort_Siloso_trail_%28164440%29.jpg",
+    "imageCredit": {"author": "Moheen Reeyad", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Fort_Siloso_trail_%28164440%29.jpg", "taken": "2023-08"},
     "trailGuideUrl": "https://www.sentosa.com.sg/en/get-inspired/sentosa-guides/sentosa-nature-trails/",
     "headerSubtext": "",
     "distanceText": "4.5km | Est. 1h 30min",
     "extraPills": ["Family-friendly"]
   },
   "Changi Beach Park": {
-    "imageUrl": "",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Changi_Beach_Park_16-05-2024%283%29.jpg/1280px-Changi_Beach_Park_16-05-2024%283%29.jpg",
+    "imageCredit": {"author": "LN9267", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Changi_Beach_Park_16-05-2024%283%29.jpg", "taken": "2024-05"},
     "trailGuideUrl": "https://www.nparks.gov.sg/visit/parks/park-detail/changi-beach-park/",
     "headerSubtext": "",
     "distanceText": "3.5km | Est. 1h 00min",
@@ -161,14 +172,16 @@
     "extraPills": ["Dog-friendly", "Family-friendly"]
   },
   "Bishan-Ang Mo Kio Park": {
-    "imageUrl": "",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Bishan-AMK_park_-_54384018810.jpg/1280px-Bishan-AMK_park_-_54384018810.jpg",
+    "imageCredit": {"author": "GeorgeTan#5 signs off", "license": "CC0", "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bishan-AMK_park_-_54384018810.jpg", "taken": "2025-02"},
     "trailGuideUrl": "https://www.nparks.gov.sg/visit/parks/park-detail/bishan-ang-mo-kio-park",
     "headerSubtext": "",
     "distanceText": "5km | Est. 1h 30min",
     "extraPills": ["Family-friendly", "Dog-friendly"]
   },
   "Kranji Marshes": {
-    "imageUrl": "",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Kranji_marshes_06.jpg/1280px-Kranji_marshes_06.jpg",
+    "imageCredit": {"author": "Honymand", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kranji_marshes_06.jpg", "taken": "2018-02"},
     "trailGuideUrl": "https://www.nparks.gov.sg/visit/parks/park-detail/kranji-marshes",
     "headerSubtext": "Recommended by Hikelah",
     "distanceText": "2km | Est. 1h 30min",

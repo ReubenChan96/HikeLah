@@ -46,6 +46,18 @@ jobs:
         if: steps.check.outputs.changed == 'true' || inputs.force
         run: npm run data:build -- --summary "$RUNNER_TEMP/summary.md"
 
+      # Keeps the rebuilt files for a week, so a failed refresh can be
+      # inspected without rerunning the download.
+      - name: Keep the rebuilt files
+        if: always() && (steps.check.outputs.changed == 'true' || inputs.force)
+        uses: actions/upload-artifact@v4
+        with:
+          name: opendata-build
+          path: |
+            public/data/
+            ${{ runner.temp }}/summary.md
+          retention-days: 7
+
       # Pull requests opened by this workflow don't start the CI workflow,
       # so the same checks run here before the pull request is opened.
       - name: Lint, typecheck and test

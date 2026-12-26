@@ -5,13 +5,16 @@ import { trailMetadata } from '@/lib/trailMetadata';
 import { countTrailFacts, pickFamilyTrails, type TrailFacts } from '@/lib/familyTrails';
 import type { Trail } from '@/types/trail';
 import TrailLineHero from '@/components/TrailLineHero';
+import JsonLd from '@/components/JsonLd';
+import { SITE_DESCRIPTION } from '@/lib/site';
+import { websiteJsonLd } from '@/lib/structuredData';
 import FamilyTrailCard from '@/components/FamilyTrailCard';
 
 
 export const metadata: Metadata = {
-  title: 'Hikelah! Easy Singapore trails for families',
-  description:
-    'Find easy Singapore walks the whole family can finish, with toilets, shelters and the nearest MRT marked before you go.',
+  title: { absolute: 'Hikelah! Easy Singapore trails for families' },
+  description: SITE_DESCRIPTION,
+  alternates: { canonical: '/' },
 };
 
 // Rebuild the page at most once an hour; the trail list changes rarely.
@@ -140,8 +143,8 @@ export default async function HomePage() {
           <div>
             <h2 className="font-display text-3xl font-bold text-brand-deep">Want to go further?</h2>
             <p className="mt-2 max-w-lg text-ink/85">
-              See the whole NParks trail and park connector network on one map, or dig into guides from NParks and
-              others.
+              See trails, park paths and park connectors from across the island on one map, or browse the pages we
+              check before a walk.
             </p>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row">
@@ -160,6 +163,7 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+      <JsonLd data={websiteJsonLd()} />
     </div>
   );
 }
