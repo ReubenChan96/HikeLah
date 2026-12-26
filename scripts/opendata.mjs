@@ -15,6 +15,7 @@ import { createHash } from 'node:crypto';
 import { appendFile, readFile, writeFile } from 'node:fs/promises';
 import { DATASETS, OUTPUTS } from './opendata/datasets.mjs';
 import { downloadDataset, fetchMetadata } from './opendata/datagovsg.mjs';
+import { trackReport } from './opendata/trackReport.mjs';
 import {
   buildAttractions, buildLoops, buildTracks, diffCollections, diffPoints, summaryMarkdown,
   unknownTypes, validateCollection,
@@ -83,6 +84,10 @@ async function build() {
     };
   }
 
+  // NParks' walking and wheelchair flags, for the pull request and
+  // opendata-sources.json (docs/opendata.md).
+  const trackFlags = trackReport(raw.tracks.features);
+  sources.datasets.tracks.report = trackFlags;
   const built = {
     tracks: buildTracks(raw.tracks, raw.loops),
     loops: buildLoops(raw.loops),
@@ -107,7 +112,7 @@ async function build() {
   }
   await writeFile(path(OUTPUTS.sources), `${JSON.stringify(sources, null, 2)}\n`);
 
-  const summary = summaryMarkdown({ sources: Object.values(sources.datasets), diffs, warnings });
+  const summary = summaryMarkdown({ sources: Object.values(sources.datasets), diffs, warnings, trackFlags });
   for (const s of option('summary')) await writeFile(s, `${summary}\n`);
   console.log(summary);
 }
