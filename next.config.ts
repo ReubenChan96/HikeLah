@@ -59,6 +59,12 @@ const nextConfig: NextConfig = {
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
         ],
       },
+      {
+        // Photos and map data in public/ change rarely but keep their names, so
+        // cache for a day and refresh in the background for a week after.
+        source: '/:dir(assets|data)/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }],
+      },
     ];
   },
 };
