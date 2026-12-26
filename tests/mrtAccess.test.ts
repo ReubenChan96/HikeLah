@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  connectedParts, directionTo, exitsFrom, formatMetres, mainWalk, mrtAccess, nearestJoin, walkMinutes, type MrtExit,
+  connectedParts, exitsFrom, formatMetres, mainWalk, mrtAccess, nearestJoin, walkMinutes, type MrtExit,
 } from '@/lib/mrtAccess';
 import { walkingUrl } from '@/lib/trailNavigation';
 import { buildExits, diffExits, exitLabel, stationName, unknownStationCodes } from '../scripts/opendata/transform.mjs';
@@ -95,29 +95,38 @@ describe('the main walk', () => {
   });
 });
 
-describe('where the walk joins the trail', () => {
-  const pin = { lng: BASE[0], lat: BASE[1] };
+describe('walking to a park entrance', () => {
   const line = [[at(0, 0), at(2000, 0)]];
+  const gate = (east: number, north: number) => { const [lng, lat] = at(east, north); return { lng, lat }; };
 
-  it('says when the walk joins near the map pin', () => {
-    const [result] = mrtAccess([exit('Near MRT Station', 'Exit A', 100, 200)], { lines: line, pin });
-    expect(result.fromPin).toEqual({ metres: 100, direction: 'east', near: true });
+  it('leads to an entrance on the trail when it is only a little further than the path', () => {
+    const [result] = mrtAccess([exit('Near MRT Station', 'Exit A', 500, 200)], { lines: line, pin: null, entrances: [gate(700, 10)] });
+    expect(result.via).toBe('entrance');
+    expect(result.metres).toBe(276); // to the gate (200 m east, 190 m south), not the 200 m to the path
+    expect(result.join.lng).toBeCloseTo(at(700, 10)[0], 5);
   });
 
-  it('says how far and which way the walk joins from the pin, at the trail edge', () => {
-    const [result] = mrtAccess([exit('Far End MRT Station', 'Exit B', 1800, 200)], { lines: line, pin });
-    expect(result.fromPin).toEqual({ metres: 1800, direction: 'east', near: false });
+  it('picks the nearest of several entrances', () => {
+    const [result] = mrtAccess([exit('Near MRT Station', 'Exit A', 500, 200)], {
+      lines: line, pin: null, entrances: [gate(800, 0), gate(600, 0)],
+    });
+    expect(result.join.lng).toBeCloseTo(at(600, 0)[0], 5);
   });
 
-  it('gives nothing about the pin when the trail has none', () => {
+  it('joins the path when the nearest entrance is a long way round', () => {
+    const [result] = mrtAccess([exit('Far End MRT Station', 'Exit B', 1800, 200)], { lines: line, pin: null, entrances: [gate(100, 0)] });
+    expect(result.via).toBe('path');
+    expect(result.metres).toBe(200);
+  });
+
+  it('ignores entrances that are not on the trail', () => {
+    const [result] = mrtAccess([exit('Near MRT Station', 'Exit A', 500, 200)], { lines: line, pin: null, entrances: [gate(500, 150)] });
+    expect(result.via).toBe('path');
+  });
+
+  it('joins the path on a trail with no entrances mapped', () => {
     const [result] = mrtAccess([exit('Bishan MRT Station', 'Exit A', 100, 200)], { lines: line, pin: null });
-    expect(result.fromPin).toBeNull();
-  });
-
-  it('names compass directions', () => {
-    expect(directionTo(at(0, 0), at(0, 100))).toBe('north');
-    expect(directionTo(at(0, 0), at(-100, -100))).toBe('south-west');
-    expect(directionTo(at(0, 0), at(100, 10))).toBe('east');
+    expect(result.via).toBe('path');
   });
 });
 
@@ -187,5 +196,12 @@ describe('buildExits (LTA MRT Station Exit)', () => {
   it('reports added and removed exits for the pull request', () => {
     const fewer = { ...built, features: built.features.slice(1) };
     expect(diffExits(fewer, built)).toMatchObject({ added: ['Bishan MRT Station Exit A'], removed: [], unit: 'Exits' });
+  });
+});
+
+describe('Kent Ridge Park pin', () => {
+  it('sits on the park, not by the hospital to the west', async () => {
+    const { trailPin } = await import('@/lib/trailNavigation');
+    expect(trailPin('Kent Ridge Park', { lat: 1.2895, lng: 103.7827 })).toEqual({ lat: 1.28858, lng: 103.78688 });
   });
 });
