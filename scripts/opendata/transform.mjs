@@ -345,10 +345,44 @@ export function buildAttractions(raw, { drop = DROP, rename = RENAME } = {}) {
   return { type: 'FeatureCollection', features };
 }
 
-/** "BISHAN MRT STATION" -> "Bishan MRT Station"; keeps MRT and LRT in capitals. */
-export function stationName(raw) {
+/**
+ * LTA names some newer stations only by code. These are the ones in its Dec
+ * 2026 data, checked against LTA's opening announcements (all open by
+ * 26 Dec 2026). A code not listed here builds as "XX99 station" and is
+ * flagged in the pull request, so add it here.
+ */
+export const STATION_CODES = {
+  CC9: 'Paya Lebar MRT Station',
+  CC30: 'Keppel MRT Station',
+  CC31: 'Cantonment MRT Station',
+  CC32: 'Prince Edward Road MRT Station',
+  DT4: 'Hume MRT Station',
+  DT18: 'Telok Ayer MRT Station',
+  DT36: 'Xilin MRT Station',
+  DT37: 'Sungei Bedok MRT Station',
+  TE30: 'Bedok South MRT Station',
+  TE31: 'Sungei Bedok MRT Station',
+  NE18: 'Punggol Coast MRT Station',
+};
+
+const STATION_CODE = /^[A-Z]{2}\d{1,2}$/;
+
+/** "BISHAN MRT STATION" -> "Bishan MRT Station"; "DT4" -> "Hume MRT Station". Keeps MRT and LRT in capitals. */
+export function stationName(raw, codes = STATION_CODES) {
+  const text = plainText(raw).toUpperCase();
+  // "DT37 / TE31": an interchange named by both codes.
+  const parts = text.split('/').map(p => p.trim()).filter(Boolean);
+  if (parts.length && parts.every(p => STATION_CODE.test(p))) {
+    const known = parts.map(p => codes[p]).find(Boolean);
+    return known ?? `${parts.join(' / ')} station`;
+  }
   return plainText(raw).toLowerCase().replace(/\b\w/g, c => c.toUpperCase())
     .replace(/\b(Mrt|Lrt)\b/g, m => m.toUpperCase());
+}
+
+/** Stations still named by an unknown code after a build, for the pull request's Check these. */
+export function unknownStationCodes(exits) {
+  return [...new Set(exits.features.map(f => f.properties.station).filter(s => / station$/.test(s)))].sort();
 }
 
 /** "A" or "EXIT A" -> "Exit A". */

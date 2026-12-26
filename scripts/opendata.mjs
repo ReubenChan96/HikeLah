@@ -19,7 +19,7 @@ import { downloadDataset, fetchMetadata } from './opendata/datagovsg.mjs';
 import { trackReport } from './opendata/trackReport.mjs';
 import {
   buildAttractions, buildExits, buildLoops, buildTracks, diffCollections, diffPoints, summaryMarkdown,
-  unknownTypes, validateCollection, diffExits,
+  unknownTypes, validateCollection, diffExits, unknownStationCodes,
 } from './opendata/transform.mjs';
 
 const root = new URL('../', import.meta.url);
@@ -108,8 +108,12 @@ async function build() {
       throw new Error(`${label}: ${d.linesAfter} lines, down from ${d.linesBefore}. Check the source, then rerun with --allow-shrink.`);
     }
   }
-  const warnings = unknownTypes(built.tracks).map(t =>
-    `New track type "${t}" has no colour in lib/trailLines.ts, so it shows grey on the map.`);
+  const warnings = [
+    ...unknownTypes(built.tracks).map(t =>
+      `New track type "${t}" has no colour in lib/trailLines.ts, so it shows grey on the map.`),
+    ...unknownStationCodes(built.exits).map(s =>
+      `LTA names a station only by its code, "${s}". Add its name to STATION_CODES in scripts/opendata/transform.mjs.`),
+  ];
 
   for (const key of ['tracks', 'loops', 'attractions', 'exits']) {
     await writeFile(path(OUTPUTS[key]), JSON.stringify(built[key]));

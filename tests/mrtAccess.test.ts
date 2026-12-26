@@ -3,7 +3,7 @@ import {
   exitsFrom, formatMetres, mrtAccess, nearestJoin, walkMinutes, type MrtExit,
 } from '@/lib/mrtAccess';
 import { walkingUrl } from '@/lib/trailNavigation';
-import { buildExits, diffExits, exitLabel, stationName } from '../scripts/opendata/transform.mjs';
+import { buildExits, diffExits, exitLabel, stationName, unknownStationCodes } from '../scripts/opendata/transform.mjs';
 import type { Position } from '@/lib/geo';
 
 const M = 1 / 111_320; // one metre in degrees
@@ -111,6 +111,17 @@ describe('buildExits (LTA MRT Station Exit)', () => {
   it('tidies names and codes', () => {
     expect(stationName('  DHOBY GHAUT MRT STATION ')).toBe('Dhoby Ghaut MRT Station');
     expect(exitLabel('EXIT C')).toBe('Exit C');
+  });
+
+  it('names stations LTA lists only by code, and flags codes it does not know', () => {
+    expect(stationName('DT4')).toBe('Hume MRT Station');
+    expect(stationName('DT37 / TE31')).toBe('Sungei Bedok MRT Station');
+    expect(stationName('XX99')).toBe('XX99 station');
+    const odd = buildExits({ type: 'FeatureCollection', features: [
+      { type: 'Feature', properties: { STATION_NA: 'XX99', EXIT_CODE: '1' }, geometry: { type: 'Point', coordinates: [103.8, 1.3] } },
+      { type: 'Feature', properties: { STATION_NA: 'NE18', EXIT_CODE: '1' }, geometry: { type: 'Point', coordinates: [103.9, 1.4] } },
+    ] });
+    expect(unknownStationCodes(odd)).toEqual(['XX99 station']);
     expect(exitLabel('')).toBe('');
   });
 
