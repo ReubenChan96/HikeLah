@@ -45,7 +45,7 @@ export const NATURE_NOTES: Record<string, NatureNote> = {
       { name: 'Banded Woodpecker', line: 'Listen for tapping on tree trunks, then look up to find it.' },
       { name: 'Tembusu', line: 'A big tree with dark brown bark full of deep cracks.' },
     ],
-    tip: 'Monkeys link plastic bags with food, so carry snacks in a closed backpack.',
+    tip: 'Monkeys know that plastic bags often hold food, so carry snacks in a closed backpack.',
     sources: [{ label: 'Hello MacRitchie', url: 'https://www.nparks.gov.sg/publications-resources/articles/hello-macritchie' }],
   },
   'TreeTop Walk (From Windsor Nature Park)': {
@@ -88,7 +88,7 @@ export const NATURE_NOTES: Record<string, NatureNote> = {
   },
   'Coney Island Park': {
     spots: [
-      { name: 'Giant mudskipper', line: 'A fish that walks on mud with its fins. Look in the mangroves at low tide.' },
+      { name: 'Giant mudskipper', line: 'A fish that walks on mud with its fins. Look from the path into the mangroves at low tide.' },
       { name: 'Common Flameback', line: 'A woodpecker with a bright red crest and a golden back.' },
       { name: 'Tree-climbing crabs', line: 'Small crabs that climb up mangrove trees.' },
     ],
@@ -120,8 +120,8 @@ export const NATURE_NOTES: Record<string, NatureNote> = {
   },
   'Chestnut Nature Park': {
     spots: [
-      { name: 'Straw-headed Bulbul', line: 'A rare songbird with a golden head. Listen for its loud, bubbly song.' },
-      { name: 'Brown-chested Jungle Flycatcher', line: 'Another rare forest bird that visits the park. Walk quietly to spot one.' },
+      { name: 'Brown-chested Jungle Flycatcher', line: 'A rare forest bird that visits the park. Walk quietly to spot one.' },
+      { name: 'Singapore Walking-stick Palm', line: 'A slender forest palm named after Singapore.' },
     ],
     tip: 'Pets aren\'t allowed here, to keep its animals safe.',
     sources: [park('chestnut-nature-park', 'Chestnut Nature Park')],
@@ -136,11 +136,11 @@ export const NATURE_NOTES: Record<string, NatureNote> = {
   },
   'East Coast Park': {
     spots: [
-      { name: 'Hermit crabs', line: 'At low tide, look for little crabs carrying shells on their backs.' },
+      { name: 'Hermit crabs', line: 'At low tide, with a grown-up close by, look for little crabs carrying shells.' },
       { name: 'Sea stars', line: 'Hiding in the seagrass when the tide goes out.' },
       { name: 'Casuarina', line: 'Tall seaside trees with needle-like leaves that rustle in the wind.' },
     ],
-    tip: 'Look, don\'t touch: leave sea creatures where you find them.',
+    tip: 'Stay close to your grown-up on the shore, and leave sea creatures where you find them.',
     sources: [park('east-coast-park', 'East Coast Park')],
   },
   'Bishan-Ang Mo Kio Park': {
@@ -164,7 +164,7 @@ export const NATURE_NOTES: Record<string, NatureNote> = {
       { name: 'Casuarina avenue', line: 'A row of tall seaside trees between car parks 6 and 7.' },
       { name: 'Bulbuls', line: 'Small songbirds that come to eat the fruit of the Kicar tree.' },
     ],
-    tip: 'Wear covered shoes on the shore: there are sharp rocks and spiny animals.',
+    tip: 'Stay close to your grown-up on the shore, and wear covered shoes: there are sharp rocks and spiny animals.',
     sources: [park('changi-beach-park', 'Changi Beach Park')],
   },
   'Bukit Gombak Park': {
@@ -178,7 +178,6 @@ export const NATURE_NOTES: Record<string, NatureNote> = {
     spots: [
       { name: 'Greater Racket-tailed Drongo', line: 'A shiny black bird with two long tail feathers that end in little paddles.' },
       { name: 'Common Birdwing', line: 'A big butterfly with black and golden-yellow wings.' },
-      { name: 'Straw-headed Bulbul', line: 'A rare songbird with a golden head and a loud, bubbly song.' },
     ],
     sources: [{ label: 'Rail Corridor biodiversity', url: 'https://railcorridor.nparks.gov.sg/biodiversity/' }],
   },
