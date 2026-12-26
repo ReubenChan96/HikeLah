@@ -9,6 +9,7 @@ import { trailPin } from '@/lib/trailNavigation';
 import { haversineKm } from '@/lib/weather';
 import { LIST_STOPS, MAP_STRIP_PX, shownHeight, TRAIL_STOPS, type SheetSnap } from '@/lib/sheet';
 import { isAtStart } from '@/lib/trailWalk';
+import { track } from '@/lib/analytics';
 import MapKey from '@/components/MapKey';
 import BottomSheet from './BottomSheet';
 import ExploreMap, { type MapInsets } from './ExploreMap';
@@ -162,7 +163,9 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
   const arrived = isAtStart(here ?? userLocation, startPoint);
 
   function toggleFilter(value: string) {
-    setFilters(current => (current.includes(value) ? current.filter(f => f !== value) : [...current, value]));
+    const next = filters.includes(value) ? filters.filter(f => f !== value) : [...filters, value];
+    setFilters(next);
+    if (next.length > 0) track('trails_filtered', { filters: next, results: filterTrails(trails, next).length });
   }
 
   function locate() {

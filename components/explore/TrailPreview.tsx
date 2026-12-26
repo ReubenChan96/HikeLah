@@ -1,5 +1,7 @@
 import Link from 'next/link';
+import DirectionsLink from '@/components/DirectionsLink';
 import LineIcon, { type IconName } from '@/components/LineIcon';
+import TrackTrailOpened from '@/components/TrackTrailOpened';
 import type { RouteSummary } from '@/lib/buildRoutes';
 import type { ExploreTrail } from '@/lib/explore';
 import { walkStops, walkSummary, type WalkStop } from '@/lib/trailWalk';
@@ -28,7 +30,7 @@ interface TrailPreviewProps {
 
 /** One trail in the Explore panel: photo, figures, closures, the walk stop by stop and what's along it. */
 export default function TrailPreview({ trail, away, route, onBack }: TrailPreviewProps) {
-  const { share, copied } = useShare();
+  const { share, copied } = useShare(trail.name);
   const stats = [
     { label: 'Full trail', value: trail.distance },
     { label: 'Time', value: trail.duration },
@@ -38,6 +40,7 @@ export default function TrailPreview({ trail, away, route, onBack }: TrailPrevie
 
   return (
     <article className="text-[17px] leading-[25px] text-ink">
+      <TrackTrailOpened trail={trail.name} />
       <header className={`relative overflow-hidden bg-brand-deep text-brand-bg ${trail.image ? 'h-[190px] lg:h-[236px]' : 'pt-20'}`}>
         {trail.image && (
           <>
@@ -81,7 +84,7 @@ export default function TrailPreview({ trail, away, route, onBack }: TrailPrevie
             ))}
           </dl>
         )}
-        {away && <p className="mt-1 text-[15px] text-[#56614A]">{away} from you</p>}
+        {away && <p className="mt-1 text-[15px] text-[#56614A] ph-no-capture">{away} from you</p>}
 
         <Closures trail={trail} />
 
@@ -100,15 +103,15 @@ export default function TrailPreview({ trail, away, route, onBack }: TrailPrevie
             )}
             {googleRoute && (
               <>
-                <a
+                <DirectionsLink
+                  trail={trail.name}
+                  to="route"
                   href={googleRoute.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
                   className="mt-3 inline-flex min-h-11 items-center font-semibold text-brand-dark underline underline-offset-[6px]"
                 >
                   {googleRoute.label} in Google Maps
                   <span className="sr-only"> (opens in a new tab)</span>
-                </a>
+                </DirectionsLink>
                 <p className="text-sm text-[#56614A]">
                   Google picks the paths between the stops, so follow the trail signs on the ground.
                 </p>

@@ -2,27 +2,5 @@
   "framework": "nextjs",
   "regions": [
     "sin1"
-  ],
-  "ci": {
-    "bootstrapping": {
-      "installEnv": {}
-    },
-    "tasks": [
-      {
-        "name": "build",
-        "env": {
-          "DATABASE_URL": {
-            "constant": {
-              "value": "postgresql://ci:ci@localhost:5432/ci"
-            }
-          },
-          "NEXT_TELEMETRY_DISABLED": {
-            "constant": {
-              "value": "1"
-            }
-          }
-        }
-      }
-    ]
-  }
+  ]
 }

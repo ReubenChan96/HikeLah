@@ -1,3 +1,4 @@
+import DirectionsLink from '@/components/DirectionsLink';
 import LineIcon from '@/components/LineIcon';
 import type { RouteSummary } from '@/lib/buildRoutes';
 import type { ExploreTrail } from '@/lib/explore';
@@ -30,8 +31,9 @@ export default function TrailDirections({ trail, route, arrived }: TrailDirectio
   const title = walk ? "You're at the start" : `Start at ${navigation.startName ?? 'the pin on the map'}`;
   const detail = walk ? walkAhead(route) : trail.nearestMRT && `Nearest MRT: ${trail.nearestMRT.replace(/ MRT( station)?$/i, '')}`;
 
+  // ph-no-capture: "Start walking" only shows at the start, so counting its text would say where someone is.
   return (
-    <div className="bg-brand-deep px-6 pb-[max(14px,env(safe-area-inset-bottom))] pt-4 text-[17px] leading-[25px] text-brand-bg">
+    <div className="ph-no-capture bg-brand-deep px-6 pb-[max(14px,env(safe-area-inset-bottom))] pt-4 text-[17px] leading-[25px] text-brand-bg">
       <div className="flex items-center gap-3.5" aria-live="polite">
         <LineIcon name="pin" size={28} strokeWidth={1.6} className="text-sun" />
         <div className="min-w-0">
@@ -39,15 +41,15 @@ export default function TrailDirections({ trail, route, arrived }: TrailDirectio
           {detail && <p className="text-[15px] leading-[21px] text-[#DDE3C8]">{detail}</p>}
         </div>
       </div>
-      <a
+      <DirectionsLink
+        trail={trail.name}
+        to={walk ? 'route' : 'start'}
         href={walk ? walk.url : navigation.directionsUrl}
-        target="_blank"
-        rel="noopener noreferrer"
         className="mt-3.5 flex min-h-14 items-center justify-center rounded-full bg-sun text-lg font-semibold text-brand-deep hover:bg-sun-light focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-sun"
       >
         {walk ? 'Start walking' : 'Get directions'}
         <span className="sr-only"> (new tab)</span>
-      </a>
+      </DirectionsLink>
       <p className="mt-2 text-center text-sm leading-5 text-[#DDE3C8]">Opens in Google Maps</p>
     </div>
   );
