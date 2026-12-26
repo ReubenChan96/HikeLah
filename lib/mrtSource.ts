@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { LatLng } from '@/lib/geo';
-import { loadTrailLines } from '@/lib/attractionSource';
+import { loadWalkableTrailLines } from '@/lib/attractionSource';
 import { exitsFrom, mrtAccess, type ExitCollection, type MrtAccess, type MrtExit } from '@/lib/mrtAccess';
 
 // Server only: reads LTA's MRT exits (built by scripts/opendata.mjs) once per
@@ -18,8 +18,11 @@ export function loadExits(): Promise<MrtExit[]> {
   return exits;
 }
 
-/** The nearest MRT stations to one trail, measured from its NParks lines or, without them, its pin. */
+/**
+ * The nearest MRT stations to one trail, measured from its walkable NParks
+ * lines (not bike-only ones) or, without them, its pin.
+ */
 export async function mrtNearTrail(trailName: string, pin: LatLng | null): Promise<MrtAccess[]> {
-  const [all, byTrail] = await Promise.all([loadExits(), loadTrailLines()]);
+  const [all, byTrail] = await Promise.all([loadExits(), loadWalkableTrailLines()]);
   return mrtAccess(all, { lines: byTrail.get(trailName) ?? [], pin });
 }
