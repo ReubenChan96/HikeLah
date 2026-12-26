@@ -95,7 +95,7 @@ export function linkTrailTracks(
     const trails = trailsForPark(park, table);
     if (trails.length === 0) continue;
     const lines = linesOf(feature.geometry)
-      .map(line => simplifyLine(line, tolerance).map(roundPosition))
+      .map(line => simplifyLine(line, tolerance).map(p => roundPosition(p)))
       .filter(line => line.length >= 2);
     if (lines.length === 0) continue;
     const type = feature.properties?.type;

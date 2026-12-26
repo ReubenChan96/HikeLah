@@ -44,7 +44,7 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
   const [trailLines, setTrailLines] = useState<Record<string, Bounds>>({});
   const [userLocation, setUserLocation] = useState<LatLng | null>(null);
   const [locating, setLocating] = useState<Locating>('idle');
-  const [showAllPaths, setShowAllPaths] = useState(false);
+  const [showPaths, setShowPaths] = useState(true);
   const sheetAreaRef = useRef<HTMLDivElement>(null);
 
   const selected = trails.find(t => t.id === selectedId) ?? null;
@@ -233,32 +233,22 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
           trailLines={trailLines}
           insets={insets}
           userLocation={userLocation}
-          showAllPaths={showAllPaths}
+          showPaths={showPaths}
           onSelect={select}
           onTrailLines={setTrailLines}
         />
-        <div className="absolute right-3 top-3 flex flex-col items-end gap-2">
+        <div className="absolute right-3 top-3">
           <button
             type="button"
-            onClick={() => setShowAllPaths(v => !v)}
-            aria-pressed={showAllPaths}
+            onClick={() => setShowPaths(v => !v)}
+            aria-pressed={showPaths}
             className={`inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-sm font-semibold shadow-md ring-1 ring-black/5 ${
-              showAllPaths ? 'bg-brand-dark text-white' : 'bg-white text-brand-dark'
+              showPaths ? 'bg-brand-dark text-white' : 'bg-white text-brand-dark'
             }`}
           >
             <i className="fas fa-project-diagram" aria-hidden="true" />
-            All park paths
+            Park paths
           </button>
-          {showAllPaths && (
-            <ul className="rounded-xl bg-white/95 p-2 text-xs text-ink shadow-md" aria-label="Park path colours">
-              {TRAIL_LINE_STYLES.map(style => (
-                <li key={style.label} className="flex items-center gap-2 py-0.5">
-                  <span className="inline-block h-1 w-5 rounded" style={{ background: style.colour }} aria-hidden="true" />
-                  {style.label}
-                </li>
-              ))}
-            </ul>
-          )}
         </div>
       </div>
 
@@ -285,8 +275,18 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
                 </button>
               </div>
             )}
+            {showPaths && (
+              <ul className="flex flex-wrap gap-x-4 gap-y-1 px-4 pt-2 text-xs text-ink/80" aria-label="Park path colours">
+                {TRAIL_LINE_STYLES.map(style => (
+                  <li key={style.label} className="flex items-center gap-1.5">
+                    <span className="inline-block h-1 w-4 rounded" style={{ background: style.colour }} aria-hidden="true" />
+                    {style.label}
+                  </li>
+                ))}
+              </ul>
+            )}
             <p className="px-4 pb-6 pt-2 text-[11px] leading-snug text-gray-500">
-              Trail lines contain information from NParks Tracks accessed on 25 December 2026 from data.gov.sg under the
+              Map lines contain information from NParks Tracks accessed on 25 December 2026 from data.gov.sg under the
               terms of the{' '}
               <a href="https://data.gov.sg/open-data-licence" className="underline">
                 Singapore Open Data Licence

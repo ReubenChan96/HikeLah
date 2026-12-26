@@ -58,9 +58,22 @@ export function simplifyLine(points: Position[], tolerance: number): Position[] 
   return points.filter((_, i) => keep[i]);
 }
 
-/** Rounds to 5 decimal places (about 1 metre), which is all a phone map needs. */
-export function roundPosition([lng, lat]: Position): Position {
-  return [Math.round(lng * 1e5) / 1e5, Math.round(lat * 1e5) / 1e5];
+/**
+ * Rounds to `decimals` places: 5 is about 1 metre, which is all a phone map
+ * needs up close; 4 (about 11 metres) is plenty for the whole island.
+ */
+export function roundPosition([lng, lat]: Position, decimals = 5): Position {
+  const f = 10 ** decimals;
+  return [Math.round(lng * f) / f, Math.round(lat * f) / f];
+}
+
+/** Length of a line in degrees, for telling short scraps from real paths. */
+export function lineLength(line: Position[]): number {
+  let total = 0;
+  for (let i = 1; i < line.length; i++) {
+    total += Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]);
+  }
+  return total;
 }
 
 export function boundsOf(points: Position[]): Bounds | null {

@@ -6,11 +6,15 @@ import { MAP_STYLES } from '@/lib/mapStyle';
 import { trailLineColour } from '@/lib/trailLines';
 import type { Bounds, LatLng } from '@/lib/geo';
 import { trailBounds, type TrailTrackCollection } from '@/lib/trailTracks';
+import { tilesInBounds } from '@/lib/pathNetwork';
 import type { ExploreTrail } from '@/lib/explore';
 
 const SINGAPORE_CENTRE = { lat: 1.3521, lng: 103.8198 };
 const TRAIL_TRACKS_URL = '/api/trail-tracks';
-const ALL_PATHS_URL = '/data/merged-NParks-tracks.geojson';
+const PATHS_OVERVIEW_URL = '/api/paths/overview';
+const PATHS_TILE_URL = '/api/paths/tiles';
+// From this zoom (a park or two on screen) the map swaps the overview for detail tiles.
+const DETAIL_ZOOM = 14;
 
 const COLOURS = {
   pin: '#3D550C',
@@ -34,7 +38,8 @@ interface ExploreMapProps {
   /** Space the bottom sheet and floating buttons cover, so fitted views stay visible. */
   insets: MapInsets;
   userLocation: LatLng | null;
-  showAllPaths: boolean;
+  /** Every NParks path, faint, under our trails. */
+  showPaths: boolean;
   onSelect: (id: number) => void;
   onTrailLines: (bounds: Record<string, Bounds>) => void;
 }
@@ -64,7 +69,7 @@ export default function ExploreMap({
   trailLines,
   insets,
   userLocation,
-  showAllPaths,
+  showPaths,
   onSelect,
   onTrailLines,
 }: ExploreMapProps) {
@@ -239,24 +244,65 @@ export default function ExploreMap({
     return () => marker.setMap(null);
   }, [map, userLocation]);
 
-  // Every NParks path and park connector, only when asked for (1.5 MB).
+  // Every NParks path and park connector, served light by our own routes:
+  // an overview for the island view, then ~4 km tiles of detail for what's
+  // on screen once you zoom in (see lib/pathNetwork.ts).
   useEffect(() => {
     const maps = mapsRef.current;
-    if (!map || !maps || !showAllPaths) return;
-    const layer = new maps.Data({ map });
-    layer.loadGeoJson(ALL_PATHS_URL);
-    layer.setStyle(feature => {
+    if (!map || !maps || !showPaths) return;
+    const styleFor = (opacity: number) => (feature: google.maps.Data.Feature): google.maps.Data.StyleOptions => {
       const type = feature.getProperty('type');
       return {
         strokeColor: trailLineColour(typeof type === 'string' ? type : ''),
         strokeWeight: 1.5,
-        strokeOpacity: 0.7,
+        strokeOpacity: opacity,
         zIndex: 1,
         clickable: false,
       };
-    });
-    return () => layer.setMap(null);
-  }, [map, showAllPaths]);
+    };
+    const overview = new maps.Data();
+    overview.setStyle(styleFor(0.45));
+    const detail = new maps.Data();
+    detail.setStyle(styleFor(0.7));
+    const requested = new Set<string>();
+    let cancelled = false;
+
+    fetch(PATHS_OVERVIEW_URL)
+      .then(response => (response.ok ? response.json() : Promise.reject(new Error(`HTTP ${response.status}`))))
+      .then(collection => {
+        if (!cancelled) overview.addGeoJson(collection);
+      })
+      .catch(err => console.error('Park paths failed to load', err));
+
+    const update = () => {
+      const close = (map.getZoom() ?? 0) >= DETAIL_ZOOM;
+      overview.setMap(close ? null : map);
+      detail.setMap(close ? map : null);
+      const bounds = map.getBounds();
+      if (!close || !bounds) return;
+      const sw = bounds.getSouthWest();
+      const ne = bounds.getNorthEast();
+      for (const id of tilesInBounds({ south: sw.lat(), west: sw.lng(), north: ne.lat(), east: ne.lng() })) {
+        if (requested.has(id)) continue;
+        requested.add(id);
+        // Tiles with no paths (sea, airport) are 404s; that's expected.
+        fetch(`${PATHS_TILE_URL}/${id}`)
+          .then(response => (response.ok ? response.json() : null))
+          .then(collection => {
+            if (collection && !cancelled) detail.addGeoJson(collection);
+          })
+          .catch(() => requested.delete(id));
+      }
+    };
+    update();
+    const listener = map.addListener('idle', update);
+    return () => {
+      cancelled = true;
+      listener.remove();
+      overview.setMap(null);
+      detail.setMap(null);
+    };
+  }, [map, showPaths]);
 
   if (!apiKey) {
     return (
