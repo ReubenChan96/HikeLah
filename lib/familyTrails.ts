@@ -1,3 +1,4 @@
+import { hasClosure } from '@/lib/closures';
 import type { Trail, TrailMeta } from '@/types/trail';
 
 // What the home page shows parents. Everything here is derived from the
@@ -33,20 +34,21 @@ function hasRealImage(meta: TrailMeta | undefined): boolean {
   return Boolean(meta && meta.imageUrl && !meta.imageUrl.includes('placeholder'));
 }
 
-function isClosed(trail: Trail, meta: TrailMeta | undefined): boolean {
-  if (!trail.isActive || trail.closureReason) return true;
-  return /closed/i.test(meta?.headerSubtext ?? '');
+// Closures come from the database and from NParks' notices (lib/closures.ts),
+// never from the free-text header in trail-metadata.json.
+function isClosed(trail: Trail, now: Date): boolean {
+  return hasClosure(trail, now);
 }
 
 /** Easy, open, short, paved-or-casual trails with toilets and a real photo. */
-export function isFamilyFriendly(trail: Trail, meta: TrailMeta | undefined): boolean {
+export function isFamilyFriendly(trail: Trail, meta: TrailMeta | undefined, now: Date = new Date()): boolean {
   return (
     trail.difficulty?.toLowerCase() === 'easy' &&
     trail.casualWalk &&
     trail.toilets &&
     trail.lengthKm !== null &&
     trail.lengthKm <= FAMILY_MAX_KM &&
-    !isClosed(trail, meta) &&
+    !isClosed(trail, now) &&
     hasRealImage(meta)
   );
 }
@@ -88,7 +90,7 @@ export function pickFamilyTrails(
     }));
 }
 
-export function countTrailFacts(trails: Trail[]): TrailFacts {
+export function countTrailFacts(trails: Trail[], now: Date = new Date()): TrailFacts {
   const count = (fn: (t: Trail) => boolean) => trails.filter(fn).length;
   return {
     total: trails.length,
@@ -97,6 +99,6 @@ export function countTrailFacts(trails: Trail[]): TrailFacts {
     stepFree: count(t => t.wheelchairAccess),
     dogFriendly: count(t => t.dogFriendly),
     withMRT: count(t => Boolean(t.nearestMRT?.trim())),
-    withClosures: count(t => !t.isActive || Boolean(t.closureReason)),
+    withClosures: count(t => isClosed(t, now)),
   };
 }

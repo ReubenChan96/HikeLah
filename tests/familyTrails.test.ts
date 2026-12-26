@@ -43,8 +43,16 @@ describe('isFamilyFriendly', () => {
     expect(isFamilyFriendly(makeTrail({ ...easyWalk, ...overrides }), meta())).toBe(false);
   });
 
-  it('rejects trails whose metadata says they are partly closed', () => {
-    expect(isFamilyFriendly(makeTrail(easyWalk), meta({ headerSubtext: 'Partially Closed' }))).toBe(false);
+  it('ignores a "closed" header in the metadata: closures come from the database and NParks', () => {
+    expect(isFamilyFriendly(makeTrail(easyWalk), meta({ headerSubtext: 'Partially Closed' }))).toBe(true);
+  });
+
+  it('rejects a trail while NParks lists a closure on it', () => {
+    const ecp = makeTrail({ ...easyWalk, name: 'East Coast Park' });
+    // Area D footpath closed 10 Dec 2026 to 4 Feb 2027; Area F beachfront to 31 Mar 2027.
+    expect(isFamilyFriendly(ecp, meta(), new Date('2026-12-26T04:00:00Z'))).toBe(false);
+    expect(isFamilyFriendly(ecp, meta(), new Date('2027-03-01T04:00:00Z'))).toBe(false);
+    expect(isFamilyFriendly(ecp, meta(), new Date('2027-04-01T04:00:00Z'))).toBe(true);
   });
 
   it('rejects trails without a real photo', () => {
@@ -105,7 +113,7 @@ describe('countTrailFacts', () => {
       makeTrail({ difficulty: 'Easy', toilets: true, wheelchairAccess: true, nearestMRT: 'Punggol MRT' }),
       makeTrail({ difficulty: 'easy', dogFriendly: true, nearestMRT: '  ' }),
       makeTrail({ difficulty: 'Hard', toilets: true, closureReason: 'Works' }),
-    ]);
+    ], new Date('2026-12-26T04:00:00Z'));
     expect(facts).toEqual({
       total: 3,
       easy: 2,
@@ -115,5 +123,15 @@ describe('countTrailFacts', () => {
       withMRT: 1,
       withClosures: 1,
     });
+  });
+
+  it('counts trails with an NParks closure, but not works alone', () => {
+    const now = new Date('2026-12-26T04:00:00Z');
+    const facts = countTrailFacts([
+      makeTrail({ name: 'Rail Corridor' }),
+      makeTrail({ name: 'Bukit Timah Nature Reserve' }),
+      makeTrail({ name: 'Test Trail' }),
+    ], now);
+    expect(facts.withClosures).toBe(1);
   });
 });

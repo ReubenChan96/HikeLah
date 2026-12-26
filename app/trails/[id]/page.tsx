@@ -4,6 +4,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
 import { trailMetadata } from '@/lib/trailMetadata';
+import { currentClosures } from '@/lib/closures';
+import TrailClosures from '@/components/TrailClosures';
 
 import { primaryRegion } from '@/lib/regions';
 import TrailMap from '@/components/TrailMap';
@@ -14,6 +16,10 @@ const getTrail = cache((id: number) =>
 );
 
 type Props = { params: Promise<{ id: string }> };
+
+// Re-render at least hourly, so NParks closures appear and drop off on the
+// dates in lib/closures.ts without a redeploy.
+export const revalidate = 3600;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
@@ -56,6 +62,12 @@ export default async function TrailPage({ params }: Props) {
 
   const difficultyKey = trail.difficulty?.toLowerCase() ?? '';
 
+  const closures = currentClosures(trail.name);
+  const sectionClosed = Boolean(trail.closureReason) || closures.some(c => c.kind === 'closed');
+  // Closures come from the database and lib/closures.ts; a "closed" label in
+  // trail-metadata.json is ignored so it can't contradict them.
+  const badgeText = /closed/i.test(meta.headerSubtext ?? '') ? '' : meta.headerSubtext;
+
   return (
     <div>
       {/* Breadcrumb */}
@@ -87,9 +99,13 @@ export default async function TrailPage({ params }: Props) {
             <span className="inline-block self-start px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-red-600 bg-opacity-90 text-white">
               Trail Closed
             </span>
-          ) : meta.headerSubtext ? (
+          ) : sectionClosed ? (
+            <span className="inline-block self-start px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-amber-600 bg-opacity-90 text-white">
+              Section closed
+            </span>
+          ) : badgeText ? (
             <span className="inline-block self-start px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-brand-light bg-opacity-90 text-white">
-              {meta.headerSubtext}
+              {badgeText}
             </span>
           ) : null}
           <h1 className="text-white text-3xl md:text-5xl font-extrabold drop-shadow-lg">{trail.name}</h1>
@@ -106,21 +122,13 @@ export default async function TrailPage({ params }: Props) {
         </div>
       </div>
 
-      {/* Closure alert */}
-      {!trail.isActive && (
-        <div className="container mx-auto px-4 mb-4">
-          <div className="flex items-start gap-3 bg-red-50 border border-red-300 rounded-xl p-4 text-red-800">
-            <i className="fas fa-exclamation-triangle mt-0.5 flex-shrink-0" aria-hidden="true" />
-            <div>
-              <strong>This trail is currently closed.</strong>
-              {trail.closureReason && ` ${trail.closureReason}.`}
-              {trail.closureUntil && (
-                <> Expected to reopen: <strong>{new Date(trail.closureUntil).toLocaleDateString('en-SG', { day: 'numeric', month: 'long', year: 'numeric' })}</strong>.</>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Closures: the database's own, then NParks' notices (lib/closures.ts) */}
+      <TrailClosures
+        isActive={trail.isActive}
+        closureReason={trail.closureReason}
+        closureUntil={trail.closureUntil}
+        closures={closures}
+      />
 
       {/* Stat cards */}
       <div className="container mx-auto px-4 mb-6">
