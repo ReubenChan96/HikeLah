@@ -17,6 +17,9 @@ import NearbyAttractions from '@/components/NearbyAttractions';
 import { attractionsNearTrail } from '@/lib/attractionSource';
 import { datasetUpdatedMonth } from '@/lib/openDataSources';
 import { guideLabel, linkSource } from '@/lib/usefulLinks';
+import { SITE_NAME, summarise } from '@/lib/site';
+import { trailJsonLd } from '@/lib/structuredData';
+import JsonLd from '@/components/JsonLd';
 
 const getTrail = cache((id: number) =>
   prisma.trail.findUnique({ where: { id } })
@@ -31,7 +34,20 @@ export const revalidate = 3600;
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const trail = await getTrail(parseInt(id));
-  return { title: trail ? `${trail.name} — Hikelah!` : 'Trail Not Found' };
+  if (!trail) return { title: 'Trail not found', robots: { index: false } };
+  const description = summarise(trail.description);
+  // Link previews (WhatsApp, Telegram, social) show the trail's own photo;
+  // trails without one fall back to the site-wide image in app/opengraph-image.tsx.
+  const photo = trailImage(trailMetadata[trail.name]);
+  const images = photo ? [{ url: photo, alt: trail.name }] : undefined;
+  return {
+    title: trail.name,
+    description,
+    alternates: { canonical: `/trails/${trail.id}` },
+    // openGraph replaces the layout's whole openGraph object, so repeat the site fields
+    openGraph: { siteName: SITE_NAME, locale: 'en_SG', type: 'website', title: trail.name, description, url: `/trails/${trail.id}`, images },
+    twitter: { card: 'summary_large_image', title: trail.name, description, images },
+  };
 }
 
 const DIFFICULTY_CLASSES: Record<string, string> = {
@@ -83,6 +99,7 @@ export default async function TrailPage({ params }: Props) {
 
   return (
     <div>
+      <JsonLd data={trailJsonLd(trail, mapPoint, heroImage)} />
       {/* Breadcrumb */}
       <div className="container mx-auto px-4 mb-2">
         <nav aria-label="breadcrumb">

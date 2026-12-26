@@ -5,7 +5,7 @@ import { openDataCredit } from '@/lib/openDataSources';
 
 
 export const metadata: Metadata = {
-  title: 'About Hikelah! and Reuben',
+  title: { absolute: 'About Hikelah! and Reuben' },
   description: 'Why Hikelah exists, who builds it, and where its trail, weather and attraction information comes from.',
 };
 
