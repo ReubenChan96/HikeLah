@@ -23,6 +23,8 @@ const ALLOWED: Record<string, string[]> = {
   ],
   'components/FromTheMrt.tsx': ['Contains information from LTA MRT Station Exit'],
   'components/NearbyAttractions.tsx': ['Contains information from Tourist Attractions by the Singapore Tourism Board'],
+  'components/NParksFacilities.tsx': ['Contains information from NParks Park Facilities'],
+  'components/HeritageTrees.tsx': ['Contains information from NParks Heritage Trees'],
   'components/WeatherWidget.tsx': ['Source: NEA via data.gov.sg'],
   'lib/openDataSources.ts': ['NParks'], // fallback dataset name in the map credit
   // Says what Hikelah is not

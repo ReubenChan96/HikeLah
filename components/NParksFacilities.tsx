@@ -25,7 +25,7 @@ export default function NParksFacilities({ counts, updated }: Props) {
   if (found.length === 0) return null;
   return (
     <div className="mt-4 border-t border-gray-100 pt-4">
-      <p className="text-sm font-semibold text-[#2D3748]">On NParks&apos; map, within {FACILITY_METRES} m of the paths:</p>
+      <p className="text-sm font-semibold text-[#2D3748]">Along the way, within {FACILITY_METRES} m of the path:</p>
       <ul className="mt-2 flex flex-wrap gap-2">
         {found.map(k => (
           <li key={k} className="rounded-full border border-gray-200 bg-gray-50 px-3 py-1.5 text-sm text-[#2D3748]">
@@ -35,8 +35,7 @@ export default function NParksFacilities({ counts, updated }: Props) {
         ))}
       </ul>
       <p className="mt-2 text-xs text-gray-500">
-        NParks&apos; map doesn&apos;t show every facility, so there may be more. Contains information from NParks Park
-        Facilities{updated ? `, last updated ${updated},` : ''} from data.gov.sg under the terms of the{' '}
+        This list may miss some, so there may be more. Contains information from NParks Park Facilities{updated ? `, last updated ${updated},` : ''} from data.gov.sg under the terms of the{' '}
         <a href="https://data.gov.sg/open-data-licence" className="underline">Singapore Open Data Licence</a>.
       </p>
     </div>

@@ -10,7 +10,7 @@ interface Props {
 /**
  * "Heritage trees" on a trail page: trees NParks protects for their size,
  * age or story, within TREE_METRES of the trail's paths, nearest first, each
- * linking to its NParks page.
+ * linking to its own page.
  */
 export default function HeritageTrees({ trees, updated }: Props) {
   if (trees.length === 0) return null;
@@ -20,7 +20,7 @@ export default function HeritageTrees({ trees, updated }: Props) {
         <i className="fas fa-tree mr-2" aria-hidden="true" />Heritage trees
       </h2>
       <p className="text-sm text-gray-500 mb-4">
-        Big, old or special trees that NParks looks after, within {TREE_METRES} m of the trail. See how many you can spot.
+        Big, old or special trees that are protected, within {TREE_METRES} m of the trail. See how many you can spot.
       </p>
       <ul className="space-y-3">
         {trees.map(t => (
@@ -29,7 +29,7 @@ export default function HeritageTrees({ trees, updated }: Props) {
               <span className="font-semibold text-[#2D3748]">{t.name}</span>
               {t.url && (
                 <a href={t.url} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-brand-dark underline underline-offset-4">
-                  NParks page<span className="sr-only"> for the {t.name} (opens in a new tab)</span>
+                  About this tree<span className="sr-only">: {t.name} (opens in a new tab)</span>
                 </a>
               )}
             </div>
