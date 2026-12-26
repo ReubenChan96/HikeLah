@@ -1,0 +1,29 @@
+# Dependabot opens pull requests to update dependencies.
+# Security fixes also need "Dependabot alerts" and "Dependabot security updates"
+# turned on in the repo's Settings > Code security (a person does that).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Singapore
+    open-pull-requests-limit: 5
+    groups:
+      # One pull request a week for all minor and patch updates.
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # Major versions change APIs; upgrade those on purpose, one at a time.
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
