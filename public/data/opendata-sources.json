@@ -1,13 +1,21 @@
 {
-  "accessedOn": "2026-12-25",
+  "accessedOn": "2026-12-26",
   "datasets": {
     "tracks": {
       "id": "d_306cc1018cb733346681883ee6d73054",
       "name": "NParks Tracks",
       "page": "https://data.gov.sg/datasets/d_306cc1018cb733346681883ee6d73054/view",
-      "lastUpdatedAt": null,
-      "features": null,
-      "sha256": null
+      "lastUpdatedAt": "2025-08-27T10:33:11+08:00",
+      "features": 15425,
+      "sha256": "b9aff1b3702d60e5adb87cdd02f41dc6e838bdce0983b2ac22deb1ba00ab0d4d"
+    },
+    "loops": {
+      "id": "d_a69ef89737379f231d2ae93fd1c5707f",
+      "name": "Park Connector Loop",
+      "page": "https://data.gov.sg/datasets/d_a69ef89737379f231d2ae93fd1c5707f/view",
+      "lastUpdatedAt": "2026-07-13T00:19:27+08:00",
+      "features": 878,
+      "sha256": "83c1838bea9ee355d2ba52c2060eb185612dd0e2e3fdb113aff9cdd6e5c27efd"
     }
   }
 }
