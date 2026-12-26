@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { ExploreTrail } from '@/lib/explore';
 import NavigateButtons from '@/components/NavigateButtons';
+import TrackTrailOpened from '@/components/TrackTrailOpened';
 import TrailPhoto from './TrailPhoto';
 import { difficultyBadge } from './difficulty';
 import type { RouteSummary } from '@/lib/buildRoutes';
@@ -29,6 +30,7 @@ export default function TrailPreview({
 
   return (
     <article className="px-4 pb-6">
+      <TrackTrailOpened trail={trail.name} />
       {/* No photo yet: skip the tile, so the buttons stay near the top of the sheet. */}
       {trail.image && (
         <TrailPhoto src={trail.image} sizes="(min-width: 1024px) 400px, 100vw" className="mb-3 h-40 w-full rounded-2xl" />

@@ -143,8 +143,8 @@ export default async function HomePage() {
           <div>
             <h2 className="font-display text-3xl font-bold text-brand-deep">Want to go further?</h2>
             <p className="mt-2 max-w-lg text-ink/85">
-              See the whole NParks trail and park connector network on one map, or dig into guides from NParks and
-              others.
+              See trails, park paths and park connectors from across the island on one map, or browse the pages we
+              check before a walk.
             </p>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row">

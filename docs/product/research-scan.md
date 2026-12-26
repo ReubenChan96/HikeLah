@@ -2,6 +2,8 @@
 
 Dec 25, 2026 · @Reuben Chan
 
+> Kept as written on that day. The live map now uses the August 2025 tracks; the loop dataset is built but not drawn yet (`docs/opendata.md`).
+
 Singapore’s routes have grown from one park connector in 1995 to about 390 km, but we found no tool that records which of them you have walked. These findings come from search-result summaries; the source pages could not be opened, so verify figures before quoting them.
 
 ## How the space evolved

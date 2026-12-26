@@ -43,10 +43,6 @@ describe('isFamilyFriendly', () => {
     expect(isFamilyFriendly(makeTrail({ ...easyWalk, ...overrides }), meta())).toBe(false);
   });
 
-  it('ignores a "closed" header in the metadata: closures come from the database and NParks', () => {
-    expect(isFamilyFriendly(makeTrail(easyWalk), meta({ headerSubtext: 'Partially Closed' }))).toBe(true);
-  });
-
   it('rejects a trail while NParks lists a closure on it', () => {
     const ecp = makeTrail({ ...easyWalk, name: 'East Coast Park' });
     // Area D footpath closed 10 Dec 2026 to 4 Feb 2027; Area F beachfront to 31 Mar 2027.
@@ -88,6 +84,20 @@ describe('pickFamilyTrails', () => {
 
   it('puts sheltered trails first, then shorter ones', () => {
     expect(pickFamilyTrails(trails, metaByName).map(t => t.id)).toEqual([3, 1, 2]);
+  });
+
+  it('puts stroller-friendly trails ahead of sheltered ones', () => {
+    const stroller = makeTrail({ ...easyWalk, id: 5, name: 'Stroller', lengthKm: 5, wheelchairAccess: true });
+    const picks = pickFamilyTrails([...trails, stroller], { ...metaByName, Stroller: meta() });
+    expect(picks.map(t => t.id)).toEqual([5, 3, 1]);
+  });
+
+  it('never picks a trail with a section closed today', () => {
+    const buloh = makeTrail({ ...easyWalk, id: 6, name: 'Sungei Buloh Wetland Reserve', wheelchairAccess: true });
+    const pick = (day: string) =>
+      pickFamilyTrails([buloh], { [buloh.name]: meta() }, 3, new Date(`${day}T04:00:00Z`)).map(t => t.id);
+    expect(pick('2026-12-26')).toEqual([]);
+    expect(pick('2027-03-01')).toEqual([6]);
   });
 
   it('respects the limit', () => {

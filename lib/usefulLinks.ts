@@ -2,9 +2,12 @@ import type { TrailMeta } from '@/types/trail';
 
 /**
  * The links on /useful-links, grouped by what a family is trying to do.
- * Every link was opened and checked on 26 Dec 2026; prefer official pages
- * (NParks, the Park Connector Network, NEA) over blogs, because they're kept
- * up to date and don't move as often.
+ * Every link was opened and checked on 26 Dec 2026; prefer the page run by
+ * whoever looks after the place (NParks, the Park Connector Network, NEA) over
+ * blogs, because it's kept up to date and doesn't move as often.
+ *
+ * Titles and descriptions say what the page does, not who runs it: the card
+ * already shows the publisher (linkSource). See docs/voice.md.
  */
 
 export interface UsefulLink {
@@ -37,7 +40,7 @@ export const LINK_GROUPS: LinkGroup[] = [
     links: [
       {
         href: 'https://www.nea.gov.sg/weather/overview',
-        title: 'NEA weather and 2-hour forecast',
+        title: 'Weather and 2-hour forecast',
         desc: 'Rain and thundery showers by area for the next two hours. Forest trails are best avoided during and right after a storm.',
         icon: 'fas fa-cloud-sun-rain',
         tag: 'Check today',
@@ -45,13 +48,13 @@ export const LINK_GROUPS: LinkGroup[] = [
       {
         href: 'https://pcn.nparks.gov.sg/notices/',
         title: 'Park connector closures',
-        desc: "NParks' list of park connector and Coast-to-Coast stretches that are closed for works right now.",
+        desc: 'Park connector and Coast-to-Coast stretches that are closed for works right now.',
         icon: 'fas fa-exclamation-triangle',
         tag: 'Check today',
       },
       {
         href: 'https://www.nparks.gov.sg/visit/activities/hiking',
-        title: 'NParks hiking tips',
+        title: 'Hiking tips',
         desc: 'What to wear and bring, how to plan your route, and what to do if the weather turns.',
         icon: 'fas fa-hiking',
       },
@@ -67,7 +70,7 @@ export const LINK_GROUPS: LinkGroup[] = [
       {
         href: 'https://www.nparks.gov.sg/visit/parks/children',
         title: 'Parks that are fun with children',
-        desc: "NParks' own picks for young families, with opening hours and the best things to do at each.",
+        desc: 'Parks picked for young families, with opening hours and the best things to do at each.',
         icon: 'fas fa-child',
         tag: 'For kids',
       },
@@ -80,7 +83,7 @@ export const LINK_GROUPS: LinkGroup[] = [
       {
         href: 'https://pcn.nparks.gov.sg/',
         title: 'Park Connector Network',
-        desc: 'The official guide to the 380 km of paths linking parks across the island, for walking, jogging and cycling.',
+        desc: 'A guide to the 380 km of paths linking parks across the island, for walking, jogging and cycling.',
         icon: 'fas fa-route',
       },
     ],
@@ -94,14 +97,14 @@ export const LINK_GROUPS: LinkGroup[] = [
     links: [
       {
         href: 'https://www.nparks.gov.sg/visit/activities/nature-walks-tours/guided-tours',
-        title: 'NParks guided tours',
-        desc: 'Nature walks led by NParks guides and volunteers in parks across Singapore. Most are free.',
+        title: 'Guided nature walks',
+        desc: 'Walks led by guides and volunteers in parks across Singapore. Most are free.',
         icon: 'fas fa-binoculars',
         tag: 'Mostly free',
       },
       {
         href: 'https://www.nparks.gov.sg/visit/events',
-        title: 'NParks events calendar',
+        title: 'Park events calendar',
         desc: 'Upcoming walks, workshops and family activities. Filter by date, age group and park.',
         icon: 'fas fa-calendar-alt',
       },
@@ -124,7 +127,7 @@ export const LINK_GROUPS: LinkGroup[] = [
       {
         href: 'https://www.nparks.gov.sg/florafaunaweb',
         title: 'Flora & Fauna Web',
-        desc: "NParks' database of the plants and animals found in Singapore. Look up what you spotted.",
+        desc: 'A database of the plants and animals found in Singapore. Look up what you spotted.',
         icon: 'fas fa-leaf',
       },
       {
@@ -156,6 +159,7 @@ export const LINK_GROUPS: LinkGroup[] = [
 /** Who publishes a link, for the small label under each card. */
 export interface LinkSource {
   publisher: string;
+  /** Run by whoever looks after the place. Sorts the guides; not shown to visitors. */
   official: boolean;
 }
 
@@ -187,15 +191,10 @@ export interface TrailGuide {
   source: LinkSource;
 }
 
-/** Each trail's guide from trail-metadata.json, official ones first, then A to Z. */
+/** Each trail's guide from trail-metadata.json, park agencies' own first, then A to Z. */
 export function trailGuides(metadata: Record<string, Pick<TrailMeta, 'trailGuideUrl'>>): TrailGuide[] {
   return Object.entries(metadata)
     .filter(([, m]) => Boolean(m.trailGuideUrl?.trim()))
     .map(([trail, m]) => ({ trail, href: m.trailGuideUrl.trim(), source: linkSource(m.trailGuideUrl.trim()) }))
     .sort((a, b) => Number(b.source.official) - Number(a.source.official) || a.trail.localeCompare(b.trail));
-}
-
-/** "Official trail guide" or "Trail guide", for the button on a trail page. */
-export function guideLabel(href: string): string {
-  return linkSource(href).official ? 'Official trail guide' : 'Trail guide';
 }
