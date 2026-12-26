@@ -27,8 +27,8 @@ export const fingerprint = text => createHash('sha256').update(text).digest('hex
 // --- Reading a page -------------------------------------------------------
 
 const SKIP = new Set(['script', 'style', 'noscript', 'template', 'svg']);
-const INLINE = new Set(['a', 'abbr', 'b', 'em', 'font', 'i', 'mark', 'small', 'span', 'strong', 'sub', 'sup', 'time', 'u', 'wbr']);
-const CLOSURE_WORDS = /\b(clos(ed?|ing|ures?)|diver(ted|sions?)|inaccessible|cordoned|works|alternative routes?|interim)\b/i;
+const INLINE = new Set(['a', 'abbr', 'b', 'em', 'font', 'i', 'mark', 'small', 'span', 'strong', 'sub', 'sup', 'svg', 'time', 'u', 'wbr']);
+const CLOSURE_WORDS = /\b(clos(ed|ing|ures?)|diver(ted|sions?)|inaccessible|cordoned|works|alternative routes?|interim|reopen(s|ed|ing)?|completion)\b/i;
 const END_DATE = /\b(from|until|till|to)\b.{0,12}\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? '?\d{2}/i;
 
 /** Where the tag that opens at `at` ends, ignoring any ">" inside quotes. */

@@ -6,6 +6,7 @@
 // .github/workflows/closure-check.yml runs it with --issue every Monday.
 // Node reads lib/closures.ts directly (.nvmrc), so this needs no npm install.
 import { appendFile } from 'node:fs/promises';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { CLOSURES, singaporeDate } from '../lib/closures.ts';
 import { checkClosures, pagesToRead, renderIssue } from './closures/check.mjs';
 import { githubApi, syncIssue } from './closures/issue.mjs';
@@ -13,14 +14,12 @@ import { readPage } from './closures/pages.mjs';
 
 const pages = pagesToRead(CLOSURES);
 const readings = {};
-// Three at a time: gentle on NParks, and done in minutes even if every page hangs.
-for (let i = 0; i < pages.length; i += 3) {
-  await Promise.all(pages.slice(i, i + 3).map(async ({ url }) => { readings[url] = await readPage(url); }));
-}
+// One at a time with a gap: reading three at once, NParks refused five pages (27 Dec 2026).
 for (const { url } of pages) {
-  const reading = readings[url];
+  const reading = readings[url] = await readPage(url);
   console.log(`${url}: ${reading.error ?? (reading.file ? `file ${reading.lines[0]}` : `${reading.lines.length} lines about closures`)}`);
   if (!reading.file) for (const line of reading.lines ?? []) console.log(`    ${line}`);
+  await sleep(4_000);
 }
 
 const check = state => checkClosures({ pages, closures: CLOSURES, readings, state, today: singaporeDate() });

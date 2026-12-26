@@ -44,6 +44,11 @@ describe('noticeLines', () => {
     expect(noticeLines('<p>Last updated on 27 January 2026.</p><p>Trail closed</p><div>Trail  closed</div>')).toEqual(['Trail closed']);
   });
 
+  it('keeps an end given as a quarter or year, and leaves out "close to"', () => {
+    const html = '<p>Expected to reopen in 4Q26.<svg><path/></svg> See map.</p><p>Get close to the birds.</p><p>Completion: end 2028</p>';
+    expect(noticeLines(html)).toEqual(['Expected to reopen in 4Q26. See map.', 'Completion: end 2028']);
+  });
+
   it('survives a page cut off inside a tag or script', () => {
     expect(noticeLines('<p>Trail closed</p><script>closed')).toEqual(['Trail closed']);
     expect(noticeLines('<p>Trail closed</p><a href="x')).toEqual(['Trail closed']);
