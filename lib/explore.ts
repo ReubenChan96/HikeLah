@@ -1,0 +1,95 @@
+import type { Trail, TrailMeta } from '@/types/trail';
+import type { LatLng } from '@/lib/geo';
+import { buildCardClasses, buildPills, trailImage } from '@/lib/buildTrailData';
+import { formatDuration } from '@/lib/familyTrails';
+import { haversineKm } from '@/lib/weather';
+import { TRAIL_TRACK_PARKS } from '@/lib/trailTracks';
+import { trailNavigation, trailPin, type TrailNavigation } from '@/lib/trailNavigation';
+
+// Everything the explore page (list + map) needs about one trail, built on
+// the server so the browser gets a small, ready-to-render list.
+export interface ExploreTrail {
+  id: number;
+  name: string;
+  href: string;
+  image: string | null;
+  /** "Partially Closed", "Recommended by Hikelah", or empty. */
+  note: string;
+  closed: boolean;
+  difficulty: string | null;
+  distance: string | null;
+  duration: string | null;
+  nearestMRT: string | null;
+  pills: string[];
+  facilities: string[];
+  description: string;
+  /** Space-separated filter classes, as lib/filters expects. */
+  cardClasses: string;
+  /** Location from the database, before the map checks it against the lines. */
+  storedPoint: LatLng | null;
+  hasTracks: boolean;
+  navigation: TrailNavigation | null;
+}
+
+// "2.5km | Est. 1h 00min" from trail-metadata.json → ["2.5km", "1h 00min"]
+export function splitDistanceText(text: string | undefined): [string | null, string | null] {
+  if (!text) return [null, null];
+  const [distance, duration] = text.split('|').map(part => part.trim());
+  return [distance || null, duration ? duration.replace(/^Est\.\s*/i, '') || null : null];
+}
+
+export function trailFacilities(trail: Trail): string[] {
+  return [
+    trail.toilets && 'Toilets',
+    trail.shelters && 'Shelters',
+    trail.wheelchairAccess && 'Wheelchair accessible',
+    trail.dogFriendly && 'Dog-friendly',
+    trail.floraFaunaSpotting && 'Flora & fauna',
+    trail.wildlifeSpotting && 'Wildlife',
+  ].filter((f): f is string => Boolean(f));
+}
+
+export function buildExploreTrail(trail: Trail, meta: TrailMeta | undefined): ExploreTrail {
+  const [metaDistance, metaDuration] = splitDistanceText(meta?.distanceText);
+  const storedPoint = trail.lat !== null && trail.lng !== null ? { lat: trail.lat, lng: trail.lng } : null;
+  const closed = !trail.isActive;
+  return {
+    id: trail.id,
+    name: trail.name,
+    href: `/trails/${trail.id}`,
+    image: trailImage(meta),
+    note: closed ? 'Closed' : meta?.headerSubtext?.trim() ?? '',
+    closed,
+    difficulty: trail.difficulty?.trim() || null,
+    distance: trail.lengthKm !== null ? `${trail.lengthKm} km` : metaDistance,
+    duration: formatDuration(trail.estimatedHours) ?? metaDuration,
+    nearestMRT: trail.nearestMRT?.trim() || null,
+    pills: buildPills(trail, meta),
+    facilities: trailFacilities(trail),
+    description: trail.description ?? '',
+    cardClasses: buildCardClasses(trail),
+    storedPoint,
+    hasTracks: Object.hasOwn(TRAIL_TRACK_PARKS, trail.name),
+    navigation: trailNavigation(trail.name, trailPin(trail.name, storedPoint)),
+  };
+}
+
+/** Trails nearest to `from` first; trails with no location go last. */
+export function sortByDistance<T extends { id: number }>(
+  trails: T[],
+  pins: Record<number, LatLng | null>,
+  from: LatLng,
+): T[] {
+  const distance = (t: T) => {
+    const pin = pins[t.id];
+    return pin ? haversineKm(from.lat, from.lng, pin.lat, pin.lng) : Infinity;
+  };
+  return [...trails].sort((a, b) => distance(a) - distance(b));
+}
+
+/** "800 m" under a kilometre, "2.4 km" up to 10 km, then whole kilometres. */
+export function formatDistanceAway(km: number): string {
+  if (km < 1) return `${Math.max(100, Math.round((km * 1000) / 100) * 100)} m`;
+  if (km < 10) return `${km.toFixed(1)} km`;
+  return `${Math.round(km)} km`;
+}

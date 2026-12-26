@@ -30,7 +30,7 @@ You can also run it by hand: **Actions → Open data refresh → Run workflow**
 | `loops` | [Park Connector Loop](https://data.gov.sg/datasets/d_a69ef89737379f231d2ae93fd1c5707f/view) | `d_a69ef89737379f231d2ae93fd1c5707f` | PARK, PCN_LOOP |
 
 Publisher: National Parks Board. Licence: [Singapore Open Data
-Licence](https://data.gov.sg/open-data-licence); the credit on /map is
+Licence](https://data.gov.sg/open-data-licence); the map credit on /explore is
 generated from `opendata-sources.json`, so its date is always right.
 
 **How a change is detected:** `GET
@@ -66,6 +66,11 @@ The build stops, and no pull request opens, if a download:
 A new track type the map legend doesn't know is not an error: it's listed
 under *Check these* in the pull request, because it would show grey until a
 colour is added to `lib/trailLines.ts`.
+
+Also check the **Removed** list against `TRAIL_TRACK_PARKS` in
+`lib/trailTracks.ts`, which links each trail to NParks park names. If NParks
+renames or drops one of those parks, that trail loses its line on the map
+until the table is updated.
 
 ## Adding a dataset
 

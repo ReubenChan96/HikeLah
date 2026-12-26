@@ -1,6 +1,6 @@
 // The data.gov.sg datasets HikeLah builds its map data from.
 // Publisher: National Parks Board (NParks). Licence: Singapore Open Data Licence,
-// https://data.gov.sg/open-data-licence (attribution shown on /map).
+// https://data.gov.sg/open-data-licence (attribution shown on /explore).
 //
 // To add a dataset: add an entry here, a builder in transform.mjs, and a test.
 

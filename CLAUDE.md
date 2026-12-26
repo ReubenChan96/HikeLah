@@ -37,19 +37,22 @@ a pull request when NParks data changes (docs/opendata.md).
 app/                        → Next.js App Router pages (server components by default)
   layout.tsx                → Root layout: Navbar, Footer, GA4, Google Fonts
   page.tsx                  → Home page: family hero, featured trails and facts from the DB (lib/familyTrails.ts)
-  explore/page.tsx          → Fetches trails from Prisma, passes to FilterPanel
+  explore/page.tsx          → Explore: trail list and map in one view (ExploreView); ?trail=ID&f=filters
   trails/[id]/page.tsx      → Trail detail: hero, stats, map, weather widget
-  map/page.tsx              → Passes GOOGLE_MAPS_API_KEY to InteractiveMap
+  map/page.tsx              → Redirects to /explore (the old map page)
   about-me/page.tsx
   useful-links/page.tsx
   api/
     trails/route.ts         → GET /api/trails → prisma.trail.findMany()
+    trail-tracks/route.ts   → Static: our trails' lines only, cut from the NParks Tracks GeoJSON at build
 components/                 → React components ('use client' where interactivity needed)
   Navbar.tsx                → Mobile toggle via useState
   Footer.tsx                → Dynamic year
-  FilterPanel.tsx           → Client: filter state, useMemo filtered trail list
-  TrailCard.tsx             → Trail card with image, pills, sightings tooltips
-  InteractiveMap.tsx        → Google Maps full map with GeoJSON trails overlay
+  explore/ExploreView.tsx   → Client: filters, selection, location; map + bottom sheet (side panel on lg)
+  explore/ExploreMap.tsx    → Google Map: trail pins, trail lines, selected-trail highlight, all paths toggle
+  explore/BottomSheet.tsx   → Draggable sheet with peek/half/full stops on phones
+  explore/TrailPreview.tsx  → Selected trail: stats, Google Maps buttons, facilities
+  NavigateButtons.tsx       → Directions / route / send links into Google Maps (explore + trail page)
   TrailMap.tsx              → Google Maps mini-map for trail detail page
   WeatherWidget.tsx         → data.gov.sg nowcast + 24hr forecast, haversine nearest area
 lib/
@@ -57,10 +60,14 @@ lib/
   buildTrailData.ts         → Derives CSS filter classes and pill labels from DB fields
   regions.ts                → The only place that reads the five region columns
   filters.ts                → Explore filter groups; OR within a group, AND across groups
+  explore.ts                → Builds ExploreTrail (what the list and map need) from a Trail + metadata
+  trailNavigation.ts        → Google Maps URLs: start place per trail, curated routes, pin placement
+  trailTracks.ts            → Links NParks track lines to our trails by park name; simplifies them
+  geo.ts / sheet.ts         → Line simplification and bounds; bottom sheet stops
   weather.ts                → Weather icon, nearest forecast area, time formatting
   gmaps.ts / useGoogleMap.ts → Typed one-time Google Maps loader and map hook
   trailMetadata.ts          → Typed import of trail-metadata.json
-  openDataSources.ts        → Data credit on /map, from opendata-sources.json
+  openDataSources.ts        → Map data credit on /explore, from opendata-sources.json
 scripts/
   opendata.mjs              → check / build commands for the open data pipeline
   opendata/                 → dataset list, data.gov.sg client, pure transforms (tested)
@@ -72,9 +79,9 @@ types/
   trail.ts                  → Trail, TrailMeta, TrailSighting, TrailCardData interfaces
 public/
   data/
-    merged-NParks-tracks.geojson  → GeoJSON loaded client-side by InteractiveMap (built by scripts/opendata.mjs)
+    merged-NParks-tracks.geojson  → NParks Tracks, read by lib/pathSource.ts and lib/trailTracks.ts (built by scripts/opendata.mjs)
     park-connector-loops.geojson  → PCN loop routes (built by scripts/opendata.mjs; not shown in the UI yet)
-    opendata-sources.json         → Which data.gov.sg versions the files were built from; feeds the /map credit
+    opendata-sources.json         → Which data.gov.sg versions the files were built from; feeds the map credit
     trail-metadata.json           → Display-only fields (images, links, pills) keyed by trail name
 prisma/
   schema.prisma             → Trail model
@@ -83,9 +90,9 @@ prisma/
 
 ### Data Flow
 
-- **Explore page:** `app/explore/page.tsx` (server component) calls `prisma.trail.findMany()`, merges with `trail-metadata.json` via `buildCardData()`, passes `TrailCardData[]` to `<FilterPanel>`. All filtering is client-side in FilterPanel — no DB re-fetch on filter change.
+- **Explore page:** `app/explore/page.tsx` (server component) calls `prisma.trail.findMany()`, merges with `trail-metadata.json` via `buildExploreTrail()`, passes `ExploreTrail[]` to `<ExploreView>`. Filtering, selection and "near me" sorting are client-side. The map fetches `/api/trail-tracks` (our trails' lines) and only loads the full 1.5 MB NParks file when someone turns on "All park paths".
 - **Trail detail:** `app/trails/[id]/page.tsx` fetches one trail by ID, merges metadata, passes `GOOGLE_MAPS_API_KEY` down to `<TrailMap>`. `<WeatherWidget>` fetches data.gov.sg client-side.
-- **Map page:** Server component passes `apiKey` to `<InteractiveMap>`. GeoJSON fetched client-side from `/data/merged-NParks-tracks.geojson`.
+- **Google Maps hand-off:** `lib/trailNavigation.ts` builds Maps URLs (no key, no cost). Directions go to a named start place per trail (`TRAIL_STARTS`); a few trails have a curated multi-stop route (`TRAIL_ROUTES`, max 3 waypoints because that's what Google Maps follows on phones). New trail? Add its start there, and its NParks park names to `TRAIL_TRACK_PARKS` in `lib/trailTracks.ts`.
 
 ### Trail Model (Prisma)
 

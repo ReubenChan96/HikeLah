@@ -1,38 +1,36 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import { prisma } from '@/lib/prisma';
 import { trailMetadata } from '@/lib/trailMetadata';
-import { buildCardData } from '@/lib/buildTrailData';
-import FilterPanel from '@/components/FilterPanel';
+import { buildExploreTrail } from '@/lib/explore';
+import { knownFilters } from '@/lib/filters';
+import ExploreView from '@/components/explore/ExploreView';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = { title: "Let's Hike! — Hikelah!" };
+export const metadata: Metadata = {
+  title: 'Explore trails — Hikelah!',
+  description: 'Find a Singapore trail on the map, then open directions in Google Maps.',
+};
 
-export default async function ExplorePage() {
+type Props = { searchParams: Promise<{ trail?: string; f?: string }> };
+
+export default async function ExplorePage({ searchParams }: Props) {
+  const { trail, f } = await searchParams;
   const dbTrails = await prisma.trail.findMany({ orderBy: { id: 'asc' } });
-  const trails = dbTrails.map(t => buildCardData(t, trailMetadata[t.name]));
+  const trails = dbTrails.map(t => buildExploreTrail(t, trailMetadata[t.name]));
+
+  const requestedId = Number(trail);
+  const initialTrailId = trails.some(t => t.id === requestedId) ? requestedId : null;
 
   return (
-    <div>
-      {/* Banner image */}
-      <div className="container mx-auto px-4 flex justify-center mb-6">
-        <Image
-          src="/assets/img/explore-banner.png"
-          alt="Singapore hiking trail"
-          width={1200}
-          height={400}
-          className="w-full h-auto rounded-xl"
-          priority
-        />
-      </div>
-
-      <div className="container mx-auto px-4">
-        <h1 className="text-center text-5xl font-extrabold text-brand-dark mb-8">
-          Let&apos;s Hike!
-        </h1>
-        <FilterPanel trails={trails} />
-      </div>
-    </div>
+    <>
+      <h1 className="sr-only">Explore Singapore trails</h1>
+      <ExploreView
+        trails={trails}
+        apiKey={process.env.GOOGLE_MAPS_API_KEY ?? ''}
+        initialTrailId={initialTrailId}
+        initialFilters={knownFilters((f ?? '').split(',').filter(Boolean))}
+      />
+    </>
   );
 }

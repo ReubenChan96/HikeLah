@@ -4,9 +4,14 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
 import { trailMetadata } from '@/lib/trailMetadata';
+import { currentClosures } from '@/lib/closures';
+import TrailClosures from '@/components/TrailClosures';
 
 import { primaryRegion } from '@/lib/regions';
 import TrailMap from '@/components/TrailMap';
+import NavigateButtons from '@/components/NavigateButtons';
+import { trailImage } from '@/lib/buildTrailData';
+import { trailNavigation, trailPin } from '@/lib/trailNavigation';
 import WeatherWidget from '@/components/WeatherWidget';
 
 const getTrail = cache((id: number) =>
@@ -14,6 +19,10 @@ const getTrail = cache((id: number) =>
 );
 
 type Props = { params: Promise<{ id: string }> };
+
+// Re-render at least hourly, so NParks closures appear and drop off on the
+// dates in lib/closures.ts without a redeploy.
+export const revalidate = 3600;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
@@ -47,6 +56,11 @@ export default async function TrailPage({ params }: Props) {
   if (!trail) notFound();
 
   const meta = trailMetadata[trail.name] ?? {};
+  const heroImage = trailImage(meta);
+  const storedPoint = trail.lat !== null && trail.lng !== null ? { lat: trail.lat, lng: trail.lng } : null;
+  // Some rows hold the island's centre or a point off the trail; trailPin fixes those.
+  const mapPoint = trailPin(trail.name, storedPoint);
+  const navigation = trailNavigation(trail.name, mapPoint);
   const regionKey = primaryRegion(trail);
 
   const apiKey = process.env.GOOGLE_MAPS_API_KEY ?? '';
@@ -56,6 +70,12 @@ export default async function TrailPage({ params }: Props) {
 
   const difficultyKey = trail.difficulty?.toLowerCase() ?? '';
 
+  const closures = currentClosures(trail.name);
+  const sectionClosed = Boolean(trail.closureReason) || closures.some(c => c.kind === 'closed');
+  // Closures come from the database and lib/closures.ts; a "closed" label in
+  // trail-metadata.json is ignored so it can't contradict them.
+  const badgeText = /closed/i.test(meta.headerSubtext ?? '') ? '' : meta.headerSubtext;
+
   return (
     <div>
       {/* Breadcrumb */}
@@ -64,7 +84,7 @@ export default async function TrailPage({ params }: Props) {
           <ol className="flex items-center gap-2 text-sm text-gray-500">
             <li><Link href="/" className="text-brand-dark hover:underline">Home</Link></li>
             <li className="text-gray-400">/</li>
-            <li><Link href="/explore" className="text-brand-dark hover:underline">Explore</Link></li>
+            <li><Link href={`/explore?trail=${trail.id}`} className="text-brand-dark hover:underline">Explore</Link></li>
             <li className="text-gray-400">/</li>
             <li className="text-gray-600 truncate max-w-[200px]">{trail.name}</li>
           </ol>
@@ -77,19 +97,24 @@ export default async function TrailPage({ params }: Props) {
           role="img"
           aria-hidden="true"
           className="w-full h-full bg-cover bg-center"
-          style={{
-            backgroundImage: `url('${meta.imageUrl ?? '/assets/img/placeholder.jpeg'}')`,
-            filter: 'brightness(0.65)',
-          }}
+          style={
+            heroImage
+              ? { backgroundImage: `url('${heroImage}')`, filter: 'brightness(0.65)' }
+              : { backgroundImage: 'linear-gradient(135deg, #24380A, #4A7212)' }
+          }
         />
         <div className="absolute bottom-0 left-0 right-0 px-8 pb-6 flex flex-col gap-2">
           {!trail.isActive ? (
             <span className="inline-block self-start px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-red-600 bg-opacity-90 text-white">
               Trail Closed
             </span>
-          ) : meta.headerSubtext ? (
+          ) : sectionClosed ? (
+            <span className="inline-block self-start px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-amber-600 bg-opacity-90 text-white">
+              Section closed
+            </span>
+          ) : badgeText ? (
             <span className="inline-block self-start px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-brand-light bg-opacity-90 text-white">
-              {meta.headerSubtext}
+              {badgeText}
             </span>
           ) : null}
           <h1 className="text-white text-3xl md:text-5xl font-extrabold drop-shadow-lg">{trail.name}</h1>
@@ -106,21 +131,13 @@ export default async function TrailPage({ params }: Props) {
         </div>
       </div>
 
-      {/* Closure alert */}
-      {!trail.isActive && (
-        <div className="container mx-auto px-4 mb-4">
-          <div className="flex items-start gap-3 bg-red-50 border border-red-300 rounded-xl p-4 text-red-800">
-            <i className="fas fa-exclamation-triangle mt-0.5 flex-shrink-0" aria-hidden="true" />
-            <div>
-              <strong>This trail is currently closed.</strong>
-              {trail.closureReason && ` ${trail.closureReason}.`}
-              {trail.closureUntil && (
-                <> Expected to reopen: <strong>{new Date(trail.closureUntil).toLocaleDateString('en-SG', { day: 'numeric', month: 'long', year: 'numeric' })}</strong>.</>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Closures: the database's own, then NParks' notices (lib/closures.ts) */}
+      <TrailClosures
+        isActive={trail.isActive}
+        closureReason={trail.closureReason}
+        closureUntil={trail.closureUntil}
+        closures={closures}
+      />
 
       {/* Stat cards */}
       <div className="container mx-auto px-4 mb-6">
@@ -138,6 +155,23 @@ export default async function TrailPage({ params }: Props) {
             </div>
           ))}
         </div>
+      </div>
+
+      {/* Getting there: hands off to Google Maps on the phone */}
+      <div className="container mx-auto px-4 mb-6">
+        <section className="bg-white border border-gray-200 rounded-xl p-4 sm:p-6" aria-labelledby="get-there">
+          <div className="flex flex-wrap items-baseline justify-between gap-2 mb-3">
+            <h2 id="get-there" className="text-xl font-bold text-brand-dark">Get there</h2>
+            <Link href={`/explore?trail=${trail.id}`} className="text-sm font-semibold text-brand-dark underline underline-offset-4">
+              See it on the trail map
+            </Link>
+          </div>
+          {navigation ? (
+            <NavigateButtons name={trail.name} navigation={navigation} />
+          ) : (
+            <p className="text-sm text-gray-600">We don&apos;t have a start point for this trail yet.</p>
+          )}
+        </section>
       </div>
 
       {/* Main layout */}
@@ -257,13 +291,13 @@ export default async function TrailPage({ params }: Props) {
           {/* Right column */}
           <div className="lg:w-5/12 space-y-5">
             {/* Map */}
-            {trail.lat && trail.lng && apiKey && (
+            {mapPoint && apiKey && (
               <section className="bg-white border border-gray-200 rounded-xl p-6">
                 <h2 className="text-xl font-bold text-brand-dark border-b-2 border-brand-pale pb-2 mb-4">Trail Location</h2>
-                <TrailMap lat={trail.lat} lng={trail.lng} trailName={trail.name} apiKey={apiKey} />
+                <TrailMap lat={mapPoint.lat} lng={mapPoint.lng} trailName={trail.name} apiKey={apiKey} />
                 <p className="text-gray-400 text-xs mt-2">
                   <i className="fas fa-map-marker-alt mr-1" aria-hidden="true" />
-                  {trail.lat.toFixed(5)}, {trail.lng.toFixed(5)}
+                  {mapPoint.lat.toFixed(5)}, {mapPoint.lng.toFixed(5)}
                 </p>
               </section>
             )}

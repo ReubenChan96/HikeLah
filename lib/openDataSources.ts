@@ -1,7 +1,7 @@
 import rawSources from '@/public/data/opendata-sources.json';
 
 // Written by `npm run data:build` (scripts/opendata.mjs) each time the map
-// data is rebuilt, so the credit on /map always names the right date.
+// data is rebuilt, so the map credit on /explore always names the right date.
 interface OpenDataSources {
   accessedOn: string;
   datasets: Record<string, { name: string; lastUpdatedAt: string | null }>;
