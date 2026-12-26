@@ -188,7 +188,7 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
         </button>
         {FILTER_GROUPS.map(group => (
           <div key={group.label} className="flex flex-none gap-2" role="group" aria-label={group.label}>
-            <span className="w-px flex-none self-stretch bg-brand-dark/15" aria-hidden="true" />
+            <span className="w-px flex-none self-stretch bg-brand-dark/15 lg:hidden" aria-hidden="true" />
             {group.options.map(option => {
               const on = filters.includes(option.value);
               return (
