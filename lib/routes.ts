@@ -103,7 +103,7 @@ export const ROUTES: RouteDefinition[] = [
     name: 'Summit loop',
     shape: 'loop',
     stops: [
-      { name: 'Visitor Centre', at: [103.7764, 1.3505] },
+      { name: 'Visitor Centre', at: [103.77668, 1.34839] },
       { name: 'Summit', at: [103.7763, 1.3546] },
       { at: [103.7795, 1.3525] },
     ],
