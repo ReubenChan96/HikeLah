@@ -385,7 +385,9 @@ export const ROUTES: RouteDefinition[] = [
   {
     id: 'eastern-corridor',
     trail: 'Eastern Corridor',
-    name: 'Pasir Ris Park to East Coast Park',
+    // NParks gives 18 km for the corridor; this traces the main way through
+    // its stops, 13.8 km. The name says so, because the trail page shows 18.
+    name: 'Main way through, Pasir Ris Park to East Coast Park',
     shape: 'one-way',
     network: 'connectors',
     // NParks lists the stops from Pasir Ris to East Coast Park; the order
