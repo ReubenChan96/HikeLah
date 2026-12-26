@@ -35,7 +35,7 @@ a pull request when NParks data changes (docs/opendata.md).
 
 ```
 app/                        → Next.js App Router pages (server components by default)
-  layout.tsx                → Root layout: Navbar, Footer, GA4, fonts (app/fonts.ts, self-hosted)
+  layout.tsx                → Root layout: Navbar, Footer, fonts (app/fonts.ts, self-hosted)
   page.tsx                  → Home page: family hero, featured trails and facts from the DB (lib/familyTrails.ts)
   explore/page.tsx          → Explore: trail list and map in one view (ExploreView); ?trail=ID&f=filters
   trails/[id]/page.tsx      → Trail detail: hero, stats, map, weather widget
@@ -43,7 +43,6 @@ app/                        → Next.js App Router pages (server components by d
   about-me/page.tsx
   useful-links/page.tsx    → Useful links: grouped, checked links (lib/usefulLinks.ts) + a guide for every trail
   api/
-    trails/route.ts         → GET /api/trails → prisma.trail.findMany()
     trail-tracks/route.ts   → Static: our trails' lines only, cut from the NParks Tracks GeoJSON at build
     routes/route.ts         → Static: linked routes (line, gaps, stops, km), traced at build
     weather/route.ts        → GET /api/weather?lat&lng&region → NEA weather near a trail + hike verdict (cached 5 min)

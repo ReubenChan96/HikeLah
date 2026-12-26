@@ -36,24 +36,6 @@ export function haversineKm(lat1: number, lng1: number, lat2: number, lng2: numb
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
-export interface NowcastArea {
-  name: string;
-  label_location: { latitude: number; longitude: number };
-}
-
-export function nearestArea(lat: number, lng: number, areas: NowcastArea[]): string | null {
-  let best: string | null = null;
-  let bestDistance = Infinity;
-  for (const area of areas) {
-    const d = haversineKm(lat, lng, area.label_location.latitude, area.label_location.longitude);
-    if (d < bestDistance) {
-      bestDistance = d;
-      best = area.name;
-    }
-  }
-  return best;
-}
-
 export function formatPeriod(start: string, end: string): string {
   const fmt = (t: Date) =>
     t.toLocaleTimeString('en-SG', { hour: 'numeric', hour12: true, timeZone: 'Asia/Singapore' });

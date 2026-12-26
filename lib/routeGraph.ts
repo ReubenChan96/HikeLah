@@ -370,18 +370,6 @@ export function buildGraph(collection: TrackCollection, options: GraphOptions = 
   return { nodes, edges, adjacent, component, componentLength };
 }
 
-/** How fragmented the network is: piece count and the biggest pieces in km. */
-export function networkSummary(graph: Graph) {
-  const total = graph.componentLength.reduce((sum, l) => sum + l, 0);
-  const sorted = [...graph.componentLength].sort((a, b) => b - a);
-  return {
-    totalKm: total / 1000,
-    pieces: sorted.length,
-    largestKm: sorted.slice(0, 5).map(l => l / 1000),
-    bridges: graph.edges.filter(e => e.bridge).length,
-  };
-}
-
 // Stops snap to a node on a piece of network at least this long, so a stop
 // never lands on a stray 20 m scrap of path next to the real one.
 const MIN_SNAP_PIECE_METRES = 300;
