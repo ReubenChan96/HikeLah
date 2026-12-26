@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  exitsFrom, formatMetres, mrtAccess, nearestJoin, walkMinutes, type MrtExit,
+  connectedParts, directionTo, exitsFrom, formatMetres, mainWalk, mrtAccess, nearestJoin, walkMinutes, type MrtExit,
 } from '@/lib/mrtAccess';
 import { walkingUrl } from '@/lib/trailNavigation';
 import { buildExits, diffExits, exitLabel, stationName, unknownStationCodes } from '../scripts/opendata/transform.mjs';
@@ -59,6 +59,65 @@ describe('mrtAccess', () => {
 
   it('lists at most the number of stations asked for', () => {
     expect(mrtAccess(exits, trail, { maxMetres: 5000, stations: 1 })).toHaveLength(1);
+  });
+});
+
+describe('the main walk', () => {
+  // A 1 km trail along BASE, a branch meeting it in a T, a piece 60 m off its
+  // east end (a gap in the data), and a 20 m stub 300 m north (Bukit Timah's
+  // Hillview boardwalk, in miniature).
+  const main = [at(0, 0), at(1000, 0)];
+  const branch = [at(500, 10), at(500, 400)];
+  const gapPiece = [at(1060, 0), at(1300, 0)];
+  const stub = [at(200, 300), at(220, 300)];
+
+  it('groups lines that meet, T-junctions included, longest first', () => {
+    const parts = connectedParts([stub, main, branch, gapPiece]);
+    expect(parts.map(p => Math.round(p.metres))).toEqual([1390, 240, 20]);
+  });
+
+  it('keeps pieces a data gap away and drops short pieces mapped off on their own', () => {
+    const walk = mainWalk([stub, main, branch, gapPiece]);
+    expect(walk).toContain(gapPiece);
+    expect(walk).not.toContain(stub);
+  });
+
+  it('keeps both halves of a corridor mapped in two long pieces', () => {
+    const far = [at(0, 5000), at(600, 5000)];
+    expect(mainWalk([main, far])).toEqual([main, far]);
+  });
+
+  it('walks from a station by a stray piece to the main walk instead', () => {
+    const station = exit('Hillview MRT Station', 'Exit A', 210, 400); // 100 m from the stub, 400 m from the trail
+    const [result] = mrtAccess([station], { lines: [main, stub], pin: null });
+    expect(result.metres).toBe(400);
+    expect(result.join.lat).toBeCloseTo(BASE[1], 5);
+  });
+});
+
+describe('where the walk joins the trail', () => {
+  const pin = { lng: BASE[0], lat: BASE[1] };
+  const line = [[at(0, 0), at(2000, 0)]];
+
+  it('says when the walk joins near the map pin', () => {
+    const [result] = mrtAccess([exit('Near MRT Station', 'Exit A', 100, 200)], { lines: line, pin });
+    expect(result.fromPin).toEqual({ metres: 100, direction: 'east', near: true });
+  });
+
+  it('says how far and which way the walk joins from the pin, at the trail edge', () => {
+    const [result] = mrtAccess([exit('Far End MRT Station', 'Exit B', 1800, 200)], { lines: line, pin });
+    expect(result.fromPin).toEqual({ metres: 1800, direction: 'east', near: false });
+  });
+
+  it('gives nothing about the pin when the trail has none', () => {
+    const [result] = mrtAccess([exit('Bishan MRT Station', 'Exit A', 100, 200)], { lines: line, pin: null });
+    expect(result.fromPin).toBeNull();
+  });
+
+  it('names compass directions', () => {
+    expect(directionTo(at(0, 0), at(0, 100))).toBe('north');
+    expect(directionTo(at(0, 0), at(-100, -100))).toBe('south-west');
+    expect(directionTo(at(0, 0), at(100, 10))).toBe('east');
   });
 });
 
