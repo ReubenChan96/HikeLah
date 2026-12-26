@@ -48,5 +48,5 @@ export async function attractionsNearTrail(
 ): Promise<{ attractions: NearbyAttraction[]; fromLines: boolean }> {
   const [all, byTrail] = await Promise.all([loadAttractions(), loadTrailLines()]);
   const lines = byTrail.get(trailName) ?? [];
-  return { attractions: nearbyAttractions(all, { lines, pin }), fromLines: lines.length > 0 };
+  return { attractions: nearbyAttractions(all, { lines, pin, name: trailName }), fromLines: lines.length > 0 };
 }

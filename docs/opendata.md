@@ -1,6 +1,7 @@
 # Open data pipeline
 
-HikeLah's map lines come from NParks open data on data.gov.sg. This page
+HikeLah's map lines come from NParks open data on data.gov.sg, and the
+nearby attractions on trail pages from the Singapore Tourism Board's. This page
 explains how that data gets from data.gov.sg into the app, and what to do
 when it changes.
 
@@ -28,10 +29,13 @@ You can also run it by hand: **Actions → Open data refresh → Run workflow**
 | --- | --- | --- | --- |
 | `tracks` | [NParks Tracks](https://data.gov.sg/datasets/d_306cc1018cb733346681883ee6d73054/view) | `d_306cc1018cb733346681883ee6d73054` | PARK, TYPE, PARK_TYPE |
 | `loops` | [Park Connector Loop](https://data.gov.sg/datasets/d_a69ef89737379f231d2ae93fd1c5707f/view) | `d_a69ef89737379f231d2ae93fd1c5707f` | PARK, PCN_LOOP |
+| `attractions` | [Tourist Attractions](https://data.gov.sg/datasets/d_0f2f47515425404e6c9d2a040dd87354/view) | `d_0f2f47515425404e6c9d2a040dd87354` | PAGETITLE, LATITUDE, LONGTITUDE, ADDRESS, POSTALCODE, META_DESCRIPTION, OVERVIEW, OPENING_HOURS, URL_PATH, EXTERNAL_LINK |
 
-Publisher: National Parks Board. Licence: [Singapore Open Data
-Licence](https://data.gov.sg/open-data-licence); the map credit on /explore is
-generated from `opendata-sources.json`, so its date is always right.
+Publishers: National Parks Board (tracks, loops) and Singapore Tourism Board
+(attractions). Licence: [Singapore Open Data
+Licence](https://data.gov.sg/open-data-licence); the map credit on /explore and
+the attractions credit on trail pages are generated from
+`opendata-sources.json`, so their dates are always right.
 
 **How a change is detected:** `GET
 https://api-production.data.gov.sg/v2/public/api/datasets/{id}/metadata`
@@ -52,6 +56,15 @@ the git history), now in `scripts/opendata/transform.mjs`:
 | Export at full precision with a zero height (6.5 MB) | Drop height, round to about 1 m, simplify within 3 m (about 1.5 MB) |
 | Park names in capitals ("ADAM PC") | Title case with PC and PK spelled out ("Adam Park Connector") |
 
+**Attractions** (new in Dec 2026, `buildAttractions()`): STB's file is a 2018
+export of its website, so the build turns page titles into place names,
+repairs double-encoded text, drops duplicates and applies the corrections in
+`scripts/opendata/attractionFixes.mjs` (places that have closed, moved or been
+renamed since). Each kept place has name, summary, address, hours and link;
+the trail page shows name and summary, and measures distance to the trail's
+NParks lines (`lib/nearbyAttractions.ts`). When STB publishes an update,
+check the pull request's added and removed places against that file.
+
 ## Safety checks
 
 The build stops, and no pull request opens, if a download:
@@ -59,6 +72,7 @@ The build stops, and no pull request opens, if a download:
 - isn't a GeoJSON FeatureCollection, or has fewer features than expected
   (a truncated download);
 - has points outside Singapore (for example, coordinates in SVY21 metres);
+  for attractions, more than 5% of them;
 - is missing a field the transform needs;
 - would leave the map with under 80% of its current lines (rerun with
   `--allow-shrink` once you've checked the source).
@@ -88,3 +102,7 @@ until the table is updated.
   `docs/database.md`. When that happens, the build would produce a migration
   for review here; it would still never write to the live database itself.
 - `park-connector-loops.geojson` is built but not drawn on the map yet.
+- data.gov.sg isn't reachable from Claude's cloud sandbox. To build a new
+  dataset from there, push the pipeline change to a branch and run **Open
+  data refresh** on that branch with *force*; it opens a pull request into the
+  branch with the built files.

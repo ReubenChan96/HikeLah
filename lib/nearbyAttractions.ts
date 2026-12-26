@@ -26,6 +26,8 @@ export interface NearbyAttraction extends Attraction {
 export interface TrailShape {
   lines: Position[][];
   pin: LatLng | null;
+  /** The trail's name, so the trail itself isn't listed as an attraction. */
+  name?: string;
 }
 
 export interface NearbyOptions {
@@ -103,6 +105,19 @@ export function distanceToTrailKm(point: LatLng, trail: TrailShape): number {
   return Infinity;
 }
 
+const nameKey = (name: string) =>
+  name.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(w => w && w !== 'the').slice(0, 2).join(' ');
+
+/**
+ * True when an attraction is the trail's own park: STB lists "East Coast
+ * Park" and "Labrador Nature Reserve", which on those trails' pages would just
+ * be the trail again. Compares the first two words, ignoring "the".
+ */
+export function isSamePlace(trailName: string, attractionName: string): boolean {
+  const a = nameKey(trailName);
+  return a.includes(' ') && a === nameKey(attractionName);
+}
+
 /**
  * The attractions worth showing for one trail, nearest first: everything
  * within an easy walk, topped up from a little further when that's fewer than
@@ -116,6 +131,7 @@ export function nearbyAttractions(
   const { walkKm, maxKm, minShown, limit } = { ...NEARBY_DEFAULTS, ...options };
   if (!trail.lines.length && !trail.pin) return [];
   const ranked = attractions
+    .filter(a => !trail.name || !isSamePlace(trail.name, a.name))
     .map(a => ({ ...a, km: distanceToTrailKm(a, trail) }))
     .filter(a => a.km <= maxKm)
     .sort((a, b) => a.km - b.km || a.name.localeCompare(b.name));

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Position } from '@/lib/geo';
 import {
-  attractionsFrom, distanceToLineKm, distanceToTrailKm, formatAttractionDistance, nearbyAttractions, placeSearchUrl,
+  attractionsFrom, distanceToLineKm, distanceToTrailKm, formatAttractionDistance, isSamePlace, nearbyAttractions, placeSearchUrl,
   type Attraction,
 } from '@/lib/nearbyAttractions';
 
@@ -62,6 +62,11 @@ describe('nearbyAttractions', () => {
     expect(nearbyAttractions([at(0.1)], { lines: [], pin: null })).toEqual([]);
   });
 
+  it("leaves out the trail's own park", () => {
+    const own = nearbyAttractions([at(0, 'East Coast Park'), at(0.5, 'Katong')], { ...trail, name: 'East Coast Park' });
+    expect(own.map(a => a.name)).toEqual(['Katong']);
+  });
+
   it('adds the distance to each one', () => {
     expect(nearbyAttractions([at(0.5)], trail)[0].km).toBeCloseTo(0.5, 1);
   });
@@ -95,5 +100,19 @@ describe('placeSearchUrl', () => {
     expect(placeSearchUrl('Raffles\' Landing Site')).toBe(
       'https://www.google.com/maps/search/?api=1&query=Raffles\'%20Landing%20Site%2C%20Singapore',
     );
+  });
+});
+
+describe('isSamePlace', () => {
+  it('matches a trail to its own park by the first two words', () => {
+    expect(isSamePlace('Labrador Nature Park', 'Labrador Nature Reserve')).toBe(true);
+    expect(isSamePlace('Southern Ridges', 'The Southern Ridges')).toBe(true);
+    expect(isSamePlace('MacRitchie Reservoir Trail', 'MacRitchie Reservoir Park')).toBe(true);
+  });
+
+  it('keeps different places that share a word', () => {
+    expect(isSamePlace('Southern Ridges', 'HortPark')).toBe(false);
+    expect(isSamePlace('Kent Ridge Park', 'Kent Vale')).toBe(false);
+    expect(isSamePlace('Rail Corridor', 'Rail')).toBe(false);
   });
 });
