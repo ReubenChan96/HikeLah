@@ -9,15 +9,34 @@ import type { LatLng, Position } from '@/lib/geo';
 
 const LAYER = { edge: 10, line: 11, gap: 12 };
 
-/** A trail's pin: yellow, ringed in the trail's green. */
-export function trailPinIcon(maps: typeof google.maps, scale: number): google.maps.Symbol {
+// A teardrop 28 px tall with its tip on the trail, and Font Awesome's hiker in its head.
+export const PIN_PATH = 'M0 0C-2-6-10-10-10-18A10 10 0 1 1 10-18C10-10 2-6 0 0Z';
+const PIN_HEAD = -18;
+const HIKER = '\uf6ec';
+
+/** How a trail's pin looks: green with a yellow hiker, so it reads as a walk and not just a dot. */
+export function trailPin(
+  maps: typeof google.maps,
+  chosen = false,
+): { icon: google.maps.Symbol; label: google.maps.MarkerLabel } {
+  const scale = chosen ? 1.5 : 1.1;
   return {
-    path: maps.SymbolPath.CIRCLE,
-    scale,
-    fillColor: TRAIL_LINE.stitch,
-    fillOpacity: 1,
-    strokeColor: TRAIL_LINE.colour,
-    strokeWeight: Math.max(3, scale * 0.55),
+    icon: {
+      path: PIN_PATH,
+      scale,
+      fillColor: TRAIL_LINE.colour,
+      fillOpacity: 1,
+      strokeColor: EDGE_COLOUR,
+      strokeWeight: 2,
+      labelOrigin: new maps.Point(0, PIN_HEAD),
+    },
+    label: {
+      text: HIKER,
+      color: TRAIL_LINE.stitch,
+      fontFamily: '"Font Awesome 5 Free"',
+      fontSize: `${Math.round(12 * scale)}px`,
+      fontWeight: '900',
+    },
   };
 }
 

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useGoogleMap } from '@/lib/useGoogleMap';
 import { MAP_STYLES } from '@/lib/mapStyle';
 import { BIKE_ONLY, EDGE_COLOUR, pathLineOptions, trailLineOptions, YOU_COLOUR } from '@/lib/trailLines';
-import { drawTrail, trailPinIcon } from '@/lib/trailOverlay';
+import { drawTrail, trailPin } from '@/lib/trailOverlay';
 import { trailShape } from '@/lib/trailShape';
 import type { Bounds, LatLng } from '@/lib/geo';
 import { trailBounds, type TrailTrackCollection } from '@/lib/trailTracks';
@@ -21,9 +21,8 @@ const PATHS_TILE_URL = '/api/paths/tiles';
 // From this zoom (a park or two on screen) the map swaps the overview for detail tiles.
 const DETAIL_ZOOM = 14;
 
-// Nothing picked, whole island on screen: the path network is a quiet backdrop.
-const OVERVIEW_OPACITY = 0.45;
-const PATH_WEIGHT = 1.5;
+// The whole island's path network, if you turn it on, stays behind the trails.
+const OVERVIEW_OPACITY = 0.7;
 // Trails you could choose. The chosen one is wider, with a white edge (lib/trailOverlay.ts).
 const TRAIL_WEIGHT = 5;
 // Higher draws on top. The chosen trail sits above all of these (lib/trailOverlay.ts).
@@ -44,7 +43,7 @@ interface ExploreMapProps {
   /** Space the bottom sheet and floating buttons cover, so fitted views stay visible. */
   insets: MapInsets;
   userLocation: LatLng | null;
-  /** Every NParks path, faint, under our trails. */
+  /** Every NParks path, under our trails. Off until someone asks for it. */
   showPaths: boolean;
   onSelect: (id: number) => void;
   onTrailLines: (bounds: Record<string, Bounds>) => void;
@@ -182,28 +181,20 @@ export default function ExploreMap({
   }, [routeLayer, trails, visibleIds, selected]);
 
   // The same for trails without a linked route, which show their park's paths.
-  // Once a trail is chosen, only that park's other paths stay, as a backdrop.
+  // Bike-only paths never look like part of a walk, so only "Park paths" shows them.
   const routeTrails = useMemo(() => new Set(Object.keys(routes ? routesByTrail(routes.routes) : {})), [routes]);
   useEffect(() => {
     if (!map) return;
     const visibleNames = new Set(trails.filter(t => visibleIds.has(t.id)).map(t => t.name));
-    map.data.setStyle(feature => {
-      const names = trailsOf(feature);
-      const type = String(feature.getProperty('type') ?? '');
-      const inChosen = selected !== null && names.includes(selected.name);
-      const backdrop = type === BIKE_ONLY || (selected !== null && routeTrails.has(selected.name));
-      if (selected || backdrop) {
-        // With "Park paths" on, the path layer already draws these. Bike-only
-        // paths always count as backdrop, so they never look like part of a walk.
-        return { visible: inChosen && backdrop && !showPaths, ...pathLineOptions(type, PATH_WEIGHT), zIndex: LAYER.tracks };
-      }
-      return {
-        visible: names.some(name => visibleNames.has(name) && !routeTrails.has(name)),
-        ...trailLineOptions(TRAIL_WEIGHT),
-        zIndex: LAYER.tracks,
-      };
-    });
-  }, [map, trails, visibleIds, selected, routeTrails, showPaths]);
+    map.data.setStyle(feature => ({
+      visible:
+        !selected &&
+        feature.getProperty('type') !== BIKE_ONLY &&
+        trailsOf(feature).some(name => visibleNames.has(name) && !routeTrails.has(name)),
+      ...trailLineOptions(TRAIL_WEIGHT),
+      zIndex: LAYER.tracks,
+    }));
+  }, [map, trails, visibleIds, selected, routeTrails]);
 
   // The chosen trail, over everything else.
   const selectedName = selected?.name ?? null;
@@ -223,7 +214,7 @@ export default function ExploreMap({
     if (!map || !maps) return;
     const markers = markersRef.current;
     for (const trail of trails) {
-      const marker = new maps.Marker({ map, title: trail.name, icon: trailPinIcon(maps, 7), visible: false });
+      const marker = new maps.Marker({ map, title: trail.name, ...trailPin(maps), visible: false });
       marker.addListener('click', () => onSelectRef.current(trail.id));
       markers.set(trail.id, marker);
     }
@@ -233,8 +224,8 @@ export default function ExploreMap({
     };
   }, [map, trails]);
 
-  // Choosing one shrinks the rest. A chosen trail with a linked route shows
-  // its stops instead, so its pin steps aside.
+  // Choosing one hides the rest. A chosen trail with a linked route shows its
+  // stops instead, so its pin steps aside too.
   const pinHidden = Boolean(chosen?.isRoute);
   useEffect(() => {
     const maps = mapsRef.current;
@@ -242,9 +233,11 @@ export default function ExploreMap({
     for (const [id, marker] of markersRef.current) {
       const pin = pins[id];
       const isSelected = selected?.id === id;
-      marker.setVisible(Boolean(pin) && (isSelected ? !pinHidden : visibleIds.has(id)));
+      marker.setVisible(Boolean(pin) && (selected ? isSelected && !pinHidden : visibleIds.has(id)));
       if (pin) marker.setPosition(pin);
-      marker.setIcon(trailPinIcon(maps, isSelected ? 10 : selected ? 5 : 7));
+      const { icon, label } = trailPin(maps, isSelected);
+      marker.setIcon(icon);
+      marker.setLabel(label);
       marker.setZIndex(isSelected ? 10 : 1);
     }
   }, [map, pins, visibleIds, selected, pinHidden]);
@@ -324,14 +317,14 @@ export default function ExploreMap({
     // Far out, one quiet colour. Close up, each kind of path in its own look.
     const overview = new maps.Data();
     overview.setStyle({
-      ...pathLineOptions('Footpath', PATH_WEIGHT),
+      ...pathLineOptions('Footpath'),
       strokeOpacity: OVERVIEW_OPACITY,
       zIndex: LAYER.paths,
       clickable: false,
     });
     const detail = new maps.Data();
     detail.setStyle(feature => ({
-      ...pathLineOptions(String(feature.getProperty('type') ?? ''), PATH_WEIGHT),
+      ...pathLineOptions(String(feature.getProperty('type') ?? '')),
       zIndex: LAYER.paths,
       clickable: false,
     }));

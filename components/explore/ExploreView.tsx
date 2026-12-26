@@ -57,7 +57,7 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
   // The same, but only used to tell that someone has reached a trail's start.
   const [here, setHere] = useState<LatLng | null>(null);
   const [locating, setLocating] = useState<Locating>('idle');
-  const [showPaths, setShowPaths] = useState(true);
+  const [showPaths, setShowPaths] = useState(false);
   const sheetAreaRef = useRef<HTMLDivElement>(null);
 
   const selected = trails.find(t => t.id === selectedId) ?? null;
@@ -280,7 +280,7 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
             <i className="fas fa-layer-group" aria-hidden="true" />
             Map key
           </summary>
-          <MapKey links paths className="mt-2 space-y-1.5 rounded-2xl bg-white p-3 shadow-md ring-1 ring-black/5" />
+          <MapKey pins={!selected} links={Boolean(selected)} paths={showPaths} className="mt-2 space-y-1.5 rounded-2xl bg-white p-3 shadow-md ring-1 ring-black/5" />
         </details>
         <div className={`absolute right-3 top-3 ${mapButtons ? '' : 'hidden'}`}>
           <button

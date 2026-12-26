@@ -1,4 +1,5 @@
-import { EDGE_COLOUR, PLACE_COLOUR, SUGGESTED_LINK, TRAIL_LINE, TRAIL_LINE_STYLES, type LinePattern } from '@/lib/trailLines';
+import { EDGE_COLOUR, MIN_LINE_WEIGHT, PLACE_COLOUR, SUGGESTED_LINK, TRAIL_LINE, TRAIL_LINE_STYLES, type LinePattern } from '@/lib/trailLines';
+import { PIN_PATH } from '@/lib/trailOverlay';
 
 type Swatch = LinePattern | 'dots';
 
@@ -8,7 +9,7 @@ function LineSwatch({ colour, pattern }: { colour: string; pattern: Swatch }) {
       {pattern === 'dots' ? (
         [4, 11.5, 19, 26.5].map(x => <circle key={x} cx={x} cy="6" r="2.6" fill={colour} />)
       ) : (
-        <line x1="1" y1="6" x2="29" y2="6" stroke={colour} strokeWidth="2" strokeDasharray={pattern === 'dashes' ? '5 4' : undefined} />
+        <line x1="1" y1="6" x2="29" y2="6" stroke={colour} strokeWidth={MIN_LINE_WEIGHT} strokeDasharray={pattern === 'dashes' ? '5 4' : undefined} />
       )}
       {pattern === 'ticks' && <path d="M4 2V10M9 2V10M14 2V10M19 2V10M24 2V10" stroke={colour} strokeWidth="1.5" />}
     </svg>
@@ -37,7 +38,20 @@ function PinSwatch({ fill, ring, text }: { fill: string; ring: string; text?: st
   );
 }
 
+function TrailPinSwatch() {
+  return (
+    <span className="relative inline-block h-6 w-[30px] flex-none text-center" aria-hidden="true">
+      <svg width="18" height="24" viewBox="-11 -29 22 30" className="absolute inset-x-0 mx-auto">
+        <path d={PIN_PATH} fill={TRAIL_LINE.colour} stroke={EDGE_COLOUR} strokeWidth="1.5" />
+      </svg>
+      <i className="fas fa-hiking relative top-[3px] text-[9px] leading-none" style={{ color: TRAIL_LINE.stitch }} />
+    </span>
+  );
+}
+
 interface MapKeyProps {
+  /** Every trail has a pin on this map, to tap. */
+  pins?: boolean;
   /** The trail's own line is on this map (we have no lines for a few trails). */
   trail?: boolean;
   /** Dotted links are on this map. */
@@ -53,6 +67,7 @@ interface MapKeyProps {
 
 /** What each line and pin on the map means, drawn from the same styles as the map. */
 export default function MapKey({
+  pins = false,
   trail = true,
   links = false,
   exits = false,
@@ -63,8 +78,14 @@ export default function MapKey({
   const row = 'flex items-center gap-2';
   return (
     <ul className={`text-xs text-ink ${className}`} aria-label="Map key">
+      {pins && (
+        <li className={row}>
+          <TrailPinSwatch />
+          A trail: tap to open it
+        </li>
+      )}
       <li className={row}>
-        {trail ? <TrailSwatch /> : <PinSwatch fill={TRAIL_LINE.stitch} ring={TRAIL_LINE.colour} />}
+        {trail ? <TrailSwatch /> : <TrailPinSwatch />}
         {TRAIL_LINE.label}
       </li>
       {links && (

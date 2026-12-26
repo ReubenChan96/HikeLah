@@ -8,7 +8,7 @@ import type { RouteCollection } from '@/lib/buildRoutes';
 import type { LatLng } from '@/lib/geo';
 import { MAP_STYLES } from '@/lib/mapStyle';
 import { EDGE_COLOUR, PLACE_COLOUR, SUGGESTED_LINK, suggestedLinkStyle } from '@/lib/trailLines';
-import { drawTrail, mapTag, trailPinIcon } from '@/lib/trailOverlay';
+import { drawTrail, mapTag, trailPin } from '@/lib/trailOverlay';
 import { shapeBounds, trailShape, type TrailShape } from '@/lib/trailShape';
 import type { TrailTrackCollection } from '@/lib/trailTracks';
 
@@ -71,7 +71,7 @@ export default function TrailMap({ lat, lng, trailName, apiKey, places = [], mrt
         clickableIcons: false,
       });
       // The "From the MRT" walks are described from this pin, so it always shows.
-      new maps.Marker({ position, map, title: trailName, icon: trailPinIcon(maps, 10), zIndex: 10 });
+      new maps.Marker({ position, map, title: trailName, ...trailPin(maps, true), zIndex: 10 });
 
       const bounds = new maps.LatLngBounds(position);
       const fit = () => {

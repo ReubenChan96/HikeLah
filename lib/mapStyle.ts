@@ -20,7 +20,6 @@ export const MAP_BASE = {
 export const MAP_LABELS = {
   place: { colour: '#523735', on: 'land' },
   road: { colour: '#6b5a4c', on: 'road' },
-  sight: { colour: '#6b5a4c', on: 'land' },
   park: { colour: '#33501a', on: 'park' },
   water: { colour: '#3a5c58', on: 'water' },
 } as const satisfies Record<string, { colour: string; on: keyof typeof MAP_BASE }>;
@@ -51,14 +50,14 @@ export const MAP_STYLES: google.maps.MapTypeStyle[] = [
   paint('landscape.natural', 'geometry', MAP_BASE.open),
   paint('landscape.natural.landcover', 'geometry', MAP_BASE.forest),
 
-  // Places: names of parks and sights only, no icons to compete with our pins.
-  off('poi', 'labels.icon'),
+  // Places: park names only. Shops, malls and sights compete with our pins.
+  off('poi', 'labels'),
   paint('poi', 'geometry', MAP_BASE.open),
-  paint('poi', 'labels.text.fill', MAP_LABELS.sight.colour),
-  ...['poi.business', 'poi.government', 'poi.medical', 'poi.place_of_worship', 'poi.school', 'poi.sports_complex'].flatMap(
-    place => [off(place, 'geometry'), off(place, 'labels')],
+  ...['poi.business', 'poi.government', 'poi.medical', 'poi.place_of_worship', 'poi.school', 'poi.sports_complex'].map(place =>
+    off(place, 'geometry'),
   ),
   paint('poi.park', 'geometry.fill', MAP_BASE.park),
+  { featureType: 'poi.park', elementType: 'labels.text', stylers: [{ visibility: 'on' }] },
   paint('poi.park', 'labels.text.fill', MAP_LABELS.park.colour),
 
   // Roads: there to find your way, never the brightest thing on the map.

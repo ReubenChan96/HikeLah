@@ -3,6 +3,7 @@ import { MAP_BASE, MAP_LABELS, MAP_STYLES } from '@/lib/mapStyle';
 import {
   EDGE_COLOUR,
   pathLineOptions,
+  MIN_LINE_WEIGHT,
   PLACE_COLOUR,
   SUGGESTED_LINK,
   suggestedLinkStyle,
@@ -46,6 +47,15 @@ describe('lines and pins against the base map', () => {
     const faintest = Math.min(...TRAIL_LINE_STYLES.map(s => contrast(s.colour, MAP_BASE.land)));
     for (const road of [MAP_BASE.road, MAP_BASE.expressway]) {
       expect(contrast(road, MAP_BASE.land)).toBeLessThan(faintest / 2);
+    }
+  });
+
+  it('draws no line thinner than 3 px', () => {
+    expect(MIN_LINE_WEIGHT).toBeGreaterThanOrEqual(3);
+    for (const { types } of TRAIL_LINE_STYLES) {
+      const { strokeOpacity, strokeWeight, icons } = pathLineOptions(types[0]);
+      const weight = strokeOpacity === 0 ? icons![0].icon!.strokeWeight : strokeWeight;
+      expect(weight).toBeGreaterThanOrEqual(MIN_LINE_WEIGHT);
     }
   });
 
@@ -94,14 +104,14 @@ describe('telling things apart without full colour vision', () => {
     }
   });
 
-  it('your location, a trail pin and a numbered signpost differ clearly', () => {
+  it('your location, a trail stop and a numbered signpost differ clearly', () => {
     expect(worst(YOU_COLOUR, TRAIL_LINE.stitch)).toBeGreaterThanOrEqual(15);
     expect(worst(EDGE_COLOUR, TRAIL_LINE.stitch)).toBeGreaterThanOrEqual(15);
   });
 
   it('draws each pattern the key promises', () => {
     for (const { types, pattern } of TRAIL_LINE_STYLES) {
-      const options = pathLineOptions(types[0], 1.5);
+      const options = pathLineOptions(types[0]);
       expect(Boolean(options.icons)).toBe(pattern !== 'solid');
       expect(options.strokeOpacity).toBe(pattern === 'dashes' ? 0 : 1);
     }
@@ -115,9 +125,10 @@ describe('labels', () => {
     expect(contrast(colour, MAP_BASE[on])).toBeGreaterThanOrEqual(4.5);
   });
 
-  it('keeps shop, hotel and road number icons off the map', () => {
-    for (const featureType of ['poi', 'road']) {
-      expect(MAP_STYLES).toContainEqual({ featureType, elementType: 'labels.icon', stylers: [{ visibility: 'off' }] });
-    }
+  it('names no place but parks, and keeps road number icons off the map', () => {
+    const labels = MAP_STYLES.filter(s => s.featureType?.startsWith('poi') && s.elementType?.startsWith('labels'));
+    expect(labels[0]).toEqual({ featureType: 'poi', elementType: 'labels', stylers: [{ visibility: 'off' }] });
+    expect(labels.slice(1).every(s => s.featureType === 'poi.park' && s.elementType !== 'labels.icon')).toBe(true);
+    expect(MAP_STYLES).toContainEqual({ featureType: 'road', elementType: 'labels.icon', stylers: [{ visibility: 'off' }] });
   });
 });

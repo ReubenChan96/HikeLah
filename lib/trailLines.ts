@@ -29,6 +29,9 @@ export const YOU_COLOUR = '#0B57D0';
 /** Nearby attractions: white signposts with a dark ring and number (Tailwind `ink`). */
 export const PLACE_COLOUR = '#1F2A14';
 
+/** No line on a map is thinner than this, in pixels, at any zoom. */
+export const MIN_LINE_WEIGHT = 3;
+
 export type LinePattern = 'solid' | 'ticks' | 'dashes';
 
 export interface PathStyle {
@@ -70,7 +73,8 @@ export function trailLineColour(type: string | null | undefined): string {
 }
 
 /** Google Maps line options for an NParks path, pattern included. */
-export function pathLineOptions(type: string | null | undefined, weight: number): google.maps.Data.StyleOptions {
+export function pathLineOptions(type: string | null | undefined): google.maps.Data.StyleOptions {
+  const weight = MIN_LINE_WEIGHT;
   const { colour, pattern } = pathStyle(type);
   if (pattern === 'dashes') {
     return {
