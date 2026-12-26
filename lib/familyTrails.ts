@@ -40,7 +40,7 @@ export function isFamilyFriendly(trail: Trail, meta: TrailMeta | undefined, now:
   return (
     levelOf(trail.difficulty) === 'basic' &&
     trail.casualWalk &&
-    trail.toilets &&
+    trail.toilets === true &&
     trail.lengthKm !== null &&
     trail.lengthKm <= FAMILY_MAX_KM &&
     !hasClosure(trail, now) &&
@@ -88,9 +88,9 @@ export function pickFamilyTrails(
       lengthKm: t.lengthKm,
       duration: formatDuration(t.estimatedHours),
       nearestMRT: t.nearestMRT,
-      toilets: t.toilets,
-      shelters: t.shelters,
-      stepFree: t.wheelchairAccess,
+      toilets: t.toilets === true,
+      shelters: t.shelters === true,
+      stepFree: t.wheelchairAccess === true,
     }));
 }
 
@@ -98,9 +98,9 @@ export function countTrailFacts(trails: Trail[], now: Date = new Date()): TrailF
   const count = (fn: (t: Trail) => boolean) => trails.filter(fn).length;
   return {
     total: trails.length,
-    withToilets: count(t => t.toilets),
-    stepFree: count(t => t.wheelchairAccess),
-    dogFriendly: count(t => t.dogFriendly),
+    withToilets: count(t => t.toilets === true),
+    stepFree: count(t => t.wheelchairAccess === true),
+    dogFriendly: count(t => t.dogFriendly === true),
     withMRT: count(t => Boolean(t.nearestMRT?.trim())),
     withClosures: count(t => hasClosure(t, now)),
   };

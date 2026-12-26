@@ -27,6 +27,8 @@ import { attractionsNearTrail } from '@/lib/attractionSource';
 import { placesAlongTrail } from '@/lib/placesSource';
 import NParksFacilities from '@/components/NParksFacilities';
 import HeritageTrees from '@/components/HeritageTrees';
+import NatureNotes from '@/components/NatureNotes';
+import { natureNote } from '@/lib/natureNotes';
 import { mrtNearTrail } from '@/lib/mrtSource';
 import FromTheMrt from '@/components/FromTheMrt';
 import TrackTrailOpened from '@/components/TrackTrailOpened';
@@ -273,12 +275,18 @@ export default async function TrailPage({ params }: Props) {
             {/* Facilities */}
             <section className="bg-white border border-gray-200 rounded-xl p-6">
               <h2 className="text-xl font-bold text-brand-dark border-b-2 border-brand-pale pb-2 mb-4">Facilities &amp; Accessibility</h2>
-              {amenities.available.length > 0 && (
+              {amenities.available.length + amenities.missing.length > 0 && (
                 <ul className="flex flex-wrap gap-2">
                   {amenities.available.map(f => (
                     <li key={f.column} className="px-3 py-1.5 rounded-full text-sm border bg-brand-pale text-[#2E7D32] border-[#c3e08c]">
                       <i className={`${f.icon} mr-1`} aria-hidden="true" />
                       {f.label} <span aria-hidden="true">✓</span>
+                    </li>
+                  ))}
+                  {amenities.missing.map(f => (
+                    <li key={f.column} className="px-3 py-1.5 rounded-full text-sm border bg-gray-50 text-gray-700 border-gray-300">
+                      <i className={`${f.icon} mr-1`} aria-hidden="true" />
+                      {f.no}
                     </li>
                   ))}
                 </ul>
@@ -290,6 +298,8 @@ export default async function TrailPage({ params }: Props) {
               )}
               <NParksFacilities counts={along?.counts ?? null} updated={datasetUpdatedMonth('facilities')} />
             </section>
+
+            <NatureNotes note={natureNote(trail.name)} />
 
             <HeritageTrees trees={along?.trees ?? []} updated={datasetUpdatedMonth('trees')} />
 

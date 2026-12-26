@@ -71,7 +71,7 @@ export const TRAIL_STARTS: Record<string, string> = {
   'Punggol Promenade Nature Walk': 'Punggol Promenade Nature Walk, Singapore',
   'Round Island Park Connector': 'Lakeside MRT Station, Singapore',
   'Rail Corridor': 'Former Bukit Timah Railway Station, Singapore',
-  'Eastern Corridor': 'Tampines MRT Station, Singapore',
+  'Eastern Corridor': 'Pasir Ris Park, Singapore',
   'Bidadari Park Connector': 'Bidadari Park, Singapore',
   'Bukit Batok Nature Park Walking Trail': 'Bukit Batok Nature Park, Singapore',
   'TreeTop Walk (From Windsor Nature Park)': 'Windsor Nature Park, Singapore',

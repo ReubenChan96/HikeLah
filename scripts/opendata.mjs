@@ -19,7 +19,7 @@ import { DATASETS, OUTPUTS } from './opendata/datasets.mjs';
 import { downloadDataset, fetchMetadata } from './opendata/datagovsg.mjs';
 import { trackReport } from './opendata/trackReport.mjs';
 import {
-  buildAttractions, buildExits, buildFacilities, buildLoops, buildTracks, buildTrees, diffCollections,
+  buildAttractions, buildCycling, buildExits, buildFacilities, buildLoops, buildTracks, buildTrees, diffCollections,
   diffExits, diffFacilities, diffPoints, diffTrees, summaryMarkdown, unknownStationCodes, unknownTypes,
   validateCollection,
 } from './opendata/transform.mjs';
@@ -38,6 +38,8 @@ const REQUIRED = {
   exits: ['STATION_NA'],
   facilities: ['CLASS'],
   trees: ['NAME'],
+  // LTA's field names aren't relied on: only the lines matter.
+  cycling: [],
 };
 
 const args = process.argv.slice(2);
@@ -103,6 +105,7 @@ async function build() {
     exits: buildExits(raw.exits),
     facilities: facilities.collection,
     trees: buildTrees(raw.trees),
+    cycling: buildCycling(raw.cycling),
   };
   const diffs = {
     'NParks tracks': diffCollections(await readJson(OUTPUTS.tracks), built.tracks, p => `${p.park || '(unnamed)'} (${p.type})`),
@@ -111,6 +114,7 @@ async function build() {
     'MRT exits': diffExits(await readJson(OUTPUTS.exits), built.exits),
     'Park facilities': diffFacilities(await readJson(OUTPUTS.facilities), built.facilities),
     'Heritage trees': diffTrees(await readJson(OUTPUTS.trees), built.trees),
+    'Cycling paths': diffCollections(await readJson(OUTPUTS.cycling), built.cycling, p => `${p.town || '(no town)'} (${p.agency || 'no agency'})`),
   };
 
   for (const [label, d] of Object.entries(diffs)) {
@@ -125,7 +129,7 @@ async function build() {
       `LTA names a station only by its code, "${s}". Add its name to STATION_CODES in scripts/opendata/transform.mjs.`),
   ];
 
-  for (const key of ['tracks', 'loops', 'attractions', 'exits', 'facilities', 'trees']) {
+  for (const key of ['tracks', 'loops', 'attractions', 'exits', 'facilities', 'trees', 'cycling']) {
     await writeFile(path(OUTPUTS[key]), JSON.stringify(built[key]));
   }
   await writeFile(path(OUTPUTS.sources), `${JSON.stringify(sources, null, 2)}\n`);

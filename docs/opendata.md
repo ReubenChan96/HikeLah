@@ -34,10 +34,13 @@ You can also run it by hand: **Actions → Open data refresh → Run workflow**
 | `exits` | [LTA MRT Station Exit](https://data.gov.sg/datasets/d_b39d3a0871985372d7e1637193335da5/view) | `d_b39d3a0871985372d7e1637193335da5` | STATION_NA, EXIT_CODE |
 | `facilities` | [Park Facilities](https://data.gov.sg/datasets/d_14d807e20158338fd578c2913953516e/view) | `d_14d807e20158338fd578c2913953516e` | CLASS (toilets, drinking fountains, shelters and playgrounds are kept; every class's count is in the refresh PR) |
 | `trees` | [Heritage Trees](https://data.gov.sg/datasets/d_644ff187b6d14d6316f47284a4a6c81f/view) | `d_644ff187b6d14d6316f47284a4a6c81f` | NAME, DESCRIPTION ("Common name: ... Found in ..."), HT, HYPERLINK |
+| `cycling` | [Cycling Path Network](https://data.gov.sg/datasets/d_8f468b25193f64be8a16fa7d8f60f553/view) | `d_8f468b25193f64be8a16fa7d8f60f553` | CYL_PATH (the town), AGENCY_MAINT; only the lines are used, to join up long routes (docs/routes.md) |
 
 Publishers: National Parks Board (tracks, loops, facilities, heritage trees),
 Singapore Tourism Board (attractions) and Land Transport Authority (MRT
-exits). NParks' facilities map has gaps (it shows no toilets along
+exits, cycling paths). LTA also publishes cycling paths on its DataMall, but
+DataMall's terms allow personal, non-commercial use only, so Hikelah uses the
+data.gov.sg copy. NParks' facilities map has gaps (it shows no toilets along
 MacRitchie), so trail pages list only what it finds and never say "none". Licence: [Singapore Open Data
 Licence](https://data.gov.sg/open-data-licence); the map credit on /explore and
 the credits on trail pages are generated from

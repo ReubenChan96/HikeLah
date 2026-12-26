@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { buildGraph } from '@/lib/routeGraph';
+import { buildGraph, routeNetwork } from '@/lib/routeGraph';
 import { buildRoute } from '@/lib/buildRoutes';
 import { ROUTES } from '@/lib/routes';
 import { TRAIL_STARTS } from '@/lib/trailNavigation';
@@ -13,6 +13,8 @@ const tracks = JSON.parse(
   readFileSync(path.join(process.cwd(), 'public', 'data', 'merged-NParks-tracks.geojson'), 'utf8'),
 ) as TrackCollection;
 const graph = buildGraph(tracks);
+const readData = (file: string) => JSON.parse(readFileSync(path.join(process.cwd(), 'public', 'data', file), 'utf8'));
+const connectorGraph = buildGraph(routeNetwork(tracks, readData('park-connector-loops.geojson'), readData('cycling-paths.geojson')));
 
 describe('routes', () => {
   it('have unique ids and belong to a trail we know', () => {
@@ -21,7 +23,7 @@ describe('routes', () => {
   });
 
   describe.each(ROUTES.map(r => [r.id, r] as const))('%s', (_, route) => {
-    const built = buildRoute(graph, route);
+    const built = buildRoute(route.network === 'connectors' ? connectorGraph : graph, route);
 
     it('is one continuous line', () => {
       expect(built.coordinates.length).toBeGreaterThan(2);

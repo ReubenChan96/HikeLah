@@ -20,7 +20,8 @@ flow:
 2. `npx prisma migrate dev --create-only --name <change>` against a local or
    throwaway database, and review the SQL.
 3. Merge the pull request.
-4. A person runs `npx prisma migrate deploy` against the live database.
+4. A person runs `npx prisma migrate deploy` against the live database. If the
+   migration says the code must be live first, check that it is.
 
 Don't use `prisma db push` on the live database: it changes the schema without
 leaving a migration, which is how the old files drifted.

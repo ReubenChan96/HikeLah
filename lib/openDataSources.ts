@@ -9,9 +9,10 @@ interface OpenDataSources {
 
 const sources = rawSources as OpenDataSources;
 
-// The datasets drawn as map lines. Tourist Attractions has its own credit on
-// the trail page (components/NearbyAttractions.tsx).
-const MAP_LINE_DATASETS = ['tracks', 'loops'];
+// The datasets drawn as map lines, or traced into the route lines (cycling
+// paths join up the long park connector routes). Tourist Attractions has its
+// own credit on the trail page (components/NearbyAttractions.tsx).
+const MAP_LINE_DATASETS = ['tracks', 'loops', 'cycling'];
 
 /** "NParks Tracks and Park Connector Loop accessed on 25 December 2026" */
 export function openDataCredit(data: OpenDataSources = sources, keys = MAP_LINE_DATASETS): string {

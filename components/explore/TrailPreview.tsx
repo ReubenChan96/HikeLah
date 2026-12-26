@@ -98,7 +98,8 @@ export default function TrailPreview({ trail, away, route, missingLine, onBack }
             <h3 id="walk-heading" className={heading}>The walk</h3>
             {route && (
               <>
-                <p className="mt-0.5">{walkSummary(route)}</p>
+                <p className="mt-1 font-semibold">{route.name}</p>
+                <p>{walkSummary(route)}</p>
                 <ol className="mt-[18px]">
                   {walkStops(route, trail.closures).map((stop, i, all) => (
                     <Stop key={`${i}-${stop.name}`} stop={stop} last={i === all.length - 1} />
