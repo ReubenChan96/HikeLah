@@ -51,6 +51,14 @@
       "lastUpdatedAt": "2018-06-19T17:53:06+08:00",
       "features": 109,
       "sha256": "b04c5820dcf03640e8a2e00399d4c247df58c0fded4a4f32869554af3e93537d"
+    },
+    "exits": {
+      "id": "d_b39d3a0871985372d7e1637193335da5",
+      "name": "LTA MRT Station Exit",
+      "page": "https://data.gov.sg/datasets/d_b39d3a0871985372d7e1637193335da5/view",
+      "lastUpdatedAt": "2026-12-16T14:48:32+08:00",
+      "features": 624,
+      "sha256": "d40ce16fc6998669b5e94f1be11f6acabf4109df9246ca2be051bb4aae8c62fa"
     }
   }
 }
