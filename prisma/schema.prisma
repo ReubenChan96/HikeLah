@@ -33,12 +33,13 @@ model Trail {
   terrainType        String?
 
   // Accessibility & Logistics
+  // The four yes/no answers: null means nobody has checked. A false needs a source (docs/facilities.md).
   nearestMRT         String?
   parkingAvail       String?
-  dogFriendly        Boolean   @default(false)
-  wheelchairAccess   Boolean   @default(false)
-  toilets            Boolean   @default(false)
-  shelters           Boolean   @default(false)
+  dogFriendly        Boolean?
+  wheelchairAccess   Boolean?
+  toilets            Boolean?
+  shelters           Boolean?
 
   // Status
   isActive           Boolean   @default(true)

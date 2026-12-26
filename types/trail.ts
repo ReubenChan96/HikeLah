@@ -19,10 +19,10 @@ export interface Trail {
   terrainType: string | null;
   nearestMRT: string | null;
   parkingAvail: string | null;
-  dogFriendly: boolean;
-  wheelchairAccess: boolean;
-  toilets: boolean;
-  shelters: boolean;
+  dogFriendly: boolean | null;
+  wheelchairAccess: boolean | null;
+  toilets: boolean | null;
+  shelters: boolean | null;
   isActive: boolean;
   closureReason: string | null;
   closureUntil: Date | null;
