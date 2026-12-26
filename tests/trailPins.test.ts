@@ -33,6 +33,11 @@ const STORED: Record<string, LatLng> = {
   'Bukit Gombak Park': { lat: 1.3583, lng: 103.7521 },
   'Bishan-Ang Mo Kio Park': { lat: 1.3616, lng: 103.8485 },
   'Kranji Marshes': { lat: 1.4339, lng: 103.7368 },
+  // Added by prisma/migrations/20261227020000_ridge_and_mandai_trails
+  'Mount Faber to Labrador': { lat: 1.266, lng: 103.8213 },
+  'Henderson Waves and Telok Blangah Hill': { lat: 1.2719, lng: 103.8193 },
+  'Bukit Timah to Mandai': { lat: 1.34067, lng: 103.77905 },
+  'Mandai Track 15': { lat: 1.377, lng: 103.7767 },
 };
 
 interface Feature {

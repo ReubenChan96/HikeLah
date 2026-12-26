@@ -19,6 +19,8 @@ export const TRAIL_TRACK_PARKS: Record<string, string[]> = {
   'TreeTop Walk (From Windsor Nature Park)': ['Windsor Nature Park'],
   'Marang Trail and Faber Walk, Mt Faber Park': ['Mount Faber Park'],
   'Southern Ridges': ['Mount Faber Park', 'Telok Blangah Hill Park', 'Hortpark', 'Kent Ridge Park', 'Alexandra Garden Trail'],
+  'Mount Faber to Labrador': ['Mount Faber Park', 'Telok Blangah Hill Park', 'Alexandra Garden Trail', 'Labrador'],
+  'Henderson Waves and Telok Blangah Hill': ['Mount Faber Park', 'Telok Blangah Hill Park'],
   'Bukit Timah Nature Reserve': ['Bukit Timah', 'Hindhede'],
   'MacRitchie Reservoir Trail': ['Macritchie', 'Macritchie Reservoir Park'],
   'Labrador Nature Park': ['Labrador'],

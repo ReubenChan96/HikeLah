@@ -21,6 +21,7 @@ Optimised copies are cached for 31 days, so give a replacement a new file name.
 
 - Bukit Gombak Park has no photo. Commons only has the old Bukit Gombak Trail
   near Little Guilin, about 1 km away (checked December 2026).
+- Mount Faber to Labrador, Bukit Timah to Mandai and Mandai Track 15 have none yet.
 - The 11 photos in `public/assets/img/` from before December 2026 have no recorded
   source. Confirm where each came from, or replace it.
 - Commons photos load from Wikimedia's servers through our image optimiser. If a
