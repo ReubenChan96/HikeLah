@@ -14,9 +14,12 @@ export default function TrailPreview({ trail, away }: { trail: ExploreTrail; awa
 
   return (
     <article className="px-4 pb-6">
-      <TrailPhoto src={trail.image} sizes="(min-width: 1024px) 400px, 100vw" className="h-40 w-full rounded-2xl" />
+      {/* No photo yet: skip the tile, so the buttons stay near the top of the sheet. */}
+      {trail.image && (
+        <TrailPhoto src={trail.image} sizes="(min-width: 1024px) 400px, 100vw" className="mb-3 h-40 w-full rounded-2xl" />
+      )}
 
-      <div className="mt-3 flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         {trail.difficulty && (
           <span className={`rounded px-2 py-0.5 text-xs font-semibold ${difficultyBadge(trail.difficulty)}`}>
             {trail.difficulty}
