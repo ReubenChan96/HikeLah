@@ -3,8 +3,23 @@ import type { ExploreTrail } from '@/lib/explore';
 import NavigateButtons from '@/components/NavigateButtons';
 import TrailPhoto from './TrailPhoto';
 import { difficultyBadge } from './difficulty';
+import type { RouteSummary } from '@/lib/buildRoutes';
 
-export default function TrailPreview({ trail, away }: { trail: ExploreTrail; away: string | null }) {
+const SHAPE: Record<RouteSummary['shape'], string> = {
+  loop: 'loop',
+  'one-way': 'one way',
+  'out-and-back': 'there and back',
+};
+
+export default function TrailPreview({
+  trail,
+  away,
+  route,
+}: {
+  trail: ExploreTrail;
+  away: string | null;
+  route: RouteSummary | null;
+}) {
   const stats = [
     trail.distance && { icon: 'fa-route', text: trail.distance },
     trail.duration && { icon: 'fa-clock', text: trail.duration },
@@ -46,6 +61,24 @@ export default function TrailPreview({ trail, away }: { trail: ExploreTrail; awa
             </li>
           ))}
         </ul>
+      )}
+
+      {route && (
+        <section className="mt-3 rounded-xl bg-brand-pale px-3 py-2.5" aria-label="Route">
+          <p className="text-sm font-semibold text-brand-dark">
+            {route.name} · {route.km} km {SHAPE[route.shape]}
+          </p>
+          {route.stops.length > 1 && (
+            <ol className="mt-1 flex flex-wrap items-center gap-x-1 text-xs text-ink/80">
+              {route.stops.map((stop, i) => (
+                <li key={stop.name} className="flex items-center gap-1">
+                  {i > 0 && <i className="fas fa-angle-right text-[10px] text-brand-light" aria-hidden="true" />}
+                  {stop.name}
+                </li>
+              ))}
+            </ol>
+          )}
+        </section>
       )}
 
       <div className="mt-4">
