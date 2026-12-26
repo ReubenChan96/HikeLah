@@ -55,10 +55,9 @@ export const MAP_STYLES: google.maps.MapTypeStyle[] = [
   off('poi', 'labels.icon'),
   paint('poi', 'geometry', MAP_BASE.open),
   paint('poi', 'labels.text.fill', MAP_LABELS.sight.colour),
-  ...['business', 'government', 'medical', 'place_of_worship', 'school', 'sports_complex'].flatMap(kind => [
-    off(`poi.${kind}`, 'geometry'),
-    off(`poi.${kind}`, 'labels'),
-  ]),
+  ...['poi.business', 'poi.government', 'poi.medical', 'poi.place_of_worship', 'poi.school', 'poi.sports_complex'].flatMap(
+    place => [off(place, 'geometry'), off(place, 'labels')],
+  ),
   paint('poi.park', 'geometry.fill', MAP_BASE.park),
   paint('poi.park', 'labels.text.fill', MAP_LABELS.park.colour),
 

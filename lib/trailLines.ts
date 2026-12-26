@@ -52,7 +52,7 @@ export const TRAIL_LINE_STYLES: PathStyle[] = [
   },
   { types: ['Cycle Track'], label: 'Cycling path, shared with walkers', colour: '#2B6CA3', pattern: 'solid' },
   { types: ['Staircase'], label: 'Steps', colour: '#5E6B2E', pattern: 'ticks' },
-  { types: [BIKE_ONLY], label: 'Bike only (NParks)', colour: '#5F6368', pattern: 'dashes' },
+  { types: [BIKE_ONLY], label: 'Bikes only', colour: '#5F6368', pattern: 'dashes' },
 ];
 
 const UNKNOWN_PATH: PathStyle = { types: [], label: 'Path', colour: '#5F6368', pattern: 'solid' };
@@ -95,7 +95,7 @@ export function pathLineOptions(type: string | null | undefined, weight: number)
  * an MRT exit to a trail). Always drawn as dots in this colour, with this
  * label in the key, so nobody mistakes one for an official path.
  */
-export const SUGGESTED_LINK = { label: 'Suggested walk (HikeLah)', colour: '#24380A' } as const;
+export const SUGGESTED_LINK = { label: 'Suggested walk by Hikelah', colour: '#24380A' } as const;
 
 // google.maps.SymbolPath.CIRCLE, written out because this file also loads where Google Maps doesn't.
 const CIRCLE = 0 as google.maps.SymbolPath;

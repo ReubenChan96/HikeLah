@@ -37,8 +37,6 @@ const ALLOWED: Record<string, string[]> = {
   'lib/mapStyle.ts': ['poi.government'],
   'lib/routes.ts': ['NParks, '],
   'lib/trailTracks.ts': ['Sla - Rail Corridor'], // a park name in the tracks file
-  // The map label changes with the map key (docs/voice.md)
-  'lib/trailLines.ts': ['Bike only (NParks)'],
 };
 
 function sourceFiles(dir: string): string[] {

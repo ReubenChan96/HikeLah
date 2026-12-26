@@ -24,12 +24,12 @@ them, so a new colour that breaks one fails CI.
 | On the map | Look |
 | --- | --- |
 | Trail | magenta `#A3195B`; the chosen one is thick with a white edge and ringed stops |
-| Suggested walk (HikeLah), not a mapped path | dark green dots `#24380A` with white edges |
+| Suggested walk by Hikelah, not a mapped path | dark green dots `#24380A` with white edges |
 | MRT exit | dark green pin with an M |
 | Walking path | olive line `#5E6B2E` |
 | Cycling path, shared with walkers | blue line `#2B6CA3` |
 | Steps | olive line with ticks across it |
-| Bike only (NParks) | grey dashes `#5F6368` |
+| Bikes only | grey dashes `#5F6368` |
 | Nearby attraction | white signpost, dark ring and number |
 | You | blue dot, white edge |
 
