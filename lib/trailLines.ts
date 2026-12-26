@@ -29,7 +29,13 @@ export const YOU_COLOUR = '#0B57D0';
 /** Nearby attractions: white signposts with a dark ring and number (Tailwind `ink`). */
 export const PLACE_COLOUR = '#1F2A14';
 
-/** No line on a map is thinner than this, in pixels, at any zoom. */
+/**
+ * Other paths around an open trail: a thin green line in a soft green band, so
+ * they stay in the background without turning into hairlines.
+ */
+export const NEARBY_PATH = { label: 'Nearby path', colour: '#64823A', band: '#CFE0AE', bandWeight: 10 } as const;
+
+/** No line on a map is thinner than this, in pixels, at any zoom, unless a band surrounds it. */
 export const MIN_LINE_WEIGHT = 3;
 
 export type LinePattern = 'solid' | 'ticks' | 'dashes';

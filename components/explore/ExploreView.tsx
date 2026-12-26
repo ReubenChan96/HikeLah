@@ -280,9 +280,17 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
             <i className="fas fa-layer-group" aria-hidden="true" />
             Map key
           </summary>
-          <MapKey pins={!selected} links={Boolean(selected)} paths={showPaths} className="mt-2 space-y-1.5 rounded-2xl bg-white p-3 shadow-md ring-1 ring-black/5" />
+          <MapKey
+            pins={!selected}
+            trail={!missingLine}
+            nearby={Boolean(selected) && !missingLine}
+            links={Boolean(selected) && !missingLine}
+            paths={showPaths && (!selected || missingLine)}
+            className="mt-2 space-y-1.5 rounded-2xl bg-white p-3 shadow-md ring-1 ring-black/5"
+          />
         </details>
-        <div className={`absolute right-3 top-3 ${mapButtons ? '' : 'hidden'}`}>
+        {/* An open trail already shows the paths around it. */}
+        <div className={`absolute right-3 top-3 ${mapButtons && (!selected || missingLine) ? '' : 'hidden'}`}>
           <button
             type="button"
             onClick={() => setShowPaths(v => !v)}

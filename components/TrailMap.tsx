@@ -6,7 +6,8 @@ import NoLineNote from '@/components/NoLineNote';
 import { useGoogleMap } from '@/lib/useGoogleMap';
 import type { RouteCollection } from '@/lib/buildRoutes';
 import type { LatLng } from '@/lib/geo';
-import { MAP_STYLES } from '@/lib/mapStyle';
+import { clearGround, MAP_STYLES } from '@/lib/mapStyle';
+import { drawPaths } from '@/lib/pathLayer';
 import { EDGE_COLOUR, PLACE_COLOUR, SUGGESTED_LINK, suggestedLinkStyle } from '@/lib/trailLines';
 import { drawTrail, mapTag, trailPin } from '@/lib/trailOverlay';
 import { shapeBounds, trailShape, type TrailShape } from '@/lib/trailShape';
@@ -143,6 +144,8 @@ export default function TrailMap({ lat, lng, trailName, apiKey, places = [], mrt
         if (!result || result === 'missing') return;
         const box = shapeBounds(result);
         if (!box) return;
+        clearGround(map);
+        drawPaths(maps, map, 'nearby');
         drawTrail(maps, map, result);
         bounds.union(box);
         fit();
@@ -157,6 +160,7 @@ export default function TrailMap({ lat, lng, trailName, apiKey, places = [], mrt
       {loaded === 'missing' && <NoLineNote className="mt-2 text-sm text-ink" />}
       <MapKey
         trail={shape !== null}
+        nearby={shape !== null}
         links={mrt.length > 0 || (shape?.gaps.length ?? 0) > 0}
         exits={mrt.length > 0}
         places={places.length > 0}

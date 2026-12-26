@@ -18,11 +18,14 @@ them, so a new colour that breaks one fails CI.
    The trail and the walking paths are both green, so a trail is never drawn
    without its yellow stitches.
 4. **Roads stay quieter than our faintest line.**
-5. **Less until you choose.** With no trail chosen the map shows trails and
-   their pins, nothing else. Choose one and the other trails and pins go. Google's
-   own labels are cut to park, street, area and MRT names, and the path network
-   stays off until someone taps "Park paths".
-6. **No hairlines.** No line is thinner than 3 px at any zoom (`MIN_LINE_WEIGHT`).
+5. **Less until you choose, and least once you have.** With no trail chosen the
+   map shows trails and their pins. Park, street, area and MRT names are the only
+   labels Google adds, and the path network stays off until someone taps "Park paths".
+   Open a trail and the ground goes plain (`clearGround`): no roads or names
+   until zoom 16, just water, the paths nearby and the nearest MRT stations.
+   A trail we have no line for keeps the full map, or its pin would float.
+6. **No hairlines.** No line is thinner than 3 px at any zoom (`MIN_LINE_WEIGHT`),
+   except the 2 px line inside a nearby path's 10 px band.
 7. **A pin says what it is.** A trail's pin is a teardrop with a hiker in it. A
    plain dot is only ever a stop on the chosen trail, an MRT exit or you.
 
@@ -30,11 +33,12 @@ them, so a new colour that breaks one fails CI.
 
 | On the map | Look |
 | --- | --- |
-| Trail | dark green ribbon `#3D550C` with yellow stitches `#F6B93B`; the chosen one is wider, with a white edge and ringed stops |
+| Trail | dark green ribbon `#3D550C` with yellow stitches `#F6B93B`; the chosen one is wider, with a white edge |
 | Trail pin, tap to open it | dark green teardrop with a yellow hiker and a white edge |
-| Start, Finish, Turn back | name tags, dark for the start and cream for the end; the stop itself is yellow |
+| Start, Finish, Turn back | name tags, dark for the start and cream for the end; the stop itself is yellow at the start and white at the end |
 | Suggested walk by Hikelah, not a mapped path | dark green dots `#24380A` with white edges |
 | MRT exit | dark green dot with a white name tag and a train |
+| Nearby path, around an open trail | green line `#64823A` in a soft band `#CFE0AE` |
 | Walking path | olive line `#5E6B2E` |
 | Cycling path, shared with walkers | blue line `#2B6CA3` |
 | Steps | olive line with ticks across it |

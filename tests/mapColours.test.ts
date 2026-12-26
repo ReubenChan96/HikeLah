@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { MAP_BASE, MAP_LABELS, MAP_STYLES } from '@/lib/mapStyle';
+import { MAP_BASE, MAP_LABELS, MAP_STYLES, openTrailStyles, TRAIL_BASE } from '@/lib/mapStyle';
 import {
   EDGE_COLOUR,
   pathLineOptions,
   MIN_LINE_WEIGHT,
+  NEARBY_PATH,
   PLACE_COLOUR,
   SUGGESTED_LINK,
   suggestedLinkStyle,
@@ -63,6 +64,27 @@ describe('lines and pins against the base map', () => {
     for (const colour of [YOU_COLOUR, PLACE_COLOUR, SUGGESTED_LINK.colour]) {
       expect(contrast(colour, EDGE_COLOUR)).toBeGreaterThanOrEqual(4.5);
     }
+  });
+});
+
+describe('the plain map around an open trail', () => {
+  const ground = [...Object.entries(TRAIL_BASE), ['band', NEARBY_PATH.band] as const];
+
+  it.each(ground)('the trail is clear of %s, and nearby paths still show', (_, fill) => {
+    expect(contrast(TRAIL_LINE.colour, fill)).toBeGreaterThanOrEqual(4.5);
+    if (fill !== TRAIL_BASE.road) expect(contrast(NEARBY_PATH.colour, fill)).toBeGreaterThanOrEqual(3);
+  });
+
+  it('keeps nearby paths much quieter than the trail', () => {
+    const on = (colour: string) => contrast(colour, TRAIL_BASE.land);
+    expect(on(NEARBY_PATH.colour)).toBeLessThan(on(TRAIL_LINE.colour) * 0.6);
+    expect(NEARBY_PATH.bandWeight).toBeGreaterThanOrEqual(MIN_LINE_WEIGHT * 2);
+  });
+
+  it('shows no names or streets until you zoom right in', () => {
+    const labels = (zoom: number) => openTrailStyles(zoom).filter(s => s.elementType?.startsWith('labels'));
+    expect(labels(13)).toEqual([{ featureType: 'all', elementType: 'labels', stylers: [{ visibility: 'off' }] }]);
+    expect(labels(16).length).toBeGreaterThan(1);
   });
 });
 

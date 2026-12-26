@@ -16,6 +16,9 @@ export const MAP_BASE = {
   expressway: '#d8c7a3',
 } as const;
 
+/** Fills once a trail is open: the design's plain ground, with the sea and reservoirs kept faint. */
+export const TRAIL_BASE = { land: '#efebdb', water: '#d6e3dd', road: '#e0d8c2' } as const;
+
 /** Label colour, and the fill it sits on. */
 export const MAP_LABELS = {
   place: { colour: '#523735', on: 'land' },
@@ -79,3 +82,44 @@ export const MAP_STYLES: google.maps.MapTypeStyle[] = [
   paint('water', 'geometry.fill', MAP_BASE.water),
   paint('water', 'labels.text.fill', MAP_LABELS.water.colour),
 ];
+
+// From this zoom you're finding your way on the ground, so streets come back.
+const STREETS_ZOOM = 16;
+
+const PLAIN_STYLES: google.maps.MapTypeStyle[] = [
+  paint('all', 'geometry', TRAIL_BASE.land),
+  off('all', 'labels'),
+  off('administrative', 'geometry'),
+  off('road', 'geometry'),
+  off('transit', 'geometry'),
+  paint('water', 'geometry', TRAIL_BASE.water),
+];
+
+const PLAIN_STREET_STYLES: google.maps.MapTypeStyle[] = [
+  ...PLAIN_STYLES,
+  { featureType: 'road', elementType: 'geometry', stylers: [{ visibility: 'simplified' }, { color: TRAIL_BASE.road }] },
+  { featureType: 'road', elementType: 'labels.text', stylers: [{ visibility: 'on' }] },
+  paint('road', 'labels.text.fill', MAP_LABELS.road.colour),
+  paint('road', 'labels.text.stroke', LABEL_HALO),
+];
+
+/** The base map around an open trail: just the ground, until you zoom right in. */
+export function openTrailStyles(zoom: number): google.maps.MapTypeStyle[] {
+  return zoom >= STREETS_ZOOM ? PLAIN_STREET_STYLES : PLAIN_STYLES;
+}
+
+/** Strips the base map back around an open trail. Returns a function that puts it back. */
+export function clearGround(map: google.maps.Map): () => void {
+  let shown: google.maps.MapTypeStyle[] | null = null;
+  const apply = () => {
+    const styles = openTrailStyles(map.getZoom() ?? 0);
+    if (styles !== shown) map.setOptions({ styles });
+    shown = styles;
+  };
+  apply();
+  const listener = map.addListener('zoom_changed', apply);
+  return () => {
+    listener.remove();
+    map.setOptions({ styles: MAP_STYLES });
+  };
+}

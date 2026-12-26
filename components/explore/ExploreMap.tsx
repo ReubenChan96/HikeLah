@@ -2,13 +2,14 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useGoogleMap } from '@/lib/useGoogleMap';
-import { MAP_STYLES } from '@/lib/mapStyle';
-import { BIKE_ONLY, EDGE_COLOUR, pathLineOptions, trailLineOptions, YOU_COLOUR } from '@/lib/trailLines';
-import { drawTrail, trailPin } from '@/lib/trailOverlay';
+import { clearGround, MAP_STYLES } from '@/lib/mapStyle';
+import { BIKE_ONLY, EDGE_COLOUR, trailLineOptions, YOU_COLOUR } from '@/lib/trailLines';
+import { drawTrail, mapTag, trailPin } from '@/lib/trailOverlay';
 import { trailShape } from '@/lib/trailShape';
 import type { Bounds, LatLng } from '@/lib/geo';
 import { trailBounds, type TrailTrackCollection } from '@/lib/trailTracks';
-import { tilesInBounds, type PathCollection } from '@/lib/pathNetwork';
+import { drawPaths } from '@/lib/pathLayer';
+import type { TrailStation } from '@/app/api/trail-stations/route';
 import type { ExploreTrail } from '@/lib/explore';
 import { boundsOf, type Position } from '@/lib/geo';
 import { routesByTrail, type RouteCollection, type RouteSummary } from '@/lib/buildRoutes';
@@ -16,17 +17,12 @@ import { routesByTrail, type RouteCollection, type RouteSummary } from '@/lib/bu
 const SINGAPORE_CENTRE = { lat: 1.3521, lng: 103.8198 };
 const TRAIL_TRACKS_URL = '/api/trail-tracks';
 const ROUTES_URL = '/api/routes';
-const PATHS_OVERVIEW_URL = '/api/paths/overview';
-const PATHS_TILE_URL = '/api/paths/tiles';
-// From this zoom (a park or two on screen) the map swaps the overview for detail tiles.
-const DETAIL_ZOOM = 14;
+const STATIONS_URL = '/api/trail-stations';
 
-// The whole island's path network, if you turn it on, stays behind the trails.
-const OVERVIEW_OPACITY = 0.7;
 // Trails you could choose. The chosen one is wider, with a white edge (lib/trailOverlay.ts).
 const TRAIL_WEIGHT = 5;
-// Higher draws on top. The chosen trail sits above all of these (lib/trailOverlay.ts).
-const LAYER = { paths: 1, tracks: 2, routes: 3 };
+// Higher draws on top, over the park paths (lib/pathLayer.ts) and under the chosen trail (lib/trailOverlay.ts).
+const LAYER = { tracks: 2, routes: 3 };
 
 export interface MapInsets {
   top: number;
@@ -205,8 +201,26 @@ export default function ExploreMap({
   useEffect(() => {
     const maps = mapsRef.current;
     if (!map || !maps || !chosen) return;
-    return drawTrail(maps, map, chosen);
+    const undo = [clearGround(map), drawPaths(maps, map, 'nearby'), drawTrail(maps, map, chosen)];
+    return () => undo.forEach(fn => fn());
   }, [map, chosen]);
+
+  // Google's own names go once a trail is open, so tag its nearest stations.
+  const [stations, setStations] = useState<Record<string, TrailStation[]> | null>(null);
+  const wantStations = chosen !== null;
+  useEffect(() => {
+    if (!wantStations || stations) return;
+    fetch(STATIONS_URL)
+      .then(response => (response.ok ? response.json() : Promise.reject(new Error(`HTTP ${response.status}`))))
+      .then(setStations)
+      .catch(err => console.error('MRT stations failed to load', err));
+  }, [wantStations, stations]);
+  useEffect(() => {
+    const maps = mapsRef.current;
+    if (!map || !maps || !chosen || !selectedName) return;
+    const tags = (stations?.[selectedName] ?? []).map(s => mapTag(maps, map, { lat: s.lat, lng: s.lng }, s.station, 'mrt', false));
+    return () => tags.forEach(tag => tag.setMap(null));
+  }, [map, chosen, selectedName, stations]);
 
   // One pin per trail.
   useEffect(() => {
@@ -308,68 +322,13 @@ export default function ExploreMap({
     return () => marker.setMap(null);
   }, [map, userLocation]);
 
-  // Every NParks path and park connector, served light by our own routes:
-  // an overview for the island view, then ~4 km tiles of detail for what's
-  // on screen once you zoom in (see lib/pathNetwork.ts).
+  // An open trail with a line brings its own nearby paths.
+  const kindsShown = showPaths && !chosen;
   useEffect(() => {
     const maps = mapsRef.current;
-    if (!map || !maps || !showPaths) return;
-    // Far out, one quiet colour. Close up, each kind of path in its own look.
-    const overview = new maps.Data();
-    overview.setStyle({
-      ...pathLineOptions('Footpath'),
-      strokeOpacity: OVERVIEW_OPACITY,
-      zIndex: LAYER.paths,
-      clickable: false,
-    });
-    const detail = new maps.Data();
-    detail.setStyle(feature => ({
-      ...pathLineOptions(String(feature.getProperty('type') ?? '')),
-      zIndex: LAYER.paths,
-      clickable: false,
-    }));
-    const requested = new Set<string>();
-    let available: Set<string> | null = null;
-    let cancelled = false;
-
-    fetch(PATHS_OVERVIEW_URL)
-      .then(response => (response.ok ? response.json() : Promise.reject(new Error(`HTTP ${response.status}`))))
-      .then((collection: PathCollection & { tiles?: string[] }) => {
-        if (cancelled) return;
-        available = new Set(collection.tiles ?? []);
-        overview.addGeoJson({ type: collection.type, features: collection.features });
-        update();
-      })
-      .catch(err => console.error('Park paths failed to load', err));
-
-    const update = () => {
-      const close = (map.getZoom() ?? 0) >= DETAIL_ZOOM;
-      overview.setMap(close ? null : map);
-      detail.setMap(close ? map : null);
-      const bounds = map.getBounds();
-      if (!close || !bounds || !available) return;
-      const sw = bounds.getSouthWest();
-      const ne = bounds.getNorthEast();
-      for (const id of tilesInBounds({ south: sw.lat(), west: sw.lng(), north: ne.lat(), east: ne.lng() })) {
-        if (requested.has(id) || !available.has(id)) continue;
-        requested.add(id);
-        fetch(`${PATHS_TILE_URL}/${id}`)
-          .then(response => (response.ok ? response.json() : null))
-          .then(collection => {
-            if (collection && !cancelled) detail.addGeoJson(collection);
-          })
-          .catch(() => requested.delete(id));
-      }
-    };
-    update();
-    const listener = map.addListener('idle', update);
-    return () => {
-      cancelled = true;
-      listener.remove();
-      overview.setMap(null);
-      detail.setMap(null);
-    };
-  }, [map, showPaths]);
+    if (!map || !maps || !kindsShown) return;
+    return drawPaths(maps, map, 'kinds');
+  }, [map, kindsShown]);
 
   if (!apiKey) {
     return (

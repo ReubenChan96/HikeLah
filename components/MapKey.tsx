@@ -1,4 +1,4 @@
-import { EDGE_COLOUR, MIN_LINE_WEIGHT, PLACE_COLOUR, SUGGESTED_LINK, TRAIL_LINE, TRAIL_LINE_STYLES, type LinePattern } from '@/lib/trailLines';
+import { EDGE_COLOUR, MIN_LINE_WEIGHT, NEARBY_PATH, PLACE_COLOUR, SUGGESTED_LINK, TRAIL_LINE, TRAIL_LINE_STYLES, type LinePattern } from '@/lib/trailLines';
 import { PIN_PATH } from '@/lib/trailOverlay';
 
 type Swatch = LinePattern | 'dots';
@@ -12,6 +12,15 @@ function LineSwatch({ colour, pattern }: { colour: string; pattern: Swatch }) {
         <line x1="1" y1="6" x2="29" y2="6" stroke={colour} strokeWidth={MIN_LINE_WEIGHT} strokeDasharray={pattern === 'dashes' ? '5 4' : undefined} />
       )}
       {pattern === 'ticks' && <path d="M4 2V10M9 2V10M14 2V10M19 2V10M24 2V10" stroke={colour} strokeWidth="1.5" />}
+    </svg>
+  );
+}
+
+function NearbySwatch() {
+  return (
+    <svg width="30" height="12" viewBox="0 0 30 12" className="flex-none" aria-hidden="true">
+      <line x1="6" y1="6" x2="24" y2="6" stroke={NEARBY_PATH.band} strokeWidth={NEARBY_PATH.bandWeight} strokeLinecap="round" />
+      <line x1="4" y1="6" x2="26" y2="6" stroke={NEARBY_PATH.colour} strokeWidth={MIN_LINE_WEIGHT - 1} />
     </svg>
   );
 }
@@ -54,6 +63,8 @@ interface MapKeyProps {
   pins?: boolean;
   /** The trail's own line is on this map (we have no lines for a few trails). */
   trail?: boolean;
+  /** The paths around an open trail are on this map. */
+  nearby?: boolean;
   /** Dotted links are on this map. */
   links?: boolean;
   /** MRT exit tags are on this map. */
@@ -69,6 +80,7 @@ interface MapKeyProps {
 export default function MapKey({
   pins = false,
   trail = true,
+  nearby = false,
   links = false,
   exits = false,
   paths = false,
@@ -88,6 +100,12 @@ export default function MapKey({
         {trail ? <TrailSwatch /> : <TrailPinSwatch />}
         {TRAIL_LINE.label}
       </li>
+      {nearby && (
+        <li className={row}>
+          <NearbySwatch />
+          {NEARBY_PATH.label}
+        </li>
+      )}
       {links && (
         <li className={row}>
           <LineSwatch colour={SUGGESTED_LINK.colour} pattern="dots" />
