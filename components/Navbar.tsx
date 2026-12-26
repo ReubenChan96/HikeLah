@@ -9,7 +9,7 @@ const navLinks = [
   { href: '/',             label: 'Home' },
   { href: '/explore',      label: 'Explore' },
   { href: '/useful-links', label: 'Useful Links' },
-  { href: '/about-me',     label: 'About Me' },
+  { href: '/about-me',     label: 'About' },
 ];
 
 export default function Navbar() {
