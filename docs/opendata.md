@@ -27,12 +27,17 @@ You can also run it by hand: **Actions → Open data refresh → Run workflow**
 
 | Key | Dataset | id | Fields used |
 | --- | --- | --- | --- |
-| `tracks` | [NParks Tracks](https://data.gov.sg/datasets/d_306cc1018cb733346681883ee6d73054/view) | `d_306cc1018cb733346681883ee6d73054` | PARK, TYPE, PARK_TYPE |
+| `tracks` | [NParks Tracks](https://data.gov.sg/datasets/d_306cc1018cb733346681883ee6d73054/view) | `d_306cc1018cb733346681883ee6d73054` | PARK, TYPE, PARK_TYPE, ALLOW_WALKING, ALLOW_WHEELING, PATH_WIDTH |
 | `loops` | [Park Connector Loop](https://data.gov.sg/datasets/d_a69ef89737379f231d2ae93fd1c5707f/view) | `d_a69ef89737379f231d2ae93fd1c5707f` | PARK, PCN_LOOP |
 | `attractions` | [Tourist Attractions](https://data.gov.sg/datasets/d_0f2f47515425404e6c9d2a040dd87354/view) | `d_0f2f47515425404e6c9d2a040dd87354` | PAGETITLE, LATITUDE, LONGTITUDE, ADDRESS, POSTALCODE, META_DESCRIPTION, OVERVIEW, OPENING_HOURS, URL_PATH, EXTERNAL_LINK |
+| `exits` | [LTA MRT Station Exit](https://data.gov.sg/datasets/d_b39d3a0871985372d7e1637193335da5/view) | `d_b39d3a0871985372d7e1637193335da5` | STATION_NA, EXIT_CODE |
+| `facilities` | [Park Facilities](https://data.gov.sg/datasets/d_14d807e20158338fd578c2913953516e/view) | `d_14d807e20158338fd578c2913953516e` | CLASS (toilets, drinking fountains, shelters and playgrounds are kept; every class's count is in the refresh PR) |
+| `trees` | [Heritage Trees](https://data.gov.sg/datasets/d_644ff187b6d14d6316f47284a4a6c81f/view) | `d_644ff187b6d14d6316f47284a4a6c81f` | NAME, DESCRIPTION ("Common name: ... Found in ..."), HT, HYPERLINK |
 
-Publishers: National Parks Board (tracks, loops) and Singapore Tourism Board
-(attractions). Licence: [Singapore Open Data
+Publishers: National Parks Board (tracks, loops, facilities, heritage trees),
+Singapore Tourism Board (attractions) and Land Transport Authority (MRT
+exits). NParks' facilities map has gaps (it shows no toilets along
+MacRitchie), so trail pages list only what it finds and never say "none". Licence: [Singapore Open Data
 Licence](https://data.gov.sg/open-data-licence); the map credit on /explore and
 the attractions credit on trail pages are generated from
 `opendata-sources.json`, so their dates are always right.

@@ -17,6 +17,9 @@ import { trailNavigation, trailPin } from '@/lib/trailNavigation';
 import WeatherWidget from '@/components/WeatherWidget';
 import NearbyAttractions from '@/components/NearbyAttractions';
 import { attractionsNearTrail } from '@/lib/attractionSource';
+import { placesAlongTrail } from '@/lib/placesSource';
+import NParksFacilities from '@/components/NParksFacilities';
+import HeritageTrees from '@/components/HeritageTrees';
 import { mrtNearTrail } from '@/lib/mrtSource';
 import FromTheMrt from '@/components/FromTheMrt';
 import { datasetUpdatedMonth } from '@/lib/openDataSources';
@@ -85,7 +88,9 @@ export default async function TrailPage({ params }: Props) {
   // Some rows hold the island's centre or a point off the trail; trailPin fixes those.
   const mapPoint = trailPin(trail.name, storedPoint);
   const navigation = trailNavigation(trail.name, mapPoint);
-  const [nearby, mrt] = await Promise.all([attractionsNearTrail(trail.name, mapPoint), mrtNearTrail(trail.name, mapPoint)]);
+  const [nearby, mrt, along] = await Promise.all([
+    attractionsNearTrail(trail.name, mapPoint), mrtNearTrail(trail.name, mapPoint), placesAlongTrail(trail.name),
+  ]);
   const regionKey = primaryRegion(trail);
 
   const apiKey = process.env.GOOGLE_MAPS_API_KEY ?? '';
@@ -296,7 +301,10 @@ export default async function TrailPage({ params }: Props) {
                   </span>
                 ))}
               </div>
+              <NParksFacilities counts={along?.counts ?? null} updated={datasetUpdatedMonth('facilities')} />
             </section>
+
+            <HeritageTrees trees={along?.trees ?? []} updated={datasetUpdatedMonth('trees')} />
 
             {/* Nearby attractions: STB's Tourist Attractions, numbered like the map pins */}
             <NearbyAttractions
