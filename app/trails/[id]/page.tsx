@@ -305,9 +305,14 @@ export default async function TrailPage({ params }: Props) {
             {/* Weather */}
             <section className="bg-white border border-gray-200 rounded-xl p-6">
               <h2 className="text-xl font-bold text-brand-dark border-b-2 border-brand-pale pb-2 mb-4">
-                <i className="fas fa-cloud-sun mr-2" aria-hidden="true" />Live Weather
+                <i className="fas fa-cloud-sun mr-2" aria-hidden="true" />Should you hike today?
               </h2>
-              <WeatherWidget lat={trail.lat} lng={trail.lng} regionKey={regionKey} />
+              <WeatherWidget
+                lat={mapPoint?.lat ?? null}
+                lng={mapPoint?.lng ?? null}
+                regionKey={regionKey}
+                closedReason={trail.closureReason}
+              />
             </section>
           </div>
 

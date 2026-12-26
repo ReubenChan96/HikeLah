@@ -46,6 +46,7 @@ app/                        → Next.js App Router pages (server components by d
     trails/route.ts         → GET /api/trails → prisma.trail.findMany()
     trail-tracks/route.ts   → Static: our trails' lines only, cut from the NParks Tracks GeoJSON at build
     routes/route.ts         → Static: linked routes (line, gaps, stops, km), traced at build
+    weather/route.ts        → GET /api/weather?lat&lng&region → NEA weather near a trail + hike verdict (cached 5 min)
 components/                 → React components ('use client' where interactivity needed)
   Navbar.tsx                → Mobile toggle via useState
   Footer.tsx                → Dynamic year
@@ -55,7 +56,7 @@ components/                 → React components ('use client' where interactivi
   explore/TrailPreview.tsx  → Selected trail: stats, Google Maps buttons, facilities
   NavigateButtons.tsx       → Directions / route / send links into Google Maps (explore + trail page)
   TrailMap.tsx              → Google Maps mini-map for trail detail page
-  WeatherWidget.tsx         → data.gov.sg nowcast + 24hr forecast, haversine nearest area
+  WeatherWidget.tsx         → "Should you hike today?" card: calls /api/weather, shows verdict, readings, forecast
 lib/
   prisma.ts                 → Singleton PrismaClient (globalForPrisma pattern)
   buildTrailData.ts         → Derives CSS filter classes and pill labels from DB fields
@@ -68,7 +69,10 @@ lib/
   routeGraph.ts             → Repairs the NParks lines into one walkable network; shortest paths
   buildRoutes.ts            → Traces each route stop to stop into one line with distance and gaps
   geo.ts / sheet.ts         → Line simplification and bounds; bottom sheet stops
-  weather.ts                → Weather icon, nearest forecast area, time formatting
+  weather.ts                → Weather icon, distance, time formatting
+  nea.ts                    → Parsers for NEA's data.gov.sg real-time APIs (station readings, 2-hour, 24-hour)
+  neaClient.ts              → Server-only fetch of those APIs (x-api-key, 5 min cache, partial failure) → WeatherReport
+  hikeAdvice.ts             → The go / caution / wait rules behind "Should you hike today?"
   gmaps.ts / useGoogleMap.ts → Typed one-time Google Maps loader and map hook
   trailMetadata.ts          → Typed import of trail-metadata.json
   openDataSources.ts        → Map data credit on /explore, from opendata-sources.json
@@ -95,7 +99,7 @@ prisma/
 ### Data Flow
 
 - **Explore page:** `app/explore/page.tsx` (server component) calls `prisma.trail.findMany()`, merges with `trail-metadata.json` via `buildExploreTrail()`, passes `ExploreTrail[]` to `<ExploreView>`. Filtering, selection and "near me" sorting are client-side. The map fetches `/api/trail-tracks` (our trails' lines) and only loads the full 1.5 MB NParks file when someone turns on "All park paths".
-- **Trail detail:** `app/trails/[id]/page.tsx` fetches one trail by ID, merges metadata, passes `GOOGLE_MAPS_API_KEY` down to `<TrailMap>`. `<WeatherWidget>` fetches data.gov.sg client-side.
+- **Trail detail:** `app/trails/[id]/page.tsx` fetches one trail by ID, merges metadata, passes `GOOGLE_MAPS_API_KEY` down to `<TrailMap>`. `<WeatherWidget>` calls `/api/weather`, which calls NEA's APIs on data.gov.sg server-side (`lib/neaClient.ts`). The browser never calls data.gov.sg, so the optional API key stays on the server.
 - **Google Maps hand-off:** `lib/trailNavigation.ts` builds Maps URLs (no key, no cost). Directions go to a named start place per trail (`TRAIL_STARTS`); a few trails have a curated multi-stop route (`TRAIL_ROUTES`, max 3 waypoints because that's what Google Maps follows on phones). New trail? Add its start there, and its NParks park names to `TRAIL_TRACK_PARKS` in `lib/trailTracks.ts`.
 
 ### Trail Model (Prisma)
@@ -118,6 +122,9 @@ Required in `.env`:
 - `DATABASE_URL` — PostgreSQL connection string (Supabase)
 - `GOOGLE_MAPS_API_KEY` — used server-side in `app/map/page.tsx` and `app/trails/[id]/page.tsx`
 - `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN`, `NEXT_PUBLIC_POSTHOG_HOST` — PostHog analytics
+
+Optional:
+- `DATA_GOV_SG_API_KEY` — data.gov.sg API key (sent as `x-api-key`). Weather works without it at 6 requests per 10 s; a production key raises that to 30. Server-side only, never `NEXT_PUBLIC_`.
 
 ## Tailwind Brand Colours
 
