@@ -33,6 +33,8 @@ export default async function ExplorePage({ searchParams }: Props) {
         initialTrailId={initialTrailId}
         initialFilters={knownFilters((f ?? '').split(',').filter(Boolean))}
       />
+      {/* Some phone browsers float their buttons over the page below 100dvh. This keeps the site footer out from under them. */}
+      <div className="h-24 lg:hidden" aria-hidden="true" />
     </>
   );
 }

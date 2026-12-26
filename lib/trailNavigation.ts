@@ -71,7 +71,7 @@ export const TRAIL_STARTS: Record<string, string> = {
   'Punggol Promenade Nature Walk': 'Punggol Promenade Nature Walk, Singapore',
   'Round Island Park Connector': 'Lakeside MRT Station, Singapore',
   'Rail Corridor': 'Former Bukit Timah Railway Station, Singapore',
-  'Eastern Corridor': 'Tampines MRT Station, Singapore',
+  'Eastern Corridor': 'Pasir Ris Park, Singapore',
   'Bidadari Park Connector': 'Bidadari Park, Singapore',
   'Bukit Batok Nature Park Walking Trail': 'Bukit Batok Nature Park, Singapore',
   'TreeTop Walk (From Windsor Nature Park)': 'Windsor Nature Park, Singapore',
@@ -157,7 +157,10 @@ export const TRAIL_ROUTES: Record<string, TrailRoute> = {
 
 export interface TrailNavigation {
   directionsUrl: string;
-  route: { label: string; url: string } | null;
+  /** Where the directions lead, in words. Null when it's a point on the map. */
+  startName: string | null;
+  /** `fromStart`: the route begins where the directions end, so it's what to open on arrival. */
+  route: { label: string; url: string; fromStart: boolean } | null;
 }
 
 export function trailNavigation(name: string, fallback: LatLng | null): TrailNavigation | null {
@@ -166,7 +169,8 @@ export function trailNavigation(name: string, fallback: LatLng | null): TrailNav
   const route = TRAIL_ROUTES[name];
   return {
     directionsUrl: directionsUrl(start),
-    route: route ? { label: route.label, url: routeUrl(route) } : null,
+    startName: typeof start === 'string' ? start.replace(/, Singapore$/, '') : null,
+    route: route ? { label: route.label, url: routeUrl(route), fromStart: route.origin === start } : null,
   };
 }
 
