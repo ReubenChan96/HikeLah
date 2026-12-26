@@ -113,8 +113,11 @@ export function validateCollection(raw, { name, minFeatures, required = ['PARK']
   if (lineFeatures < n * 0.95) problems.push(`${n - lineFeatures} of ${n} features are not lines`);
   if (outside) problems.push(`${outside} points fall outside Singapore (wrong coordinate system?)`);
 
+  // A field counts as missing only when the key is absent. A null value is
+  // normal: NParks leaves PARK empty on paths outside any named park.
+  const has = (p, field) => !!p && (field in p || field.toLowerCase() in p);
   for (const field of required) {
-    const missing = raw.features.filter(f => prop(f.properties, field) == null).length;
+    const missing = raw.features.filter(f => !has(f.properties, field)).length;
     if (missing > n * 0.05) problems.push(`field ${field} is missing on ${missing} of ${n} features`);
   }
   if (problems.length) throw new Error(`${name}: ${problems.join('; ')}`);
