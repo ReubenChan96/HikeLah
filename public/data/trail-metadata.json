@@ -45,7 +45,12 @@
     "imageUrl": "/assets/img/coney-island-park.jpeg",
     "trailGuideUrl": "https://www.nparks.gov.sg/visit/parks/park-detail/coney-island-park",
     "headerSubtext": "Recommended by Hikelah",
-    "extraPills": ["Bike-friendly"]
+    "extraPills": ["Bike-friendly"],
+    "caution": {
+      "text": "Some parts are rugged, and may not suit young children or anyone who finds walking hard. Only the east and west ends are easy with a stroller.",
+      "sourceUrl": "https://www.nparks.gov.sg/visit/parks/park-detail/coney-island-park",
+      "checked": "2026-12"
+    }
   },
   "Marang Trail and Faber Walk, Mt Faber Park": {
     "imageUrl": "/assets/img/marang-faber.webp",

@@ -83,7 +83,7 @@ download still builds.
 **Closed to walkers.** In the Aug 2025 data NParks marks 24.7 km closed to
 walkers, nearly all of it mountain-bike trails (Chestnut, Pulau Ubin West,
 Bukit Timah, Kent Ridge). Some may still be walkable in practice, so they stay
-on the map, drawn as *Bike only (NParks)* in grey (`displayType()` in
+on the map, drawn as *Bikes only* in grey (`displayType()` in
 `lib/trailLines.ts`), and the route network (`lib/routeGraph.ts`) gives them
 the same cost as a bridge, so routes only use one when nothing else gets
 through.

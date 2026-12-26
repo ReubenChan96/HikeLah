@@ -51,6 +51,11 @@ describe('isFamilyFriendly', () => {
     expect(isFamilyFriendly(ecp, meta(), new Date('2027-11-01T04:00:00Z'))).toBe(true);
   });
 
+  it('rejects a trail whose own page says it may not suit young children', () => {
+    const caution = { text: 'Rugged in parts.', sourceUrl: 'https://example.com', checked: '2026-12' };
+    expect(isFamilyFriendly(makeTrail(easyWalk), meta({ caution }))).toBe(false);
+  });
+
   it('rejects trails without a real photo', () => {
     expect(isFamilyFriendly(makeTrail(easyWalk), meta({ imageUrl: '/assets/img/placeholder.jpeg' }))).toBe(false);
     expect(isFamilyFriendly(makeTrail(easyWalk), undefined)).toBe(false);

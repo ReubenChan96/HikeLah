@@ -18,6 +18,7 @@ HikeLah is a hiking trail discovery web app for Singapore. Built with Next.js 15
 npm run dev                # Run dev server on http://localhost:3000
 npm run check              # Lint + typecheck + unit tests (run before every PR)
 npm test                   # Vitest unit tests (tests/)
+npm run test:browser       # Phone-size browser tests; CI runs them (docs/browser-tests.md)
 npm run build              # Production build
 npm run data:check         # Has data.gov.sg published a new version of a dataset we use?
 npm run data:build         # Rebuild public/data/ map files from data.gov.sg (see docs/opendata.md)
@@ -29,7 +30,8 @@ npx prisma studio          # Open Prisma DB GUI in browser (it edits whatever DA
 Database migrations: read `docs/database.md`. Never run `prisma db push`,
 `migrate deploy` or `migrate resolve` against the live database; a person does that.
 
-CI (`.github/workflows/ci.yml`) runs lint, typecheck, tests and build on every pull request.
+CI (`.github/workflows/ci.yml`) runs lint, typecheck, tests, build and the browser tests on every pull request,
+with a throwaway Postgres, and keeps phone screenshots.
 `.github/workflows/security.yml` runs npm audit and CodeQL on every pull request and a weekly
 OWASP ZAP scan of the live site (docs/security.md).
 `.github/workflows/opendata-refresh.yml` checks data.gov.sg every Monday and opens
@@ -67,12 +69,15 @@ components/                 → React components ('use client' where interactivi
   Footer.tsx                → Link columns, dynamic year
   LineIcon.tsx              → Hikelah's line icons
   explore/ExploreView.tsx   → Client: filters, selection, location; map + bottom sheet (side panel on lg)
-  explore/ExploreMap.tsx    → Google Map: trail pins, trail lines, selected-trail highlight, park paths (on by default)
+  explore/ExploreMap.tsx    → Google Map: trail pins, trail lines, selected-trail highlight, park paths (off until asked for)
   explore/BottomSheet.tsx   → Draggable sheet with peek/half/full stops on phones
-  explore/TrailPreview.tsx  → Selected trail: stats, Google Maps buttons, facilities
+  explore/TrailPreview.tsx  → Selected trail's panel: photo, figures, closures, the walk stop by stop, facilities
+  explore/TrailDirections.tsx → The panel's bottom bar: directions to the start, or "Start walking" once you're there
+  LineIcon.tsx              → Hikelah's line icons
   explore/TrailListItem.tsx / TrailPhoto.tsx → A row in the list; a photo or a leaf tile
   NavigateButtons.tsx       → Directions / route / send links into Google Maps (explore + trail page)
-  TrailMap.tsx              → Google Maps mini-map for trail detail page
+  TrailMap.tsx              → Trail page map: the trail's line, its stops and nearby attractions
+  MapKey.tsx                → What each map line and pin means, drawn from lib/trailLines.ts
   WeatherWidget.tsx         → "Should you hike today?" card: calls /api/weather, shows verdict, readings, forecast
   PhotoCredit.tsx           → Author, date and licence under a trail photo (docs/photos.md)
   NearbyAttractions.tsx     → Trail page: nearest STB attractions, numbered like the TrailMap pins
@@ -90,6 +95,7 @@ lib/
   filters.ts                → Explore filter groups; OR within a group, AND across groups
   closures.ts               → Closures typed in from NParks' notices, with dates and sources (docs/closures.md)
   familyTrails.ts           → Home page picks: easy, open, short, with toilets and a photo
+  useShare.ts               → The share sheet or a copied link, counted
   explore.ts                → Builds ExploreTrail (what the list and map need) from a Trail + metadata
   trailNavigation.ts        → Google Maps URLs: start place per trail, curated routes, pin placement
   trailTracks.ts            → Links NParks track lines to our trails by park name; simplifies them
@@ -97,6 +103,9 @@ lib/
   walks.ts                  → Trails with several walks: each one's level, distance, time and tips
   routeGraph.ts             → Repairs the NParks lines into one walkable network; shortest paths
   buildRoutes.ts            → Traces each route stop to stop into one line with distance and gaps
+  trailLines.ts / mapStyle.ts → Every map colour and pattern; the base map (docs/map-colours.md)
+  trailWalk.ts              → A linked route in words: summary, stops with distances, closures by stop
+  trailShape.ts / trailOverlay.ts → What to draw for a chosen trail, and how, on both maps
   geo.ts / sheet.ts         → Line simplification and bounds; bottom sheet stops
   weather.ts / weatherQuery.ts → Weather icon, distance, time formatting; checks /api/weather's query
   nea.ts                    → Parsers for NEA's data.gov.sg real-time APIs (station readings, 2-hour, 24-hour)
@@ -120,10 +129,13 @@ scripts/
   closures.mjs              → weekly closure check: read the pages, compare, keep one GitHub issue
   closures/                 → pure comparison (check.mjs), page reader, issue sync (tested)
 tests/                      → Vitest unit tests for lib/ (fixtures in tests/fixtures.ts)
+  browser/                  → Playwright: four journeys at phone size (docs/browser-tests.md)
 docs/
+  browser-tests.md          → What the browser tests cover, and that they can't see the Google map
   database.md               → Migrations, planned schema changes, RLS note
   facilities.md             → Yes, no or not checked: the source of every "no dogs" and "not wheelchair accessible"
   levels.md                 → What makes a trail Basic, Intermediate or Advanced
+  map-colours.md            → Rules for map colours and patterns
   measurement.md            → What we measure and why: the outcome metric and the question each event answers
   photos.md                 → Where trail photos come from, licences, how to add one
   opendata.md / routes.md / closures.md → The data pipeline; how routes are traced; how closures are kept
@@ -148,7 +160,7 @@ prisma/
 
 ### Data Flow
 
-- **Explore page:** `app/explore/page.tsx` (server component) calls `prisma.trail.findMany()`, merges with `trail-metadata.json` via `buildExploreTrail()`, passes `ExploreTrail[]` to `<ExploreView>`. Filtering, selection and "near me" sorting are client-side. The map fetches `/api/trail-tracks` (our trails' lines), `/api/routes` (linked routes) and `/api/paths/overview` (every path, light), then `/api/paths/tiles/[tile]` once you zoom in. The app never sends the 1.6 MB NParks file itself to the browser.
+- **Explore page:** `app/explore/page.tsx` (server component) calls `prisma.trail.findMany()`, merges with `trail-metadata.json` via `buildExploreTrail()`, passes `ExploreTrail[]` to `<ExploreView>`. Filtering, selection and "near me" sorting are client-side. The map fetches `/api/trail-tracks` (our trails' lines), `/api/routes` (linked routes) and `/api/paths/overview` (every path, light), then `/api/paths/tiles/[tile]` once you zoom in. With a trail open it also fetches `/api/trail-stations` (its nearest MRT stations). The app never sends the 1.6 MB NParks file itself to the browser.
 - **Trail detail:** `app/trails/[id]/page.tsx` fetches one trail by ID, merges metadata, passes `GOOGLE_MAPS_API_KEY` down to `<TrailMap>`. MRT exits, facilities, heritage trees and attractions are read on the server from `public/data/`, so a new data file must also be listed in `outputFileTracingIncludes` in `next.config.ts`. `<WeatherWidget>` calls `/api/weather`, which calls NEA's APIs on data.gov.sg server-side (`lib/neaClient.ts`). The browser never calls data.gov.sg, so the optional API key stays on the server.
 - **Google Maps hand-off:** `lib/trailNavigation.ts` builds Maps URLs (no key, no cost). Directions go to a named start place per trail (`TRAIL_STARTS`); a few trails have a curated multi-stop route (`TRAIL_ROUTES`, max 3 waypoints because that's what Google Maps follows on phones). New trail? Add its start there, and its NParks park names to `TRAIL_TRACK_PARKS` in `lib/trailTracks.ts`.
 
@@ -164,7 +176,7 @@ Boolean fields for region (`north`, `south`, `east`, `west`, `central`, read onl
 
 Maps load once per page through `loadGoogleMaps()` in `lib/gmaps.ts`; components use the `useGoogleMap()` hook in `lib/useGoogleMap.ts`, which is Strict Mode safe and typed with `@types/google.maps`. Never use `next/script` inside client components for Google Maps — it causes hydration issues.
 
-Maps are styled in code (`lib/mapStyle.ts`). Do not add a `mapId` to a map: Google then ignores the `styles` array, which is why markers use `google.maps.Marker`. Track line colours and the map legend share `lib/trailLines.ts`.
+Maps are styled in code (`lib/mapStyle.ts`). Do not add a `mapId` to a map: Google then ignores the `styles` array, which is why markers use `google.maps.Marker`. Every line and pin colour lives in `lib/trailLines.ts` and the key (`components/MapKey.tsx`) draws from it. Read `docs/map-colours.md` before changing a map colour; `tests/mapColours.test.ts` checks contrast and colour blindness.
 
 ### CSP
 

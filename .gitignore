@@ -2,6 +2,8 @@
 
 # testing
 /coverage
+/phone-screenshots
+/test-results
 
 # production
 /build

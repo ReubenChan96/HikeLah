@@ -26,6 +26,25 @@
 /* Font Awesome icons (loaded via CDN in layout) */
 .fa-leaf::before    { content: '\f06c'; }
 
+/* Name tags on the map: Start, Finish and MRT exits (mapTag in lib/trailOverlay.ts).
+   Google Maps sets the text's own colour and size. */
+.map-tag {
+  padding: 5px 12px;
+  border-radius: 16px;
+  white-space: nowrap;
+  font-family: var(--font-sans), sans-serif !important;
+  box-shadow: 0 1px 3px rgba(36, 56, 10, 0.35);
+}
+.map-tag-start  { background: #24380A; }
+.map-tag-finish { background: #FFF9EC; }
+.map-tag-mrt    { background: #FFFFFF; border-radius: 8px; padding-left: 8px; }
+.map-tag-mrt::before {
+  content: '\f238';
+  margin-right: 6px;
+  font-family: 'Font Awesome 5 Free';
+  font-weight: 900;
+}
+
 /* Respect user motion preferences */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

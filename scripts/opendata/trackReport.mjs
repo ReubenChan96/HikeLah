@@ -6,7 +6,7 @@
 // Nothing is dropped here. NParks marks 24.7 km (Aug 2025 data) closed to
 // walkers, nearly all mountain-bike trails, but some may still be walkable in
 // practice, so those lines stay in the data with walk = false: the map draws
-// them as "Bike only (NParks)" and routes avoid them unless there's no other
+// them as "Bikes only" and routes avoid them unless there's no other
 // way. Dropping sub-metre lines and stray scraps was tried in Dec 2026 too:
 // the route network (lib/routeGraph.ts) joins through them, and the Bedok
 // Reservoir loop route came out 1.7 times its length without them.
@@ -80,7 +80,7 @@ export function trackReportMarkdown(report) {
     `${report.lines} lines, ${report.km} km. NParks marks ${report.wheelchairFriendlyKm} km fit for wheelchairs and prams.`,
     '',
     `NParks marks ${report.closedToWalkers.km} km (${report.closedToWalkers.lines} lines) closed to walkers.`
-      + ' They stay on the map as "Bike only (NParks)" and routes avoid them.',
+      + ' They stay on the map as "Bikes only" and routes avoid them.',
   ];
   if (closed.length) {
     out.push('', '| Park | Metres closed to walkers |', '| --- | --- |', ...closed.map(([park, m]) => `| ${park} | ${m} |`));
