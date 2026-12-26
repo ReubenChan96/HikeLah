@@ -4,7 +4,8 @@
 //   npm run data:build   -> download, validate, transform, write public/data/
 //
 // build options:
-//   --input tracks=raw.geojson --input loops=raw.geojson   use local downloads
+//   --input tracks=raw.geojson --input loops=raw.geojson --input attractions=raw.geojson
+//                         use local downloads
 //   --summary out.md      write the pull request description
 //   --allow-shrink        accept a build with far fewer lines than before
 //
@@ -15,13 +16,21 @@ import { appendFile, readFile, writeFile } from 'node:fs/promises';
 import { DATASETS, OUTPUTS } from './opendata/datasets.mjs';
 import { downloadDataset, fetchMetadata } from './opendata/datagovsg.mjs';
 import {
-  buildLoops, buildTracks, diffCollections, summaryMarkdown, unknownTypes, validateCollection,
+  buildAttractions, buildLoops, buildTracks, diffCollections, diffPoints, summaryMarkdown,
+  unknownTypes, validateCollection,
 } from './opendata/transform.mjs';
 
 const root = new URL('../', import.meta.url);
 const path = rel => new URL(rel, root);
 const readJson = async rel => {
   try { return JSON.parse(await readFile(path(rel), 'utf8')); } catch { return null; }
+};
+
+// Fields a download must have before anything is built from it.
+const REQUIRED = {
+  tracks: ['PARK', 'TYPE'],
+  loops: ['PARK', 'PCN_LOOP'],
+  attractions: ['PAGETITLE'],
 };
 
 const args = process.argv.slice(2);
@@ -62,7 +71,8 @@ async function build() {
     validateCollection(raw[d.key], {
       name: d.name,
       minFeatures: d.minFeatures,
-      required: d.key === 'tracks' ? ['PARK', 'TYPE'] : ['PARK', 'PCN_LOOP'],
+      points: Boolean(d.points),
+      required: REQUIRED[d.key],
     });
     let lastUpdatedAt = null;
     if (!inputs[d.key]) lastUpdatedAt = (await fetchMetadata(d.id)).lastUpdatedAt;
@@ -76,10 +86,12 @@ async function build() {
   const built = {
     tracks: buildTracks(raw.tracks, raw.loops),
     loops: buildLoops(raw.loops),
+    attractions: buildAttractions(raw.attractions),
   };
   const diffs = {
     'NParks tracks': diffCollections(await readJson(OUTPUTS.tracks), built.tracks, p => `${p.park || '(unnamed)'} (${p.type})`),
     'Park connector loops': diffCollections(await readJson(OUTPUTS.loops), built.loops, p => `${p.loop}: ${p.park}`),
+    'Tourist attractions': diffPoints(await readJson(OUTPUTS.attractions), built.attractions),
   };
 
   for (const [label, d] of Object.entries(diffs)) {
@@ -90,7 +102,7 @@ async function build() {
   const warnings = unknownTypes(built.tracks).map(t =>
     `New track type "${t}" has no colour in lib/trailLines.ts, so it shows grey on the map.`);
 
-  for (const key of ['tracks', 'loops']) {
+  for (const key of ['tracks', 'loops', 'attractions']) {
     await writeFile(path(OUTPUTS[key]), JSON.stringify(built[key]));
   }
   await writeFile(path(OUTPUTS.sources), `${JSON.stringify(sources, null, 2)}\n`);
