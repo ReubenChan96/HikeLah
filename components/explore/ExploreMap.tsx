@@ -179,7 +179,10 @@ export default function ExploreMap({
   const selectedPin = selectedId !== null ? pins[selectedId] : null;
   useEffect(() => {
     if (!map || selectedId === null) return;
-    const padding = { top: insets.top + 16, right: 24, bottom: insets.bottom + 24, left: 24 };
+    // Never pad away the whole map: keep at least 160px of it for the trail.
+    const height = map.getDiv().offsetHeight;
+    const bottom = Math.max(0, Math.min(insets.bottom + 24, height - insets.top - 16 - 160));
+    const padding = { top: insets.top + 16, right: 24, bottom, left: 24 };
     if (selectedBounds) {
       map.fitBounds(
         { south: selectedBounds.south, west: selectedBounds.west, north: selectedBounds.north, east: selectedBounds.east },
@@ -188,11 +191,11 @@ export default function ExploreMap({
     } else if (selectedPin) {
       map.setZoom(15);
       map.panTo(selectedPin);
-      map.panBy(0, (insets.bottom - insets.top) / 2);
+      map.panBy(0, (bottom - padding.top) / 2);
     }
-    // Refit only when the selection or its lines change, not on every sheet move.
+    // Refit when the selection, its lines or the sheet's stop change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [map, selectedId, selectedBounds, selectedPin?.lat, selectedPin?.lng]);
+  }, [map, selectedId, selectedBounds, selectedPin?.lat, selectedPin?.lng, insets.top, insets.bottom]);
 
   // With nothing selected, show every visible pin.
   const visibleKey = [...visibleIds].sort((a, b) => a - b).join(',');

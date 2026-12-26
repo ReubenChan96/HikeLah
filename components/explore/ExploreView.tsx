@@ -45,7 +45,6 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
   const [userLocation, setUserLocation] = useState<LatLng | null>(null);
   const [locating, setLocating] = useState<Locating>('idle');
   const [showAllPaths, setShowAllPaths] = useState(false);
-  const [insets, setInsets] = useState<MapInsets>({ top: 64, bottom: PEEK_PX });
   const sheetAreaRef = useRef<HTMLDivElement>(null);
 
   const selected = trails.find(t => t.id === selectedId) ?? null;
@@ -75,32 +74,36 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
   useEffect(() => writeUrl(selectedId, filters), [selectedId, filters]);
 
   // How much of the map the sheet covers, so the camera fits trails above it.
+  // Worked out during render, so a selection and its sheet stop arrive together.
+  const [areaHeight, setAreaHeight] = useState<number | null>(null);
+  const [desktop, setDesktop] = useState(false);
   useEffect(() => {
     const area = sheetAreaRef.current;
     if (!area) return;
-    const desktop = window.matchMedia('(min-width: 1024px)');
+    const query = window.matchMedia('(min-width: 1024px)');
     const update = () => {
-      if (desktop.matches) {
-        setInsets({ top: 64, bottom: 0 });
-        return;
-      }
-      // The sheet is the area's height minus the 3.5rem strip at the top.
-      const sheetHeight = area.offsetHeight - 56;
-      setInsets({ top: 64, bottom: shownHeight(snap, sheetHeight) });
+      setAreaHeight(area.offsetHeight);
+      setDesktop(query.matches);
     };
     update();
     const observer = new ResizeObserver(update);
     observer.observe(area);
-    desktop.addEventListener('change', update);
+    query.addEventListener('change', update);
     return () => {
       observer.disconnect();
-      desktop.removeEventListener('change', update);
+      query.removeEventListener('change', update);
     };
-  }, [snap]);
+  }, []);
+  const insets = useMemo<MapInsets>(() => {
+    if (desktop || areaHeight === null) return { top: 64, bottom: desktop ? 0 : PEEK_PX };
+    // The sheet is the area's height minus the 3.5rem strip at the top.
+    return { top: 64, bottom: shownHeight(snap, areaHeight - 56) };
+  }, [desktop, areaHeight, snap]);
 
   const select = useCallback((id: number) => {
     setSelectedId(id);
-    setSnap(current => (current === 'full' ? 'full' : 'half'));
+    // Half way, so the trail shows on the map above its details.
+    setSnap('half');
   }, []);
 
   const clearSelection = useCallback(() => {
