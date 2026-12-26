@@ -77,12 +77,16 @@ changing any words a visitor sees; a test checks them.
 | --- | --- | --- |
 | Open data check | Mondays 10 am SGT | `.github/workflows/opendata-refresh.yml` opens a PR when a dataset changes |
 | Closure check | Mondays 9:30 am SGT | `.github/workflows/closure-check.yml` keeps one issue listing closure notices to look at (`docs/closures.md`) |
-| Keep Supabase awake | Mondays and Thursdays | `.github/workflows/keep-supabase-alive.yml`; needs two repository secrets (`docs/database.md`) |
+| Keep Supabase awake | Every six hours | `.github/workflows/keep-supabase-alive.yml` loads the live Explore page (`docs/database.md`) |
+| Security scans | Every pull request, and weekly | `.github/workflows/security.yml` (`docs/security.md`) |
+| Database backup | Mondays 2 am SGT | `.github/workflows/db-backup.yml`; needs one repository secret (`docs/database.md`) |
+| Package updates | Weekly, and monthly for the GitHub Actions | `.github/dependabot.yml` opens PRs |
 
 ## More
 
 - `CLAUDE.md`: architecture, conventions and the Claude Code agent team (`.claude/agents/`)
-- `docs/database.md`: migrations, keeping the database awake, Row Level Security
+- `docs/database.md`: migrations, keeping the database awake, backups, Row Level Security
+- `docs/security.md`: the automatic checks and the known gaps
 - `docs/opendata.md`, `docs/routes.md`, `docs/closures.md`, `docs/photos.md`: where the trail data and photos come from
 - `docs/voice.md`: how the app talks
 - `docs/discovery/` and `docs/product/`: research, and the first one-pager
