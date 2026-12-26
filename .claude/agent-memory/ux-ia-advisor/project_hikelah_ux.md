@@ -1,43 +1,28 @@
 ---
-name: HikeLah UX/IA context
-description: Core UX patterns, IA decisions, component conventions, and recurring issues for the HikeLah hiking trail discovery app
+name: Hikelah UX decisions
+description: Who Hikelah is for, the navigation and Explore decisions already made, and the UX questions still open
 type: project
 ---
 
-HikeLah is a Singapore hiking trail discovery web app (Next.js 15, Tailwind, Supabase). Live at https://hike-lah.vercel.app.
+Checked against the code on 27 Dec 2026. Live at https://hikelah.vercel.app.
 
-**Why:** Solo developer project; all fixes must be practical for one person to implement.
+**Why:** the March 2026 audit that used to be here listed issues fixed since (skip link, menu labels and Escape key, reduced motion, result count announcements, hover-only icons) and screens that no longer exist (filter panel, trail cards, the AI search, the separate map page).
 
-**How to apply:** Always calibrate recommendation effort to solo dev context. Prefer targeted, low-risk changes over architectural rewrites.
+**How to apply:** treat the decisions as settled unless the owner reopens them. Check the open questions against the code before raising them.
 
-## IA Schema
-- Primary schema: **type-based** (trail types: Challenge Trail, Nature Park, Park Connector) + **region-based** as secondary facet filter
-- Filter panel uses client-side useMemo filtering — no DB re-fetch on filter change
-- Trail categorisation uses CSS class strings on TrailCardData.cardClasses (e.g. `region-north trail-forest`)
+## Decisions
 
-## Navigation
-- 5-item desktop nav: Home, Explore, Interactive Map, Useful Links, About Me
-- `aria-current="page"` is implemented on active links
-- Mobile: hamburger toggle via useState; no focus trap; no focus restoration on close
-- No skip-to-content link anywhere in the app
+- **Who it's for:** families, young parents and people curious about Singapore's trails. Simpler than AllTrails, not a copy of it.
+- **Voice:** an independent community app, not a government site. `docs/voice.md` is the rule.
+- **Built by one person:** prefer small, low-risk changes over rewrites.
+- **Navigation:** four items, Home, Explore, Useful Links, About.
+- **Explore is one page:** list and map together, with a bottom sheet on phones and a side panel on desktop. `/map` redirects there. The list doubles as the text alternative to the map.
+- **Filters:** always-visible chips for difficulty, region, type and terrain. Choices in one group widen the results; different groups narrow them. The address keeps the filters and the chosen trail, so Back returns to the same view.
+- **Getting there:** directions hand off to Google Maps. Links Hikelah suggests are dotted, so nobody takes one for a mapped path.
+- **Gaps in the data:** list what we find and never say "none", because the facilities data misses some places.
 
-## Key Components and Issues Logged
-- **Navbar.tsx**: Missing aria-expanded on hamburger button; no focus trap; no Escape key handler; no focus restoration
-- **FilterPanel.tsx**: Filter dropdowns missing aria-expanded/aria-controls; no Escape key handler; no aria-live for AI results; AI input uses focus:outline-none (removes focus ring); AI input uses placeholder-only labelling (no visible label); empty state is plain text only
-- **TrailCard.tsx**: Entire card is wrapped in a single Link (good), BUT sightings icons use hover-only tooltips (group-hover:block) — not keyboard or touch accessible; icon-only sightings with no visible text
-- **trails/[id]/page.tsx**: Hero image rendered as CSS background-image div, not `<img>` — cannot have meaningful alt text; breadcrumb does not restore filter state; stat card icons are decorative Font Awesome but have no aria-hidden
-- **map/page.tsx**: No non-map fallback content for keyboard/screen reader users; no legend for GeoJSON trail colours
-- **useful-links/page.tsx**: External links open in new tab with no warning to user; link cards have no visible "opens in new tab" indicator
-- **layout.tsx**: `lang="en"` is present (confirmed). Font Awesome loaded via CDN link tag.
+## Open questions
 
-## Accessibility Gaps (from 2026-03 audit)
-- No skip-to-content link (WCAG 2.4.1)
-- No focus trap on mobile menu (WCAG 2.1.2)
-- AI search input: focus:outline-none removes focus ring (WCAG 2.4.7)
-- No aria-live region for AI results or filter result count (WCAG 4.1.3)
-- Hover-only sightings tooltips (WCAG 1.4.13)
-- Hero background-image cannot be described by screen readers
-- Font Awesome icons not aria-hidden throughout (WCAG 1.1.1)
-- No prefers-reduced-motion handling (WCAG 2.3.3)
-- Filter dropdown buttons missing aria-expanded (WCAG 4.1.2)
-- External link new-tab behaviour not announced (WCAG 3.2.2)
+- Trail pages show the MRT twice: "Get there" at the top, and an older "Getting There" box with nearest MRT and carpark further down.
+- "Get there" and "Getting There" are nearly the same heading.
+- Facilities a trail lacks are shown struck through in light grey, which is hard to read outdoors.

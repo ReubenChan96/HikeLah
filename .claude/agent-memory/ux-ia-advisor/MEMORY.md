@@ -1,3 +1,3 @@
 # Memory Index
 
-- [HikeLah UX/IA context](project_hikelah_ux.md) — IA schema, nav decisions, component-level accessibility gaps, full audit issue log (2026-03)
+- [Hikelah UX decisions](project_hikelah_ux.md) — who it's for, navigation, how Explore works, open questions (checked 27 Dec 2026)
