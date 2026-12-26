@@ -64,6 +64,23 @@ the tracks file, so a route doesn't depend on park names in the dataset.
 
 - Rail Corridor: only Bukit Timah Railway Station to Kranji is in the file;
   the southern half is missing, so that's the route.
+- Coast to Coast measures 36.8 km against the guide's 36 km. The stops are
+  the guide's checkpoints in order. Three stretches aren't in any open
+  dataset, so they're suggested links: Adam Park Connector up to Lornie,
+  Upper Thomson Road from the Lornie connector (the mapped forest trails
+  west of MacRitchie go another way), and the crossing from Punggol
+  Waterway to Coney Island (the mapped paths loop 3 km round). The guide
+  also lists a tenth checkpoint, Rower's Bay Park, which isn't drawn. Part
+  of the Ang Mo Kio Ave 6 connector is closed to the end of 2028 (see
+  `lib/closures.ts`).
+- Punggol Promenade Nature Walk follows the shore from Punggol Point, 3.0
+  km against the published 2.4 km, which likely starts further along.
+- Bedok Reservoir (still open): at the east end the line goes round by the
+  Bedok North connector, about 0.8 km more, because the path along the
+  water by the car park isn't joined up in the data. Drawing that bit as a
+  suggested link takes the loop past the 15% bridged limit, since the south
+  shore is already in pieces, so it needs the south shore traced better
+  first.
 - Eastern Corridor measures 13.8 km against NParks' 18 km. The stops follow
   NParks' list; two short stretches are suggested links (Tampines Ave 9, and
   the underpass into East Coast Park).
@@ -77,20 +94,3 @@ the tracks file, so a route doesn't depend on park names in the dataset.
   1 km), Round Island, Chestnut (couldn't confirm the hiking loop), and the
   trails with no NParks lines (Coney Island, Sungei Buloh, Kranji Marshes,
   Bidadari, Sentosa).
-- Coast to Coast measures 36.8 km against the guide's 36 km. The stops are
-  the guide's checkpoints in order. Three stretches aren't in any open
-  dataset, so they're suggested links: Adam Park Connector up to Lornie,
-  Upper Thomson Road from the Lornie connector (the mapped forest trails
-  west of MacRitchie go another way), and the crossing from Punggol
-  Waterway to Coney Island (the mapped paths loop 3 km round). The guide
-  also lists a tenth checkpoint, Rower's Bay Park, which isn't drawn. Part
-  of the Ang Mo Kio Ave 6 connector is closed to the end of 2028 (see
-  `lib/closures.ts`).
-- Punggol Promenade Nature Walk follows the shore from Punggol Point, 3.0
-  km against the published 2.4 km, which likely starts further along. The
-  card shows 2.4 km.
-- Bedok Reservoir: at the east end the line goes round by the Bedok North
-  connector, about 0.8 km more, because the path along the water by the
-  car park isn't joined up in the data. Drawing that bit as a suggested link
-  takes the loop past the 15% bridged limit, since the south shore is
-  already in pieces. The card shows the published 4.3 km.
