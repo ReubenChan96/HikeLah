@@ -37,9 +37,14 @@ describe('walks', () => {
     expect(ratio).toBeLessThan(1.3);
   });
 
-  it('lists a trail’s walks shortest first', () => {
-    const km = walksOf('MacRitchie Reservoir Trail').map(w => w.km);
-    expect(km).toEqual([...km].sort((a, b) => a - b));
+  it('lists a trail’s walks gentlest level first, then shortest', () => {
+    expect(walksOf('MacRitchie Reservoir Trail').map(w => [w.level, w.km])).toEqual([
+      ['basic', 5.3],
+      ['basic', 5.8],
+      ['intermediate', 10.3],
+      ['intermediate', 11],
+      ['advanced', 9.5],
+    ]);
     expect(walksOf('Kranji Marshes')).toEqual([]);
   });
 
