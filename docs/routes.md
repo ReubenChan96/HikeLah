@@ -82,5 +82,11 @@ the tracks file, so a route doesn't depend on park names in the dataset.
 - Coast to Coast measures 41.2 km against the guide's 36 km. The stops are
   the guide's checkpoints in order; two stretches are suggested links (Adam
   Park Connector up to Lornie, and MacRitchie to the Upper Thomson Park
-  Connector). Part of the Ang Mo Kio Ave 6 connector is closed to the end of
-  2028 (see `lib/closures.ts`).
+  Connector). The extra 5 km is mostly in two places. Adam Road to MacRitchie
+  is 6.8 km: the guide walks along Lornie, Upper Thomson, Sin Ming and
+  Marymount roads, which aren't in any open dataset, so the line takes the
+  forest trails west of the reservoir. Punggol Waterway Park to Coney Island
+  is 3.4 km for 0.9 km as the crow flies: the line loops round the waterway
+  because the crossing near the Coney Island bridge isn't mapped. The trail
+  card shows the published 36 km. Part of the Ang Mo Kio Ave 6 connector is
+  closed to the end of 2028 (see `lib/closures.ts`).
