@@ -15,6 +15,7 @@ import { createHash } from 'node:crypto';
 import { appendFile, readFile, writeFile } from 'node:fs/promises';
 import { DATASETS, OUTPUTS } from './opendata/datasets.mjs';
 import { downloadDataset, fetchMetadata } from './opendata/datagovsg.mjs';
+import { cleanTracks } from './opendata/cleanTracks.mjs';
 import {
   buildAttractions, buildLoops, buildTracks, diffCollections, diffPoints, summaryMarkdown,
   unknownTypes, validateCollection,
@@ -83,8 +84,12 @@ async function build() {
     };
   }
 
+  // Drop the lines a family can't use before building; the report goes in
+  // the pull request and in opendata-sources.json (docs/opendata.md).
+  const cleaned = cleanTracks(raw.tracks.features);
+  sources.datasets.tracks.cleanup = cleaned.report;
   const built = {
-    tracks: buildTracks(raw.tracks, raw.loops),
+    tracks: buildTracks({ ...raw.tracks, features: cleaned.features }, raw.loops),
     loops: buildLoops(raw.loops),
     attractions: buildAttractions(raw.attractions),
   };
@@ -107,7 +112,7 @@ async function build() {
   }
   await writeFile(path(OUTPUTS.sources), `${JSON.stringify(sources, null, 2)}\n`);
 
-  const summary = summaryMarkdown({ sources: Object.values(sources.datasets), diffs, warnings });
+  const summary = summaryMarkdown({ sources: Object.values(sources.datasets), diffs, warnings, cleanup: cleaned.report });
   for (const s of option('summary')) await writeFile(s, `${summary}\n`);
   console.log(summary);
 }

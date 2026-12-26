@@ -56,6 +56,33 @@ the git history), now in `scripts/opendata/transform.mjs`:
 | Export at full precision with a zero height (6.5 MB) | Drop height, round to about 1 m, simplify within 3 m (about 1.5 MB) |
 | Park names in capitals ("ADAM PC") | Title case with PC and PK spelled out ("Adam Park Connector") |
 
+## The clean-up
+
+NParks draws its paths for maintenance as well as for visitors, so before the
+tracks are grouped, `scripts/opendata/cleanTracks.mjs` drops the lines a
+family can't use. The rules run in this order, line by line:
+
+| Rule | Drops | Why |
+| --- | --- | --- |
+| `not-walkable` | Lines with `ALLOW_WALKING` = N | NParks closes them to walkers (service yards, maintenance-only tracks) |
+| `too-short` | Lines under 1 m | Slips in the drawing, not paths |
+| `stray-piece` | Connected pieces under 50 m in total that touch no other line within 10 m | Scraps that lead nowhere and clutter "All park paths" |
+
+A line with no `ALLOW_WALKING` value is kept, so an older download still
+builds. Every rebuild reports what each rule dropped (lines, km and up to five
+example parks) in the pull request, and stores the same report under
+`datasets.tracks.cleanup` in `public/data/opendata-sources.json`, so the git
+history shows how the clean-up changes from one NParks release to the next.
+
+The build also keeps two NParks flags on each line group: `wheel` (true when
+NParks marks the path fit for wheelchairs and prams, false when it doesn't,
+null when it isn't recorded) and `width` (NParks' width band in metres, such
+as `<2.5`).
+
+To change a rule, edit `cleanTracks.mjs` and its tests
+(`tests/cleanTracks.test.ts`), then run the *Open data refresh* workflow with
+*force* ticked so the map data is rebuilt under the new rules.
+
 **Attractions** (new in Dec 2026, `buildAttractions()`): STB's file is a 2018
 export of its website, so the build turns page titles into place names,
 repairs double-encoded text, drops duplicates and applies the corrections in
