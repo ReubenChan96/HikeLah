@@ -121,13 +121,13 @@ describe('buildLoops', () => {
 });
 
 describe('buildCycling', () => {
-  it('keeps the lines, grouped by path kind and the agency that looks after them', () => {
+  it('keeps the lines, grouped by town and the agency that looks after them', () => {
     const built = buildCycling(collection([
-      feature({ CYL_PATH: 'Cycling Path', AGENCY_MAINT: 'LTA' }),
-      feature({ CYL_PATH: 'Cycling Path', AGENCY_MAINT: 'LTA' }, line(0.01)),
+      feature({ CYL_PATH: 'Bukit Merah', AGENCY_MAINT: 'Land Transport Authority' }),
+      feature({ CYL_PATH: 'Bukit Merah', AGENCY_MAINT: 'Land Transport Authority' }, line(0.01)),
     ]));
     expect(built.features).toHaveLength(1);
-    expect(built.features[0].properties).toEqual({ kind: 'Cycling Path', agency: 'LTA' });
+    expect(built.features[0].properties).toEqual({ town: 'Bukit Merah', agency: 'Land Transport Authority' });
     expect(built.features[0].geometry.coordinates).toHaveLength(2);
   });
 });

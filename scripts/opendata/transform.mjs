@@ -301,12 +301,13 @@ export function buildLoops(loopsRaw) {
 }
 
 /**
- * LTA Cycling Path Network -> one MultiLineString per path kind and the
- * agency that looks after it. Only the lines feed the route graph.
+ * LTA Cycling Path Network -> one MultiLineString per town (LTA's CYL_PATH
+ * field) and the agency that looks after the path. Only the lines feed the
+ * route graph.
  */
 export function buildCycling(raw) {
   const features = group(raw.features, p => ({
-    kind: plainText(prop(p, 'CYL_PATH')) || '',
+    town: plainText(prop(p, 'CYL_PATH')) || '',
     agency: plainText(prop(p, 'AGENCY_MAINT')) || '',
   }));
   return { type: 'FeatureCollection', features };

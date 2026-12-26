@@ -73,6 +73,16 @@ export function buildRoute(graph: Graph, route: RouteDefinition): BuiltRoute {
     nodes.push(...path.nodes.slice(1));
   };
   for (let i = 1; i < snaps.length; i++) {
+    if (points[i].link === 'suggested') {
+      const [a, b] = [snaps[i - 1].node, snaps[i].node];
+      const length = distance(graph.nodes[a], graph.nodes[b]);
+      metres += length;
+      bridgedMetres += length;
+      gaps.push([graph.nodes[a], graph.nodes[b]]);
+      if (b !== a) nodes.push(b);
+      stopMetres.push(metres);
+      continue;
+    }
     const leg = legPath(graph, snaps[i - 1].node, snaps[i].node);
     walk(leg.before);
     if (leg.gap) {
@@ -165,11 +175,12 @@ export function legPath(graph: Graph, from: number, to: number): Leg {
 
 const round = (km: number) => Math.round(km * 100) / 100;
 
-export function buildRoutes(graph: Graph, routes: RouteDefinition[]): RouteCollection {
+export function buildRoutes(graph: Graph, routes: RouteDefinition[], connectorGraph: Graph = graph): RouteCollection {
   const features: RouteFeature[] = [];
   const summaries: RouteSummary[] = [];
   for (const definition of routes) {
-    const { coordinates, gaps, ...summary } = buildRoute(graph, definition);
+    const network = definition.network === 'connectors' ? connectorGraph : graph;
+    const { coordinates, gaps, ...summary } = buildRoute(network, definition);
     const tag = { trail: summary.trail, id: summary.id };
     features.push({ type: 'Feature', properties: { kind: 'route', ...tag }, geometry: { type: 'LineString', coordinates } });
     if (gaps.length) {

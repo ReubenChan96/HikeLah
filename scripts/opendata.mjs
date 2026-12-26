@@ -114,7 +114,7 @@ async function build() {
     'MRT exits': diffExits(await readJson(OUTPUTS.exits), built.exits),
     'Park facilities': diffFacilities(await readJson(OUTPUTS.facilities), built.facilities),
     'Heritage trees': diffTrees(await readJson(OUTPUTS.trees), built.trees),
-    'Cycling paths': diffCollections(await readJson(OUTPUTS.cycling), built.cycling, p => `${p.kind || '(unnamed)'} (${p.agency || 'no agency'})`),
+    'Cycling paths': diffCollections(await readJson(OUTPUTS.cycling), built.cycling, p => `${p.town || '(no town)'} (${p.agency || 'no agency'})`),
   };
 
   for (const [label, d] of Object.entries(diffs)) {

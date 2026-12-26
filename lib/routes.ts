@@ -19,6 +19,13 @@ export interface RouteStop {
   /** Shown on the map and in the stop list. Leave out for a steering point. */
   name?: string;
   at: Position;
+  /**
+   * 'suggested': no open dataset maps the way from the stop before to this
+   * one (a stretch of pavement, a new connector), so it's drawn as a
+   * straight dotted suggested link instead of traced. Put both stops on the
+   * mapped paths at each end, and say why in a comment.
+   */
+  link?: 'suggested';
 }
 
 export interface RouteDefinition {
@@ -30,6 +37,13 @@ export interface RouteDefinition {
   shape: 'loop' | 'one-way' | 'out-and-back';
   stops: RouteStop[];
   reference?: { km: number; source: string };
+  /**
+   * Leave out for a walk inside parks: it's traced on the NParks Tracks
+   * paths only. 'connectors' also uses the park connector lines and LTA's
+   * cycling paths beside roads, for long routes from park to park (they'd
+   * otherwise jump the gaps in straight lines).
+   */
+  network?: 'connectors';
 }
 
 export const SHAPE_LABELS: Record<RouteDefinition['shape'], string> = {
@@ -90,7 +104,9 @@ export const ROUTES: RouteDefinition[] = [
       { name: 'Jelutong Tower', at: [103.8148, 1.3537] },
       { name: 'TreeTop Walk', at: [103.8121, 1.3598] },
       { name: 'Ranger Station', at: [103.818, 1.3596] },
-      { at: [103.83, 1.3555] },
+      // On the trail east of Sime Track. Further north it snapped onto a
+      // playground outside the forest and added a 550 m detour.
+      { at: [103.8297, 1.3508] },
     ],
     reference: { km: 12.1, source: 'AllTrails, MacRitchie Reservoir and TreeTop Walk Loop (read 26 Dec 2026)' },
   },
@@ -365,6 +381,53 @@ export const ROUTES: RouteDefinition[] = [
       { name: 'Track 15', at: [103.7745, 1.3975] },
       { name: 'Mandai Road', at: [103.7785, 1.4105] },
     ],
+  },
+  {
+    id: 'eastern-corridor',
+    trail: 'Eastern Corridor',
+    name: 'Pasir Ris Park to East Coast Park',
+    shape: 'one-way',
+    network: 'connectors',
+    // NParks lists the stops from Pasir Ris to East Coast Park; the order
+    // between them follows its route along Sungei Tampines, Tampines Ave 9
+    // and 10, Bedok Reservoir and Sungei Bedok.
+    stops: [
+      { name: 'Kingfisher Bridge, Pasir Ris Park', at: [103.9535, 1.3805] },
+      { name: 'Pasir Ris Town Park', at: [103.952, 1.3735] },
+      { name: 'Tampines Eco Green', at: [103.95, 1.361] },
+      { name: 'Sun Plaza Park', at: [103.94433, 1.36036] },
+      // About 650 m of the connector along Tampines Ave 9 (opened 2024) isn't
+      // in any open dataset yet.
+      { at: [103.93787, 1.36044], link: 'suggested' },
+      { name: 'Bedok Reservoir Park (Tampines Ave 10)', at: [103.9255, 1.3473] },
+      { name: 'Bedok Reservoir Park (Bedok Reservoir Road)', at: [103.9356, 1.3392] },
+      { at: [103.952, 1.3303] },
+      { name: 'Sungei Bedok at Bedok Junction', at: [103.9561, 1.32] },
+      { at: [103.95165, 1.3126] },
+      // The underpass into East Coast Park isn't mapped.
+      { name: 'East Coast Park Area G', at: [103.95214, 1.31198], link: 'suggested' },
+    ],
+    reference: { km: 18, source: 'NParks, Eastern Corridor (read 27 Dec 2026)' },
+  },
+  {
+    id: 'western-adventure-loop',
+    trail: 'Western Adventure Loop',
+    name: 'Zhenghua Park round to Bukit Batok and back',
+    shape: 'loop',
+    network: 'connectors',
+    // Through the parks NParks names for the loop, along its Park Connector
+    // Loop lines.
+    stops: [
+      { name: 'Zhenghua Park', at: [103.77578, 1.37883] },
+      { name: 'Bukit Panjang Park Connector', at: [103.77387, 1.38875] },
+      { name: 'Pang Sua Park Connector', at: [103.7555, 1.3835] },
+      { name: 'Choa Chu Kang Park Connector', at: [103.74478, 1.37222] },
+      { name: 'Bukit Batok West Park Connector', at: [103.75042, 1.35679] },
+      { name: 'Bukit Batok Town Park (Little Guilin)', at: [103.7637, 1.348] },
+      { name: 'Hillview Park Connector', at: [103.76486, 1.36215] },
+      { name: 'Dairy Farm Nature Park', at: [103.77442, 1.36444] },
+    ],
+    reference: { km: 20, source: 'NParks, Western Adventure Loop (read 27 Dec 2026)' },
   },
 ];
 
