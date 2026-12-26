@@ -33,7 +33,7 @@ describe('buildExploreTrail', () => {
     expect(trail.navigation?.directionsUrl).toContain('Kent+Ridge+Park');
   });
 
-  it('leaves out figures the database doesn't have', () => {
+  it('leaves out figures the database lacks', () => {
     const trail = buildExploreTrail(makeTrail({ name: 'Unknown trail' }), meta);
     expect(trail.level).toBeNull();
     expect(trail.distance).toBeNull();
