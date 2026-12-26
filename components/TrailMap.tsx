@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import MapKey from '@/components/MapKey';
+import NoLineNote from '@/components/NoLineNote';
 import { useGoogleMap } from '@/lib/useGoogleMap';
 import type { RouteCollection } from '@/lib/buildRoutes';
 import type { LatLng } from '@/lib/geo';
@@ -44,16 +45,18 @@ async function fetchJson<T>(url: string): Promise<T | null> {
 }
 
 // The same two files the Explore map draws, so the browser usually has them already.
-async function loadShape(trailName: string): Promise<TrailShape | null> {
+// 'missing' only when both files loaded and neither has this trail.
+async function loadShape(trailName: string): Promise<TrailShape | 'missing' | null> {
   const [tracks, routes] = await Promise.all([
     fetchJson<TrailTrackCollection>('/api/trail-tracks'),
     fetchJson<RouteCollection>('/api/routes'),
   ]);
-  return trailShape(trailName, tracks, routes);
+  return trailShape(trailName, tracks, routes) ?? (tracks && routes ? 'missing' : null);
 }
 
 export default function TrailMap({ lat, lng, trailName, apiKey, places = [], mrt = [] }: TrailMapProps) {
-  const [shape, setShape] = useState<TrailShape | null>(null);
+  const [loaded, setLoaded] = useState<TrailShape | 'missing' | null>(null);
+  const shape = loaded === 'missing' ? null : loaded;
   const mapRef = useGoogleMap(
     apiKey,
     (maps, container) => {
@@ -135,11 +138,12 @@ export default function TrailMap({ lat, lng, trailName, apiKey, places = [], mrt
 
       if (places.length > 0 || mrt.length > 0) fit();
 
-      loadShape(trailName).then(loaded => {
-        const box = loaded && shapeBounds(loaded);
+      loadShape(trailName).then(result => {
+        setLoaded(result);
+        if (!result || result === 'missing') return;
+        const box = shapeBounds(result);
         if (!box) return;
-        drawTrail(maps, map, loaded);
-        setShape(loaded);
+        drawTrail(maps, map, result);
         bounds.union(box);
         fit();
       });
@@ -150,6 +154,7 @@ export default function TrailMap({ lat, lng, trailName, apiKey, places = [], mrt
   return (
     <div>
       <div ref={mapRef} className="w-full h-[300px] lg:h-[360px] rounded-xl overflow-hidden" />
+      {loaded === 'missing' && <NoLineNote className="mt-2 text-sm text-ink" />}
       <MapKey
         trail={shape !== null}
         links={mrt.length > 0 || (shape?.gaps.length ?? 0) > 0}

@@ -158,6 +158,9 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
   }, [selectedId]);
 
   const selectedRoute = selected ? routes.byTrail[selected.name] ?? null : null;
+  // Only once both files are in, so a slow or failed load doesn't read as a missing route.
+  const linesLoaded = Object.keys(trailLines).length > 0 && Object.keys(routes.byTrail).length > 0;
+  const missingLine = Boolean(selected && linesLoaded && !framing[selected.name]);
   const routeStart = selectedRoute?.stops[0]?.at;
   const startPoint = routeStart ? { lat: routeStart[1], lng: routeStart[0] } : selected ? pins[selected.id] : null;
   const arrived = isAtStart(here ?? userLocation, startPoint);
@@ -305,7 +308,7 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
         label={selected ? selected.name : 'Trails'}
       >
         {selected ? (
-          <TrailPreview trail={selected} away={away(selected.id)} route={selectedRoute} onBack={clearSelection} />
+          <TrailPreview trail={selected} away={away(selected.id)} route={selectedRoute} missingLine={missingLine} onBack={clearSelection} />
         ) : (
           <>
             {ordered.length > 0 ? (

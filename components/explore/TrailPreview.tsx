@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import DirectionsLink from '@/components/DirectionsLink';
+import NoLineNote from '@/components/NoLineNote';
 import LineIcon, { type IconName } from '@/components/LineIcon';
 import TrackTrailOpened from '@/components/TrackTrailOpened';
 import type { RouteSummary } from '@/lib/buildRoutes';
@@ -25,11 +26,13 @@ interface TrailPreviewProps {
   trail: ExploreTrail;
   away: string | null;
   route: RouteSummary | null;
+  /** We have no line for this trail, so the map shows only its pin. */
+  missingLine: boolean;
   onBack: () => void;
 }
 
 /** One trail in the Explore panel: photo, figures, closures, the walk stop by stop and what's along it. */
-export default function TrailPreview({ trail, away, route, onBack }: TrailPreviewProps) {
+export default function TrailPreview({ trail, away, route, missingLine, onBack }: TrailPreviewProps) {
   const { share, copied } = useShare(trail.name);
   const stats = [
     { label: 'Full trail', value: trail.distance },
@@ -87,6 +90,7 @@ export default function TrailPreview({ trail, away, route, onBack }: TrailPrevie
         {away && <p className="mt-1 text-[15px] text-[#56614A] ph-no-capture">{away} from you</p>}
 
         <Closures trail={trail} />
+        {missingLine && <NoLineNote className="mt-5 text-[15px] text-[#56614A]" />}
 
         {(route || googleRoute) && (
           <section aria-labelledby="walk-heading" className="mt-[30px]">

@@ -42,9 +42,12 @@ the tracks file, so a route doesn't depend on park names in the dataset.
   the southern half is missing, so that's the route.
 - Bedok Reservoir: the south shore path is in pieces; about 700 m of the loop
   is bridged, and the loop measures 5.5 km against NParks' 4.3 km.
-- Not routed yet: Coast to Coast, Round Island, Eastern Corridor, Western
-  Adventure Loop (long, need their official line), Chestnut (couldn't confirm
-  the hiking loop), and the trails with no NParks lines (Coney Island,
-  Sungei Buloh, Kranji Marshes, Bidadari, Sentosa).
+- No line at all, so the map shows a pin and the page says so
+  (`components/NoLineNote.tsx`): Coast to Coast, Round Island, Eastern
+  Corridor and Western Adventure Loop (long, need their official line), and
+  Coney Island, Sungei Buloh, Kranji Marshes, Bidadari and Sentosa (not in the
+  NParks file).
+- Chestnut shows its park's paths but has no route: couldn't confirm the
+  hiking loop.
 - The Park Connector Loop dataset (docs/discovery/data/park-connector-loop.md)
   has NParks' official loops and is the next source for long routes.
