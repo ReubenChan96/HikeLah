@@ -6,7 +6,7 @@ import { makeTrail } from './fixtures';
 const meta: TrailMeta = {
   imageUrl: '',
   trailGuideUrl: '',
-  headerSubtext: 'Partially Closed',
+  headerSubtext: 'Recommended by Hikelah',
   distanceText: '2.5km | Est. 1h 00min',
   extraPills: [],
 };
@@ -30,12 +30,13 @@ describe('buildExploreTrail', () => {
     const trail = buildExploreTrail(
       makeTrail({ id: 4, name: 'Kent Ridge Park', lengthKm: 3, estimatedHours: 1.5, lat: 1.28, lng: 103.79 }),
       meta,
+      new Date('2026-12-26T04:00:00Z'),
     );
     expect(trail.href).toBe('/trails/4');
     expect(trail.distance).toBe('3 km');
     expect(trail.duration).toBe('1h 30min');
     expect(trail.image).toBeNull();
-    expect(trail.note).toBe('Partially Closed');
+    expect(trail.note).toBe('Recommended by Hikelah');
     expect(trail.hasTracks).toBe(true);
     expect(trail.storedPoint).toEqual({ lat: 1.28, lng: 103.79 });
     expect(trail.navigation?.directionsUrl).toContain('Kent+Ridge+Park');
@@ -47,6 +48,14 @@ describe('buildExploreTrail', () => {
     expect(trail.duration).toBe('1h 00min');
     expect(trail.hasTracks).toBe(false);
     expect(trail.navigation).toBeNull();
+  });
+
+  it('labels a trail with a section closed today, and drops the label when it ends', () => {
+    const coney = makeTrail({ name: 'Coney Island Park' });
+    const during = buildExploreTrail(coney, meta, new Date('2027-01-10T04:00:00Z'));
+    expect(during.note).toBe('Section closed');
+    expect(during.closed).toBe(false);
+    expect(buildExploreTrail(coney, meta, new Date('2027-04-01T04:00:00Z')).note).toBe('Recommended by Hikelah');
   });
 
   it('marks closed trails', () => {
