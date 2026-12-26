@@ -81,7 +81,7 @@ components/                 → React components ('use client' where interactivi
 lib/
   prisma.ts                 → Singleton PrismaClient (globalForPrisma pattern)
   buildTrailData.ts         → Derives CSS filter classes and pill labels from DB fields
-  facilities.ts             → Which facilities a trail has, and which nobody has checked yet
+  facilities.ts             → A trail's facilities: there, not there, or nobody has checked (docs/facilities.md)
   regions.ts                → The only place that reads the five region columns
   levels.ts                 → Basic / Intermediate / Advanced: the only place that reads the difficulty column (docs/levels.md)
   filters.ts                → Explore filter groups; OR within a group, AND across groups
@@ -117,6 +117,7 @@ scripts/
 tests/                      → Vitest unit tests for lib/ (fixtures in tests/fixtures.ts)
 docs/
   database.md               → Migrations, planned schema changes, RLS note
+  facilities.md             → Yes, no or not checked: the source of every "no dogs" and "not wheelchair accessible"
   levels.md                 → What makes a trail Basic, Intermediate or Advanced
   measurement.md            → What we measure and why: the outcome metric and the question each event answers
   photos.md                 → Where trail photos come from, licences, how to add one

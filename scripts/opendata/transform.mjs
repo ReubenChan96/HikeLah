@@ -301,6 +301,19 @@ export function buildLoops(loopsRaw) {
 }
 
 /**
+ * LTA Cycling Path Network -> one MultiLineString per town (LTA's CYL_PATH
+ * field) and the agency that looks after the path. Only the lines feed the
+ * route graph.
+ */
+export function buildCycling(raw) {
+  const features = group(raw.features, p => ({
+    town: plainText(prop(p, 'CYL_PATH')) || '',
+    agency: plainText(prop(p, 'AGENCY_MAINT')) || '',
+  }));
+  return { type: 'FeatureCollection', features };
+}
+
+/**
  * STB Tourist Attractions -> one Point per attraction with the few fields the
  * trail page shows. Cleans STB's page titles into place names and applies the
  * corrections in attractionFixes.mjs (closed, moved and renamed places). Drops

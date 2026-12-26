@@ -25,11 +25,16 @@ describe('trailJsonLd', () => {
     expect(json.disambiguatingDescription).toBe('10 km, Intermediate level');
   });
 
-  it('lists only the facilities that are there, never a "no" we have not checked', () => {
+  it('gives search engines a yes or a no, and leaves out what nobody has checked', () => {
     const names = (json: ReturnType<typeof trailJsonLd>) =>
       (json.amenityFeature as { name: string; value: boolean }[] | undefined)?.map(a => [a.name, a.value]);
-    expect(names(trailJsonLd(trail, null, null))).toEqual([['Toilets', true], ['Shelters', true]]);
-    expect(names(trailJsonLd({ ...trail, toilets: false, shelters: false }, null, null))).toBeUndefined();
+    expect(names(trailJsonLd({ ...trail, wheelchairAccess: null }, null, null))).toEqual([
+      ['Toilets', true],
+      ['Shelters', true],
+      ['Dogs allowed', false],
+    ]);
+    const unchecked = { toilets: null, shelters: null, wheelchairAccess: null, dogFriendly: null };
+    expect(names(trailJsonLd({ ...trail, ...unchecked }, null, null))).toBeUndefined();
   });
 
   it('leaves out what we do not know', () => {
