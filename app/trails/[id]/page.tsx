@@ -27,6 +27,7 @@ import NParksFacilities from '@/components/NParksFacilities';
 import HeritageTrees from '@/components/HeritageTrees';
 import { mrtNearTrail } from '@/lib/mrtSource';
 import FromTheMrt from '@/components/FromTheMrt';
+import TrackTrailOpened from '@/components/TrackTrailOpened';
 import { datasetUpdatedMonth } from '@/lib/openDataSources';
 import { linkSource } from '@/lib/usefulLinks';
 import { SITE_NAME, summarise } from '@/lib/site';
@@ -91,6 +92,7 @@ export default async function TrailPage({ params }: Props) {
   return (
     <div>
       <JsonLd data={trailJsonLd(trail, mapPoint, heroImage)} />
+      <TrackTrailOpened trail={trail.name} />
       {/* Breadcrumb */}
       <div className="container mx-auto px-4 mb-2">
         <nav aria-label="breadcrumb">
@@ -184,7 +186,7 @@ export default async function TrailPage({ params }: Props) {
           ) : (
             <p className="text-sm text-gray-600">We don&apos;t have a start point for this trail yet.</p>
           )}
-          <FromTheMrt stations={mrt} updated={datasetUpdatedMonth('exits')} />
+          <FromTheMrt trail={trail.name} stations={mrt} updated={datasetUpdatedMonth('exits')} />
         </section>
       </div>
 
