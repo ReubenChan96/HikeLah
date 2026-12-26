@@ -51,6 +51,20 @@ export default function TrailMap({ lat, lng, trailName, apiKey, places = [], mrt
       for (const link of mrt) {
         bounds.extend(link.exit);
         new maps.Polyline({ ...suggestedLinkStyle(), path: [link.exit, link.join], map });
+        // Where the walk meets the trail: a small ring, since this map shows the trail as a pin only.
+        new maps.Marker({
+          position: link.join,
+          map,
+          title: `Join the trail here (from ${link.label})`,
+          icon: {
+            path: maps.SymbolPath.CIRCLE,
+            scale: 5,
+            fillColor: '#ffffff',
+            fillOpacity: 1,
+            strokeColor: SUGGESTED_LINK.colour,
+            strokeWeight: 3,
+          },
+        });
         new maps.Marker({
           position: link.exit,
           map,
@@ -101,7 +115,7 @@ export default function TrailMap({ lat, lng, trailName, apiKey, places = [], mrt
           <svg width="28" height="6" aria-hidden="true">
             <line x1="1" y1="3" x2="27" y2="3" stroke={SUGGESTED_LINK.colour} strokeWidth="3" strokeDasharray="3 4" strokeLinecap="round" />
           </svg>
-          {SUGGESTED_LINK.label}: MRT exit (M) to the trail, not a mapped path
+          {SUGGESTED_LINK.label}: MRT exit (M) to where you join the trail (ring), not a mapped path
         </p>
       )}
     </div>
