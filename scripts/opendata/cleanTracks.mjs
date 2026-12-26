@@ -14,8 +14,8 @@ const METRES_PER_DEGREE = 111_320;
 export const MIN_LINE_METRES = 1;
 /** A connected piece of path shorter than this in total is a stray scrap. */
 export const STRAY_PIECE_METRES = 50;
-/** Lines this close count as touching (same as JOIN_METRES in lib/routeGraph.ts). */
-export const TOUCH_METRES = 10;
+/** Lines this close count as connected: the gap the route network bridges (BRIDGE_METRES in lib/routeGraph.ts). */
+export const TOUCH_METRES = 40;
 /** Lines are sampled this often when checking what touches what. */
 const SAMPLE_METRES = 5;
 

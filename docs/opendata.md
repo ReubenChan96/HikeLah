@@ -66,7 +66,7 @@ family can't use. The rules run in this order, line by line:
 | --- | --- | --- |
 | `not-walkable` | Lines with `ALLOW_WALKING` = N | NParks closes them to walkers (service yards, maintenance-only tracks) |
 | `too-short` | Lines under 1 m | Slips in the drawing, not paths |
-| `stray-piece` | Connected pieces under 50 m in total that touch no other line within 10 m | Scraps that lead nowhere and clutter "All park paths" |
+| `stray-piece` | Connected pieces under 50 m in total with no other line within 40 m | Scraps that lead nowhere and clutter "All park paths". 40 m is the gap the route network bridges (`BRIDGE_METRES` in `lib/routeGraph.ts`), so a scrap that routes can hop across is kept |
 
 A line with no `ALLOW_WALKING` value is kept, so an older download still
 builds. Every rebuild reports what each rule dropped (lines, km and up to five
