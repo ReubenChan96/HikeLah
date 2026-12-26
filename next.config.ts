@@ -4,10 +4,25 @@ const isDev = process.env.NODE_ENV === 'development';
 
 const nextConfig: NextConfig = {
   skipTrailingSlashRedirect: true,
+  // Credited trail photos come from Wikimedia Commons through next/image, so
+  // browsers only ever talk to us. Optimised copies are kept for 31 days: to
+  // change a photo, change its URL or file name (docs/photos.md).
+  images: {
+    remotePatterns: [
+      { protocol: 'https', hostname: 'thumb.wikimedia.org', port: '', pathname: '/wikipedia/commons/thumb/**', search: '' },
+    ],
+    minimumCacheTTL: 2678400,
+  },
   // The trail page re-renders hourly and reads these at runtime
   // (lib/attractionSource.ts), so they ship with its function.
   outputFileTracingIncludes: {
-    '/trails/*': ['./public/data/attractions.geojson', './public/data/merged-NParks-tracks.geojson'],
+    '/trails/*': [
+      './public/data/attractions.geojson',
+      './public/data/merged-NParks-tracks.geojson',
+      './public/data/mrt-exits.geojson',
+      './public/data/park-facilities.geojson',
+      './public/data/heritage-trees.geojson',
+    ],
   },
   async rewrites() {
     return [

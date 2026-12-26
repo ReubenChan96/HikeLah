@@ -31,6 +31,16 @@ export function directionsUrl(destination: Place, mode?: TravelMode): string {
   return `${DIRECTIONS_BASE}&${params.toString()}`;
 }
 
+/** Walking directions from one place to another, e.g. an MRT exit to where it meets a trail. */
+export function walkingUrl(origin: Place, destination: Place): string {
+  const params = new URLSearchParams({
+    origin: placeParam(origin),
+    destination: placeParam(destination),
+    travelmode: 'walking',
+  });
+  return `${DIRECTIONS_BASE}&${params.toString()}`;
+}
+
 export interface TrailRoute {
   origin: Place;
   waypoints: Place[];
@@ -151,7 +161,8 @@ export function isIslandCentre(point: LatLng): boolean {
 
 /**
  * Pins for trails whose stored point is the island's centre or more than
- * 500 m from the trail's NParks lines (measured 26 Dec 2026). Each one is a
+ * 500 m from the trail's NParks lines (measured 26 Dec 2026), and Kent
+ * Ridge Park, whose stored point sat 476 m from its main paths. Each one is a
  * point on NParks' own lines at the trail's official start or on the trail.
  */
 export const TRAIL_PINS: Record<string, LatLng> = {
@@ -167,6 +178,9 @@ export const TRAIL_PINS: Record<string, LatLng> = {
   // Stored points about 550 to 580 m off; moved to the nearest NParks line.
   'Punggol Promenade Nature Walk': { lat: 1.41379, lng: 103.91448 },
   'Southern Ridges': { lat: 1.27294, lng: 103.8024 },
+  // Stored point was 476 m west of the park's paths, near the hospital.
+  // Moved to the nearest point of its main paths (26 Dec 2026).
+  'Kent Ridge Park': { lat: 1.28858, lng: 103.78688 },
 };
 
 /**

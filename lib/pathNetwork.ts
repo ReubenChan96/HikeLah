@@ -1,5 +1,6 @@
 import { dropRepeats, lineLength, roundPosition, simplifyLine, type Bounds, type Position } from '@/lib/geo';
 import { linesOf, type TrackCollection } from '@/lib/trailTracks';
+import { displayType } from '@/lib/trailLines';
 
 // Serves the whole NParks Tracks network (every path and park connector) to
 // phones in two light forms instead of one 1.5 MB file of 23,000 scraps:
@@ -58,11 +59,11 @@ export function stitchLines(lines: Position[][]): Position[][] {
   return result;
 }
 
-/** Every line in the dataset, joined up, grouped by track type. */
+/** Every line in the dataset, joined up, grouped by track type (bike-only lines apart). */
 export function stitchByType(collection: TrackCollection): Map<string, Position[][]> {
   const grouped = new Map<string, Position[][]>();
   for (const feature of collection.features) {
-    const type = typeof feature.properties?.type === 'string' ? feature.properties.type : '';
+    const type = displayType(feature.properties);
     const list = grouped.get(type) ?? [];
     list.push(...linesOf(feature.geometry));
     grouped.set(type, list);

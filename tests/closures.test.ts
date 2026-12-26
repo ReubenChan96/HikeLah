@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   CLOSURES,
   closureEndText,
+  closureLevel,
   currentClosures,
   formatClosureDate,
   hasClosure,
@@ -89,6 +90,19 @@ describe('hasClosure', () => {
   });
 });
 
+describe('closureLevel', () => {
+  const during = new Date('2027-02-01T04:00:00Z');
+  const base = { name: 'Test Trail', isActive: true, closureReason: null };
+
+  it('is whole only when the database marks the trail inactive', () => {
+    expect(closureLevel({ ...base, isActive: false }, during, [])).toBe('whole');
+    expect(closureLevel({ ...base, closureReason: 'Forest Walk section closed' }, during, [])).toBe('part');
+    expect(closureLevel(base, during, [closure()])).toBe('part');
+    expect(closureLevel(base, during, [closure({ kind: 'works' })])).toBe('none');
+    expect(closureLevel(base, during, [])).toBe('none');
+  });
+});
+
 describe('closureEndText', () => {
   it('prefers NParks wording, then the date, then nothing', () => {
     expect(closureEndText(closure({ untilText: 'the end of 2028' }))).toBe('the end of 2028');
@@ -103,6 +117,10 @@ describe('closureEndText', () => {
 
 describe('the closures list', () => {
   const names = new Set(Object.keys(trailMetadata));
+
+  it('is the only place closures are written: trail metadata has none', () => {
+    for (const [name, meta] of Object.entries(trailMetadata)) expect(meta.headerSubtext, name).not.toMatch(/clos/i);
+  });
 
   it.each(CLOSURES.map(c => [c.trail, c.what, c] as const))('%s: %s is well formed', (_trail, _what, c) => {
     expect(names.has(c.trail)).toBe(true);

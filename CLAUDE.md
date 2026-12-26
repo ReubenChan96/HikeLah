@@ -10,6 +10,7 @@ HikeLah is a hiking trail discovery web app for Singapore. Built with Next.js 15
 - **GitHub:** https://github.com/ReubenChan96/HikeLah
 - **Vercel project ID:** `prj_O4eG5ULoThSyo7Fck9golV1QwyDU` (team: `team_RgrIWjJuw9a5qcAyY43PZoTT`)
 - **Deployment:** Push to `main` → Vercel auto-deploys
+- **Server region:** `sin1` (Singapore, `vercel.json`), next to the Supabase database in ap-southeast-1
 
 ## Commands
 
@@ -21,7 +22,7 @@ npm run build              # Production build
 npm run data:check         # Has data.gov.sg published a new version of a dataset we use?
 npm run data:build         # Rebuild public/data/ map files from data.gov.sg (see docs/opendata.md)
 npm start                  # Serve production build locally
-npx prisma studio          # Open Prisma DB GUI in browser
+npx prisma studio          # Open Prisma DB GUI in browser (it edits whatever DATABASE_URL points at)
 ```
 
 Database migrations: read `docs/database.md`. Never run `prisma db push`,
@@ -49,6 +50,7 @@ app/                        → Next.js App Router pages (server components by d
   sitemap.ts / robots.ts    → /sitemap.xml (pages + open trails, hourly) and /robots.txt
   useful-links/page.tsx    → Useful links: grouped, checked links (lib/usefulLinks.ts) + a guide for every trail
   api/
+    paths/overview, paths/tiles/[tile] → Static: every mapped path, as one light overview and ~4 km detail tiles (lib/pathNetwork.ts)
     trail-tracks/route.ts   → Static: our trails' lines only, cut from the NParks Tracks GeoJSON at build
     routes/route.ts         → Static: linked routes (line, gaps, stops, km), traced at build
     weather/route.ts        → GET /api/weather?lat&lng&region → NEA weather near a trail + hike verdict (cached 5 min)
@@ -56,18 +58,26 @@ components/                 → React components ('use client' where interactivi
   Navbar.tsx                → Mobile toggle via useState
   Footer.tsx                → Dynamic year
   explore/ExploreView.tsx   → Client: filters, selection, location; map + bottom sheet (side panel on lg)
-  explore/ExploreMap.tsx    → Google Map: trail pins, trail lines, selected-trail highlight, all paths toggle
+  explore/ExploreMap.tsx    → Google Map: trail pins, trail lines, selected-trail highlight, park paths (on by default)
   explore/BottomSheet.tsx   → Draggable sheet with peek/half/full stops on phones
   explore/TrailPreview.tsx  → Selected trail: stats, Google Maps buttons, facilities
+  explore/TrailListItem.tsx / TrailPhoto.tsx → A row in the list; a photo or a leaf tile
   NavigateButtons.tsx       → Directions / route / send links into Google Maps (explore + trail page)
   TrailMap.tsx              → Google Maps mini-map for trail detail page
   WeatherWidget.tsx         → "Should you hike today?" card: calls /api/weather, shows verdict, readings, forecast
+  PhotoCredit.tsx           → Author, date and licence under a trail photo (docs/photos.md)
   NearbyAttractions.tsx     → Trail page: nearest STB attractions, numbered like the TrailMap pins
+  TrailClosures.tsx         → Trail page: closure box, from the database and lib/closures.ts (docs/closures.md)
+  FromTheMrt.tsx            → Trail page: nearest stations, which exit, and the walk to the trail
+  NParksFacilities.tsx / HeritageTrees.tsx → Trail page: toilets, water, shelters, playgrounds and heritage trees near the paths
+  FamilyTrailCard.tsx / TrailLineHero.tsx → Home page: a featured trail, the animated trail line
 lib/
   prisma.ts                 → Singleton PrismaClient (globalForPrisma pattern)
   buildTrailData.ts         → Derives CSS filter classes and pill labels from DB fields
   regions.ts                → The only place that reads the five region columns
   filters.ts                → Explore filter groups; OR within a group, AND across groups
+  closures.ts               → Closures typed in from NParks' notices, with dates and sources (docs/closures.md)
+  familyTrails.ts           → Home page picks: easy, open, short, with toilets and a photo
   explore.ts                → Builds ExploreTrail (what the list and map need) from a Trail + metadata
   trailNavigation.ts        → Google Maps URLs: start place per trail, curated routes, pin placement
   trailTracks.ts            → Links NParks track lines to our trails by park name; simplifies them
@@ -75,44 +85,59 @@ lib/
   routeGraph.ts             → Repairs the NParks lines into one walkable network; shortest paths
   buildRoutes.ts            → Traces each route stop to stop into one line with distance and gaps
   geo.ts / sheet.ts         → Line simplification and bounds; bottom sheet stops
-  weather.ts                → Weather icon, distance, time formatting
+  weather.ts / weatherQuery.ts → Weather icon, distance, time formatting; checks /api/weather's query
   nea.ts                    → Parsers for NEA's data.gov.sg real-time APIs (station readings, 2-hour, 24-hour)
   neaClient.ts              → Server-only fetch of those APIs (x-api-key, 5 min cache, partial failure) → WeatherReport
   hikeAdvice.ts             → The go / caution / wait rules behind "Should you hike today?"
   gmaps.ts / useGoogleMap.ts → Typed one-time Google Maps loader and map hook
   trailMetadata.ts          → Typed import of trail-metadata.json
+  mrtAccess.ts / mrtSource.ts → Station exits near a trail and where the walk joins it (pure / server-only file read)
+  placesAlong.ts / placesSource.ts → Facilities and heritage trees along a trail (pure / server-only file read)
+  pathNetwork.ts / pathSource.ts → Light overview and tiles of all paths (pure / server-only file read)
   openDataSources.ts        → Map data credit on /explore, from opendata-sources.json
   nearbyAttractions.ts      → Picks the attractions near a trail's NParks lines (pure, tested)
   attractionSource.ts       → Server only: reads attractions.geojson and our trails' lines once
+  analytics.ts              → Every PostHog event we send, typed; PostHog options; who gets counted (docs/measurement.md)
   site.ts                   → SITE_URL (NEXT_PUBLIC_SITE_URL), name, description, absoluteUrl, summarise
   structuredData.ts         → schema.org JSON-LD: WebSite (home), TouristAttraction (trail pages)
-  usefulLinks.ts            → /useful-links groups, who publishes a link (official or not), trail guide list
+  usefulLinks.ts            → /useful-links groups, who publishes a link, trail guide list
 scripts/
   opendata.mjs              → check / build commands for the open data pipeline
   opendata/                 → dataset list, data.gov.sg client, pure transforms (tested)
 tests/                      → Vitest unit tests for lib/ (fixtures in tests/fixtures.ts)
 docs/
   database.md               → Migrations, planned schema changes, RLS note
+  measurement.md            → What we measure and why: the outcome metric and the question each event answers
+  photos.md                 → Where trail photos come from, licences, how to add one
+  opendata.md / routes.md / closures.md → The data pipeline; how routes are traced; how closures are kept
+  voice.md                  → How the app talks, and when it may name an agency
   discovery/                → Research, competitor and data findings (discovery agents write here)
+  product/                  → One-pager and research scan from 25 Dec 2026 (dated, not kept current)
 types/
-  trail.ts                  → Trail, TrailMeta, TrailSighting, TrailCardData interfaces
+  trail.ts                  → Trail, TrailMeta, PhotoCredit interfaces
 public/
   data/
-    merged-NParks-tracks.geojson  → NParks Tracks, read by lib/pathSource.ts and lib/trailTracks.ts (built by scripts/opendata.mjs)
+    merged-NParks-tracks.geojson  → NParks Tracks, read on the server only (built by scripts/opendata.mjs)
     park-connector-loops.geojson  → PCN loop routes (built by scripts/opendata.mjs; not shown in the UI yet)
     attractions.geojson           → STB tourist attractions, cleaned (built by scripts/opendata.mjs; scripts/opendata/attractionFixes.mjs)
-    opendata-sources.json         → Which data.gov.sg versions the files were built from; feeds the map credit
+    mrt-exits.geojson             → LTA station exits (built by scripts/opendata.mjs)
+    park-facilities.geojson, heritage-trees.geojson → NParks facilities and trees (built by scripts/opendata.mjs)
+    opendata-sources.json         → Which data.gov.sg versions the files were built from; feeds the data credits
     trail-metadata.json           → Display-only fields (images, links, pills) keyed by trail name
 prisma/
   schema.prisma             → Trail model
-  migrations/0_init         → Baseline matching the live table (see docs/database.md)
+  migrations/               → 0_init is the baseline; trail description changes are migrations too (docs/database.md)
 ```
 
 ### Data Flow
 
-- **Explore page:** `app/explore/page.tsx` (server component) calls `prisma.trail.findMany()`, merges with `trail-metadata.json` via `buildExploreTrail()`, passes `ExploreTrail[]` to `<ExploreView>`. Filtering, selection and "near me" sorting are client-side. The map fetches `/api/trail-tracks` (our trails' lines) and only loads the full 1.5 MB NParks file when someone turns on "All park paths".
-- **Trail detail:** `app/trails/[id]/page.tsx` fetches one trail by ID, merges metadata, passes `GOOGLE_MAPS_API_KEY` down to `<TrailMap>`. `<WeatherWidget>` calls `/api/weather`, which calls NEA's APIs on data.gov.sg server-side (`lib/neaClient.ts`). The browser never calls data.gov.sg, so the optional API key stays on the server.
+- **Explore page:** `app/explore/page.tsx` (server component) calls `prisma.trail.findMany()`, merges with `trail-metadata.json` via `buildExploreTrail()`, passes `ExploreTrail[]` to `<ExploreView>`. Filtering, selection and "near me" sorting are client-side. The map fetches `/api/trail-tracks` (our trails' lines), `/api/routes` (linked routes) and `/api/paths/overview` (every path, light), then `/api/paths/tiles/[tile]` once you zoom in. The app never sends the 1.6 MB NParks file itself to the browser.
+- **Trail detail:** `app/trails/[id]/page.tsx` fetches one trail by ID, merges metadata, passes `GOOGLE_MAPS_API_KEY` down to `<TrailMap>`. MRT exits, facilities, heritage trees and attractions are read on the server from `public/data/`, so a new data file must also be listed in `outputFileTracingIncludes` in `next.config.ts`. `<WeatherWidget>` calls `/api/weather`, which calls NEA's APIs on data.gov.sg server-side (`lib/neaClient.ts`). The browser never calls data.gov.sg, so the optional API key stays on the server.
 - **Google Maps hand-off:** `lib/trailNavigation.ts` builds Maps URLs (no key, no cost). Directions go to a named start place per trail (`TRAIL_STARTS`); a few trails have a curated multi-stop route (`TRAIL_ROUTES`, max 3 waypoints because that's what Google Maps follows on phones). New trail? Add its start there, and its NParks park names to `TRAIL_TRACK_PARKS` in `lib/trailTracks.ts`.
+
+### Words visitors read
+
+Read `docs/voice.md` before writing or changing any text a visitor sees. Hikelah is an independent community app: it names an agency only in a data credit, on a closure notice, as the publisher of an outside link, or on the About page. `tests/voice.test.ts` fails on any other mention.
 
 ### Trail Model (Prisma)
 
@@ -131,18 +156,20 @@ Maps are styled in code (`lib/mapStyle.ts`). Do not add a `mapId` to a map: Goog
 ## Environment Variables
 
 Required in `.env`:
-- `DATABASE_URL` — PostgreSQL connection string (Supabase)
-- `GOOGLE_MAPS_API_KEY` — used server-side in `app/map/page.tsx` and `app/trails/[id]/page.tsx`
-- `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN`, `NEXT_PUBLIC_POSTHOG_HOST` — PostHog analytics
+- `DATABASE_URL` — PostgreSQL connection string (Supabase; `lib/prisma.ts` holds one connection per server)
+- `GOOGLE_MAPS_API_KEY` — read in `app/explore/page.tsx` and `app/trails/[id]/page.tsx`, then used in the browser, so restrict the key to our domains in Google Cloud
+- `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` — PostHog analytics; only the site at `SITE_URL` sends anything (`lib/analytics.ts`)
 
 Optional:
+- `NEXT_PUBLIC_SITE_URL` — the site's address in links, the sitemap and previews (`lib/site.ts`). Set it when the site moves to its own domain, or PostHog stops counting visits.
 - `DATA_GOV_SG_API_KEY` — data.gov.sg API key (sent as `x-api-key`). Weather works without it at 6 requests per 10 s; a production key raises that to 30. Server-side only, never `NEXT_PUBLIC_`.
 
 ## Tailwind Brand Colours
 
 Defined in `tailwind.config.ts`:
 - `brand-dark: #3D550C`, `brand-mid: #4A7212`, `brand-light: #6BA51A`
-- `brand-pale: #f0f7e6`, `brand-bg: #FFF9EC`
+- `brand-pale: #f0f7e6`, `brand-bg: #FFF9EC`, `brand-deep: #24380A`
+- `sun: #F6B93B` (`sun-light: #FAD27A`), `ink: #1F2A14` for text
 
 ## Software factory (Claude Code subagents)
 
@@ -155,7 +182,7 @@ work on a feature branch and opens the pull request. The owner reviews and merge
 | Discover | `user-research-synthesiser` | `docs/discovery/research/` |
 | Discover | `competitor-scout` | `docs/discovery/competitors/` |
 | Discover | `trail-data-scout` | `docs/discovery/data/` |
-| Design review | `ux-ia-advisor` | review notes, its own memory |
+| Design review | `ux-ia-advisor` | review notes, its own memory (`.claude/agent-memory/ux-ia-advisor/`) |
 | Build | `frontend-dev` (worktree) | `app/`, `components/`, `lib/` |
 | Build | `data-dev` (worktree) | `prisma/`, `app/api/`, `scripts/`, `lib/` |
 | Test | `test-engineer` | `tests/` |

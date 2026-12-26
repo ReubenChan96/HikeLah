@@ -1,11 +1,6 @@
-import posthog from "posthog-js";
+import posthog from 'posthog-js';
+import { isLiveSite, POSTHOG_OPTIONS } from '@/lib/analytics';
 
-posthog.init(process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN!, {
-  api_host: "/ingest",
-  ui_host: "https://us.posthog.com",
-  defaults: "2026-01-30",
-  capture_exceptions: true,
-  debug: process.env.NODE_ENV === "development",
-  advanced_disable_feature_flags: true,
-  disable_surveys: true,
-});
+const token = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN;
+
+if (token && isLiveSite(window.location.host)) posthog.init(token, POSTHOG_OPTIONS);

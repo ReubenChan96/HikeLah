@@ -27,7 +27,9 @@ parents, families and people new to the island's trails.
 7. Google Maps loads only through `lib/gmaps.ts` and `lib/useGoogleMap.ts`.
    Never add a `mapId` (it disables the custom style) and never load Maps with
    `next/script` in a client component.
-8. New third-party domains need a matching Content Security Policy change in
+8. Read `docs/voice.md` before writing any words a visitor sees.
+   `tests/voice.test.ts` fails when text names an agency without a reason.
+9. New third-party domains need a matching Content Security Policy change in
    `next.config.ts`. Say so in your summary.
 
 ## Before you hand back

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useGoogleMap } from '@/lib/useGoogleMap';
 import { MAP_STYLES } from '@/lib/mapStyle';
-import { trailLineColour } from '@/lib/trailLines';
+import { BIKE_ONLY, trailLineColour } from '@/lib/trailLines';
 import type { Bounds, LatLng } from '@/lib/geo';
 import { trailBounds, type TrailTrackCollection } from '@/lib/trailTracks';
 import { tilesInBounds, type PathCollection } from '@/lib/pathNetwork';
@@ -218,6 +218,12 @@ export default function ExploreMap({
     const visibleNames = new Set(trails.filter(t => visibleIds.has(t.id)).map(t => t.name));
     map.data.setStyle(feature => {
       const names = trailsOf(feature);
+      // Paths NParks closes to walkers (mostly bike trails) stay grey even on
+      // the selected trail, so they never read as part of the walk.
+      if (feature.getProperty('type') === BIKE_ONLY) {
+        const shown = selected ? names.includes(selected.name) : names.some(name => visibleNames.has(name));
+        return { visible: shown, strokeColor: trailLineColour(BIKE_ONLY), strokeWeight: 2.5, strokeOpacity: 0.9, zIndex: 2 };
+      }
       if (names.length > 0 && names.every(name => routeTrails.has(name))) {
         return {
           visible: Boolean(selected && names.includes(selected.name)),

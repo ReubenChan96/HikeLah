@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LINK_GROUPS, guideLabel, linkSource, trailGuides } from '@/lib/usefulLinks';
+import { LINK_GROUPS, linkSource, trailGuides } from '@/lib/usefulLinks';
 import { trailMetadata } from '@/lib/trailMetadata';
 
 const allLinks = LINK_GROUPS.flatMap(g => g.links);
@@ -52,7 +52,7 @@ describe('linkSource', () => {
 });
 
 describe('trailGuides', () => {
-  it('puts official guides first, then A to Z, and skips empty ones', () => {
+  it("puts park agencies' guides first, then A to Z, and skips empty ones", () => {
     const guides = trailGuides({
       Zebra: { trailGuideUrl: 'https://www.nparks.gov.sg/z' },
       Apple: { trailGuideUrl: 'https://blog.example.com/a' },
@@ -60,11 +60,6 @@ describe('trailGuides', () => {
       Empty: { trailGuideUrl: '  ' },
     });
     expect(guides.map(g => g.trail)).toEqual(['Mango', 'Zebra', 'Apple']);
-  });
-
-  it('labels the trail page button by source', () => {
-    expect(guideLabel('https://www.nparks.gov.sg/visit/parks/park-detail/kranji-marshes')).toBe('Official trail guide');
-    expect(guideLabel('https://thesmartlocal.com/read/eastern-corridor-cycling-guide/')).toBe('Trail guide');
   });
 });
 
