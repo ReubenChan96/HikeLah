@@ -20,8 +20,8 @@ both sides of a road. `lib/routeGraph.ts` joins them:
 | Gap | a stop the network can't reach, or only by a long detour: straight line | 6x a path |
 
 After repair: about 500 pieces, the biggest about 290 km. Each route reports
-`bridgedMetres` (bridges and gaps), and the map draws gaps faint, so holes in
-the data stay visible rather than hidden.
+`bridgedMetres` (bridges and gaps), and the map draws gaps of 30 m or more as
+dots on the chosen trail, so holes in the data stay visible rather than hidden.
 
 ## Long routes between parks
 
@@ -89,8 +89,10 @@ the tracks file, so a route doesn't depend on park names in the dataset.
   Loop file's "Western Adventure Loop" lines add to 54 km, because they
   include every connector in the west, so the route follows the 20 km loop
   through the parks NParks names.
-- Not routed yet: Coast to Coast (no open data for Adam Road to the Lornie
-  connector, about 460 m, or MacRitchie to Bishan-Ang Mo Kio Park, about
-  1 km), Round Island, Chestnut (couldn't confirm the hiking loop), and the
-  trails with no NParks lines (Coney Island, Sungei Buloh, Kranji Marshes,
-  Bidadari, Sentosa).
+- No line at all, so the map shows a pin and the page says so
+  (`components/NoLineNote.tsx`): Coast to Coast (no open data for Adam Road to
+  the Lornie connector, about 460 m, or MacRitchie to Bishan-Ang Mo Kio Park,
+  about 1 km), Round Island, and the trails that aren't in the NParks file
+  (Coney Island, Sungei Buloh, Kranji Marshes, Bidadari, Sentosa).
+- Chestnut shows its park's paths but has no route: couldn't confirm the
+  hiking loop.

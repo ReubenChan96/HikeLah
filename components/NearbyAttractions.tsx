@@ -32,7 +32,7 @@ export default function NearbyAttractions({ attractions, fromLines, updated }: P
           <li key={`${a.name}-${a.lat}-${a.lng}`} className="flex gap-3 rounded-xl bg-gray-50 p-4">
             <span
               aria-hidden="true"
-              className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-[#7B4BB7] text-sm font-bold text-white"
+              className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full border-2 border-ink bg-white text-sm font-bold text-ink"
             >
               {i + 1}
             </span>

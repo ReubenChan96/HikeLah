@@ -59,7 +59,7 @@ describe('trackReport', () => {
     expect(report.closedToWalkers).toEqual({ lines: 1, km: 0.3, byPark: { CHESTNUT: 300 } });
     const md = trackReportMarkdown(report);
     expect(md).toContain('| CHESTNUT | 300 |');
-    expect(md).toContain('Bike only (NParks)');
+    expect(md).toContain('Bikes only');
   });
 });
 
@@ -78,7 +78,7 @@ describe('bike-only lines in the app', () => {
     expect(displayType({ type: 'Boardwalk/Trail', walk: false })).toBe(BIKE_ONLY);
     expect(displayType({ type: 'Boardwalk/Trail', walk: true })).toBe('Boardwalk/Trail');
     expect(displayType({ type: 'Footpath', walk: null })).toBe('Footpath');
-    expect(TRAIL_LINE_STYLES.find(s => s.types.includes(BIKE_ONLY))?.label).toBe('Bike only (NParks)');
+    expect(TRAIL_LINE_STYLES.find(s => s.types.includes(BIKE_ONLY))?.label).toBe('Bikes only');
     expect(trailLineColour(BIKE_ONLY)).not.toBe(trailLineColour('Boardwalk/Trail'));
     const stitched = stitchByType({
       type: 'FeatureCollection',
