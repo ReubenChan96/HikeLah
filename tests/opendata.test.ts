@@ -66,6 +66,11 @@ describe('validateCollection', () => {
     expect(() => validateCollection(fc, opts)).toThrow(/outside Singapore/);
   });
 
+  it('accepts empty park names, which NParks uses for paths outside a park', () => {
+    const fc = collection([feature({ PARK: 'A' }), feature({ PARK: null as unknown as string })]);
+    expect(() => validateCollection(fc, opts)).not.toThrow();
+  });
+
   it('rejects a download that lost a field', () => {
     const fc = collection([feature({ NAME: 'A' }), feature({ NAME: 'B' })]);
     expect(() => validateCollection(fc, opts)).toThrow(/field PARK is missing/);
