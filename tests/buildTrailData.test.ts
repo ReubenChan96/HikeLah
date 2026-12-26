@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildCardClasses, buildCardData, buildPills, buildSightings } from '@/lib/buildTrailData';
+import { buildCardClasses, buildPills, trailImage } from '@/lib/buildTrailData';
 import type { TrailMeta } from '@/types/trail';
 import { makeTrail } from './fixtures';
 
@@ -29,6 +29,10 @@ describe('buildCardClasses', () => {
     ]);
   });
 
+  it('adds a difficulty class', () => {
+    expect(buildCardClasses(makeTrail({ trailType: 'x', difficulty: ' Easy ' }))).toBe('difficulty-easy');
+  });
+
   it('skips unknown trail types', () => {
     expect(buildCardClasses(makeTrail({ trailType: 'Something else' }))).toBe('');
   });
@@ -56,24 +60,14 @@ describe('buildPills', () => {
   });
 });
 
-describe('buildSightings', () => {
-  it('lists flora and wildlife sightings', () => {
-    const trail = makeTrail({ floraFaunaSpotting: true, wildlifeSpotting: true });
-    expect(buildSightings(trail).map(s => s.tooltiptext)).toEqual(['Flora & Fauna', 'Wildlife']);
-  });
-});
-
-describe('buildCardData', () => {
-  it('prefers metadata for image and distance', () => {
-    const card = buildCardData(makeTrail({ id: 7, lengthKm: 3 }), meta);
-    expect(card.cardLink).toBe('/trails/7');
-    expect(card.cardImage).toBe(meta.imageUrl);
-    expect(card.cardDistance).toBe(meta.distanceText);
+describe('trailImage', () => {
+  it('returns the photo path', () => {
+    expect(trailImage(meta)).toBe('/assets/img/test.jpeg');
   });
 
-  it('falls back to the banner image and the length in km', () => {
-    const card = buildCardData(makeTrail({ lengthKm: 3 }), undefined);
-    expect(card.cardImage).toBe('/assets/img/explore-banner.png');
-    expect(card.cardDistance).toBe('3km');
+  it('returns null for an empty path, a placeholder or no metadata', () => {
+    expect(trailImage({ ...meta, imageUrl: '' })).toBeNull();
+    expect(trailImage({ ...meta, imageUrl: '/assets/img/placeholder.jpeg' })).toBeNull();
+    expect(trailImage(undefined)).toBeNull();
   });
 });

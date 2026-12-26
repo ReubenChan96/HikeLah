@@ -1,0 +1,74 @@
+import { describe, expect, it } from 'vitest';
+import { buildExploreTrail, formatDistanceAway, sortByDistance, splitDistanceText, trailFacilities } from '@/lib/explore';
+import type { TrailMeta } from '@/types/trail';
+import { makeTrail } from './fixtures';
+
+const meta: TrailMeta = {
+  imageUrl: '',
+  trailGuideUrl: '',
+  headerSubtext: 'Partially Closed',
+  distanceText: '2.5km | Est. 1h 00min',
+  extraPills: [],
+};
+
+describe('splitDistanceText', () => {
+  it('splits the distance and the estimate', () => {
+    expect(splitDistanceText('2.5km | Est. 1h 00min')).toEqual(['2.5km', '1h 00min']);
+    expect(splitDistanceText('3km')).toEqual(['3km', null]);
+    expect(splitDistanceText(undefined)).toEqual([null, null]);
+  });
+});
+
+describe('trailFacilities', () => {
+  it('lists what the trail has', () => {
+    expect(trailFacilities(makeTrail({ toilets: true, wildlifeSpotting: true }))).toEqual(['Toilets', 'Wildlife']);
+  });
+});
+
+describe('buildExploreTrail', () => {
+  it('prefers database figures and falls back to metadata', () => {
+    const trail = buildExploreTrail(
+      makeTrail({ id: 4, name: 'Kent Ridge Park', lengthKm: 3, estimatedHours: 1.5, lat: 1.28, lng: 103.79 }),
+      meta,
+    );
+    expect(trail.href).toBe('/trails/4');
+    expect(trail.distance).toBe('3 km');
+    expect(trail.duration).toBe('1h 30min');
+    expect(trail.image).toBeNull();
+    expect(trail.note).toBe('Partially Closed');
+    expect(trail.hasTracks).toBe(true);
+    expect(trail.storedPoint).toEqual({ lat: 1.28, lng: 103.79 });
+    expect(trail.navigation?.directionsUrl).toContain('Kent+Ridge+Park');
+  });
+
+  it('uses the metadata text when the database has no figures', () => {
+    const trail = buildExploreTrail(makeTrail({ name: 'Unknown trail' }), meta);
+    expect(trail.distance).toBe('2.5km');
+    expect(trail.duration).toBe('1h 00min');
+    expect(trail.hasTracks).toBe(false);
+    expect(trail.navigation).toBeNull();
+  });
+
+  it('marks closed trails', () => {
+    const trail = buildExploreTrail(makeTrail({ isActive: false }), meta);
+    expect(trail.closed).toBe(true);
+    expect(trail.note).toBe('Closed');
+  });
+});
+
+describe('sortByDistance', () => {
+  it('puts the nearest trail first and trails with no pin last', () => {
+    const trails = [{ id: 1 }, { id: 2 }, { id: 3 }];
+    const pins = { 1: { lat: 1.4, lng: 103.9 }, 2: { lat: 1.3, lng: 103.8 }, 3: null };
+    expect(sortByDistance(trails, pins, { lat: 1.29, lng: 103.8 }).map(t => t.id)).toEqual([2, 1, 3]);
+  });
+});
+
+describe('formatDistanceAway', () => {
+  it('reads naturally at each scale', () => {
+    expect(formatDistanceAway(0.04)).toBe('100 m');
+    expect(formatDistanceAway(0.84)).toBe('800 m');
+    expect(formatDistanceAway(2.44)).toBe('2.4 km');
+    expect(formatDistanceAway(12.6)).toBe('13 km');
+  });
+});
