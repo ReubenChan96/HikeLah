@@ -7,7 +7,34 @@
       "page": "https://data.gov.sg/datasets/d_306cc1018cb733346681883ee6d73054/view",
       "lastUpdatedAt": "2025-08-27T10:33:11+08:00",
       "features": 15425,
-      "sha256": "b9aff1b3702d60e5adb87cdd02f41dc6e838bdce0983b2ac22deb1ba00ab0d4d"
+      "sha256": "b9aff1b3702d60e5adb87cdd02f41dc6e838bdce0983b2ac22deb1ba00ab0d4d",
+      "report": {
+        "lines": 23453,
+        "km": 910.8,
+        "wheelchairFriendlyKm": 785.5,
+        "byType": {
+          "Footpath": 477.4,
+          "Cycle Track": 265.3,
+          "Boardwalk/Trail": 74.3,
+          "Service Track/Road": 74.3,
+          "Staircase": 12.9,
+          "Pedestrian Overhead Bridge": 3.4,
+          "Bridge/Drain Crossing": 1.9,
+          "(no type)": 1,
+          "Underpass": 0.3
+        },
+        "closedToWalkers": {
+          "lines": 123,
+          "km": 24.7,
+          "byPark": {
+            "CHESTNUT": 7713,
+            "PULAU UBIN WEST": 7506,
+            "BUKIT TIMAH": 7066,
+            "KENT RIDGE PARK": 1590,
+            "FWS02": 840
+          }
+        }
+      }
     },
     "loops": {
       "id": "d_a69ef89737379f231d2ae93fd1c5707f",
