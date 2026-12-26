@@ -44,19 +44,45 @@ leaving a migration, which is how the old files drifted.
   PostGIS) so the map loads only what's on screen instead of the whole
   NParks tracks file.
 
-## Security: Row Level Security is off
+## Backups
 
-Supabase reports that Row Level Security (RLS) is disabled on `public.trails`.
-Anyone with the project's anon key can read and change every row through
-Supabase's REST API. The app itself reads through Prisma with the database
-connection string, which RLS doesn't affect.
+Supabase's free plan keeps no backups you can download, so
+`.github/workflows/db-backup.yml` makes one every Monday at 2 am Singapore time:
 
-A person should turn RLS on and allow public reads only:
+1. `pg_dump` copies the `public` schema (the `trails` table, its RLS policy and
+   Prisma's `_prisma_migrations`).
+2. It restores the copy into a throwaway Postgres 17 and checks the trail count
+   matches the live table. A backup that can't be restored fails the run, and
+   GitHub emails the repo owner.
+3. The dump is kept as a workflow artifact for 30 days.
+
+**Setup (once, by a person):** in Supabase, open Connect, choose **Session
+pooler** (GitHub's runners can't reach the direct IPv6 address), and copy the
+URI with the password filled in. Add it as the repository secret
+`BACKUP_DATABASE_URL` (Settings > Secrets and variables > Actions). Then run the
+workflow once from the Actions tab to check it.
+
+**Restoring for real:** download the artifact from the run, then
+
+```bash
+pg_restore --dbname="$TARGET_DATABASE_URL" --no-owner --no-privileges --clean --if-exists hikelah-public.dump
+```
+
+`--clean` drops and recreates the tables first, so point it at the right
+database and only when the live data is lost.
+
+## Security: Row Level Security
+
+Row Level Security (RLS) is on for `public.trails` and `public._prisma_migrations`
+(turned on 25 Dec 2026). The only policy lets anyone read trails:
 
 ```sql
-ALTER TABLE public.trails ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Trails are readable by everyone"
   ON public.trails FOR SELECT
   TO anon, authenticated
   USING (true);
 ```
+
+So Supabase's REST API with the public anon key can read trails but not change
+them. The app reads through Prisma with the database connection string, which
+RLS doesn't affect. A new table needs RLS turned on in the same migration.

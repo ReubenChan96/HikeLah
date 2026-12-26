@@ -30,6 +30,8 @@ Database migrations: read `docs/database.md`. Never run `prisma db push`,
 CI (`.github/workflows/ci.yml`) runs lint, typecheck, tests and build on every pull request.
 `.github/workflows/opendata-refresh.yml` checks data.gov.sg every Monday and opens
 a pull request when NParks data changes (docs/opendata.md).
+`.github/workflows/db-backup.yml` backs up the database every Monday and test-restores it
+(docs/database.md#backups). `.github/dependabot.yml` opens weekly dependency update PRs.
 
 ## Architecture
 

@@ -1,0 +1,70 @@
+name: Database backup
+
+# Weekly copy of the live database's public schema, kept as a workflow artifact
+# for 30 days, and restored into a throwaway Postgres to prove the copy works.
+# Needs the BACKUP_DATABASE_URL secret (see docs/database.md#backups).
+# The repo is public, so anyone signed in to GitHub can download the artifact:
+# it holds only the trails data the site already shows.
+
+on:
+  schedule:
+    - cron: "0 18 * * 0" # Mondays 02:00 Singapore time
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    name: Back up and test a restore
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      restore:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: restore
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      LIVE: ${{ secrets.BACKUP_DATABASE_URL }}
+      RESTORE: postgresql://postgres:restore@localhost:5432/postgres
+      PG: docker run --rm --network host -e LIVE -e RESTORE -v ${{ github.workspace }}:/work -w /work postgres:17
+    steps:
+      - name: Check the secret is set
+        run: |
+          if [ -z "$LIVE" ]; then
+            echo "::error::BACKUP_DATABASE_URL is not set. Add it under Settings > Secrets and variables > Actions (docs/database.md#backups)."
+            exit 1
+          fi
+
+      - name: Dump the public schema
+        run: |
+          $PG sh -c 'pg_dump "$LIVE" --schema=public --no-owner --no-privileges --format=custom --file=hikelah-public.dump'
+          ls -l hikelah-public.dump
+          $PG psql "$LIVE" -At -c "select count(*) from public.trails" > live-count.txt
+          echo "Live trails: $(cat live-count.txt)"
+
+      - name: Restore into a throwaway database
+        run: |
+          # Supabase's RLS policies name these roles, so they must exist first.
+          $PG psql "$RESTORE" -v ON_ERROR_STOP=1 -c "create role anon; create role authenticated; create role service_role;"
+          $PG pg_restore --dbname="$RESTORE" --no-owner --no-privileges --exit-on-error hikelah-public.dump
+
+      - name: Check the restored data matches
+        run: |
+          restored=$($PG psql "$RESTORE" -At -c "select count(*) from public.trails")
+          live=$(cat live-count.txt)
+          echo "Restored trails: $restored (live: $live)"
+          if [ "$restored" != "$live" ] || [ "$restored" -eq 0 ]; then
+            echo "::error::Restore check failed: $restored trails restored, $live in the live database."
+            exit 1
+          fi
+
+      - name: Keep the backup
+        uses: actions/upload-artifact@v4
+        with:
+          name: hikelah-db-${{ github.run_id }}
+          path: hikelah-public.dump
+          retention-days: 30
