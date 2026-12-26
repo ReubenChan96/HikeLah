@@ -24,7 +24,18 @@ describe('nature notes', () => {
     for (const [name, note] of entries) {
       expect(note.sources.length, name).toBeGreaterThan(0);
       for (const src of [...note.sources, FEEDING_SOURCE]) {
+        expect(new URL(src.url).protocol, name).toBe('https:');
         expect(new URL(src.url).hostname, name).toMatch(/(^|\.)nparks\.gov\.sg$/);
+      }
+    }
+  });
+
+  it('point every line at the page that confirms what it says about looks or habits', () => {
+    for (const [name, note] of entries) {
+      for (const s of note.spots) {
+        const url = new URL(s.checked);
+        expect(url.protocol, `${name}: ${s.name}`).toBe('https:');
+        expect(url.hostname, `${name}: ${s.name}`).toMatch(/(^|\.)nparks\.gov\.sg$|^singaporebirds\.com$/);
       }
     }
   });
