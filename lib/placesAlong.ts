@@ -12,7 +12,6 @@ export type FacilityKind = (typeof FACILITY_KINDS)[number];
 
 export interface Facility extends LatLng {
   kind: FacilityKind;
-  name: string;
 }
 
 export interface HeritageTree extends LatLng {
@@ -60,7 +59,7 @@ export function facilitiesFrom(collection: PointCollection | null): Facility[] {
     const kind = text(f.properties?.kind) as FacilityKind;
     const at = pointOf(f);
     if (!FACILITY_KINDS.includes(kind) || !at) continue;
-    out.push({ kind, name: text(f.properties?.name), ...at });
+    out.push({ kind, ...at });
   }
   return out;
 }

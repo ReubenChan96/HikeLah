@@ -20,7 +20,7 @@ describe('buildFacilities (NParks Park Facilities)', () => {
 
   it('keeps toilets, water, shelters and playgrounds, rounded and sorted by kind', () => {
     expect(collection.features.map(f => f.properties)).toEqual([
-      { kind: 'playground', name: 'Swing' },
+      { kind: 'playground' },
       { kind: 'toilet' },
       { kind: 'water' },
     ]);
@@ -80,6 +80,10 @@ describe('buildTrees (NParks Heritage Trees)', () => {
     expect(treeDescription('Common name: Tembusu; located at Singapore Botanic Gardens')).toEqual({
       common: 'Tembusu', where: 'Singapore Botanic Gardens',
     });
+    expect(treeDescription('Common name: Kapok Tree. Found in Braddell Road, at Toa Payoh North Flyover Traffic Island')).toEqual({
+      common: 'Kapok Tree', where: 'Braddell Road, at Toa Payoh North Flyover Traffic Island',
+    });
+    expect(treeDescription('Common name: Common Pulai. Found in')).toEqual({ common: 'Common Pulai', where: '' });
     expect(treeDescription(null)).toEqual({ common: '', where: '' });
   });
 });

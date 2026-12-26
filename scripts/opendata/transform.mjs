@@ -502,7 +502,7 @@ export function facilityKind(cls) {
 
 /**
  * NParks Park Facilities -> one Point per toilet, drinking water point,
- * shelter or playground, with its kind and NParks' name when it has one.
+ * shelter or playground, with its kind.
  * Sorted, so a rebuild of the same data gives the same file. Also returns
  * every CLASS with its count, for the pull request.
  */
@@ -516,8 +516,8 @@ export function buildFacilities(raw) {
     const point = pointOf(f);
     if (!kind || !point || !inSingapore(point)) continue;
     const [lng, lat] = roundPoint(point);
-    const name = shorten(plainText(field(f.properties, 'NAME')), 80);
-    out.push({ type: 'Feature', properties: name ? { kind, name } : { kind }, geometry: { type: 'Point', coordinates: [lng, lat] } });
+    // NParks' NAME is mostly empty, "NULL" or a surface ("EPDM"), so it's left out.
+    out.push({ type: 'Feature', properties: { kind }, geometry: { type: 'Point', coordinates: [lng, lat] } });
   }
   out.sort((a, b) => a.properties.kind.localeCompare(b.properties.kind)
     || a.geometry.coordinates[0] - b.geometry.coordinates[0]
@@ -548,14 +548,17 @@ export function diffFacilities(before, after) {
 const HERITAGE_HOST = 'heritagetrees.nparks.gov.sg';
 
 /**
- * "Common name: Mangrove Apple; found in Pulau Ubin, near Chek Jawa" ->
- * { common: 'Mangrove Apple', where: 'Pulau Ubin, near Chek Jawa' }. Either
- * part may be missing.
+ * "Common name: Kapok Tree. Found in Braddell Road, at Toa Payoh North" ->
+ * { common: 'Kapok Tree', where: 'Braddell Road, at Toa Payoh North' }.
+ * NParks also uses ";" before "found". Either part may be missing (some
+ * rows end "Found in" with no place).
  */
 export function treeDescription(text) {
   const plain = plainText(text);
-  const common = plain.match(/common name\s*:\s*([^;]+)/i)?.[1]?.trim() ?? '';
-  const where = plain.match(/(?:found|located)\s+(?:in|at|along)\s+([^;]+)/i)?.[1]?.trim() ?? '';
+  const tidy = s => (s ?? '').trim().replace(/[.;,\s]+$/, '');
+  const afterName = plain.match(/common name\s*:\s*(.*)$/i)?.[1] ?? '';
+  const common = tidy(afterName.split(/[.;]\s*(?=(?:found|located)\b)|;/i)[0]);
+  const where = tidy(plain.match(/(?:found|located)\s+(?:in|at|along)\s+([^;]+)/i)?.[1]);
   return { common, where };
 }
 
