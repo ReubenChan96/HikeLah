@@ -68,7 +68,7 @@ the tracks file, so a route doesn't depend on park names in the dataset.
 - Eastern Corridor measures 13.8 km against NParks' 18 km. The stops follow
   NParks' list; two short stretches are suggested links (Tampines Ave 9, and
   the underpass into East Coast Park).
-- Western Adventure Loop measures 21.6 km against NParks' 20 km. NParks' own
+- Western Adventure Loop measures 20.0 km, as NParks says. NParks' own
   brochure lists segments that add to about 29 km, and the Park Connector
   Loop file's "Western Adventure Loop" lines add to 54 km, because they
   include every connector in the west, so the route follows the 20 km loop
