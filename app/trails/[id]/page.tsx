@@ -17,10 +17,13 @@ import { trailNavigation, trailPin } from '@/lib/trailNavigation';
 import WeatherWidget from '@/components/WeatherWidget';
 import NearbyAttractions from '@/components/NearbyAttractions';
 import { attractionsNearTrail } from '@/lib/attractionSource';
+import { placesAlongTrail } from '@/lib/placesSource';
+import NParksFacilities from '@/components/NParksFacilities';
+import HeritageTrees from '@/components/HeritageTrees';
 import { mrtNearTrail } from '@/lib/mrtSource';
 import FromTheMrt from '@/components/FromTheMrt';
 import { datasetUpdatedMonth } from '@/lib/openDataSources';
-import { guideLabel, linkSource } from '@/lib/usefulLinks';
+import { linkSource } from '@/lib/usefulLinks';
 import { SITE_NAME, summarise } from '@/lib/site';
 import { trailJsonLd } from '@/lib/structuredData';
 import JsonLd from '@/components/JsonLd';
@@ -85,7 +88,9 @@ export default async function TrailPage({ params }: Props) {
   // Some rows hold the island's centre or a point off the trail; trailPin fixes those.
   const mapPoint = trailPin(trail.name, storedPoint);
   const navigation = trailNavigation(trail.name, mapPoint);
-  const [nearby, mrt] = await Promise.all([attractionsNearTrail(trail.name, mapPoint), mrtNearTrail(trail.name, mapPoint)]);
+  const [nearby, mrt, along] = await Promise.all([
+    attractionsNearTrail(trail.name, mapPoint), mrtNearTrail(trail.name, mapPoint), placesAlongTrail(trail.name),
+  ]);
   const regionKey = primaryRegion(trail);
 
   const apiKey = process.env.GOOGLE_MAPS_API_KEY ?? '';
@@ -296,7 +301,10 @@ export default async function TrailPage({ params }: Props) {
                   </span>
                 ))}
               </div>
+              <NParksFacilities counts={along?.counts ?? null} updated={datasetUpdatedMonth('facilities')} />
             </section>
+
+            <HeritageTrees trees={along?.trees ?? []} updated={datasetUpdatedMonth('trees')} />
 
             {/* Nearby attractions: STB's Tourist Attractions, numbered like the map pins */}
             <NearbyAttractions
@@ -305,7 +313,7 @@ export default async function TrailPage({ params }: Props) {
               updated={datasetUpdatedMonth('attractions')}
             />
 
-            {/* Guide link: "official" only when NParks, PCN, NEA or Sentosa publish it */}
+            {/* Guide link, with who publishes it */}
             <section className="bg-white border border-gray-200 rounded-xl p-6" aria-labelledby="plan-more">
               <h2 id="plan-more" className="text-xl font-bold text-brand-dark border-b-2 border-brand-pale pb-2 mb-4">
                 <i className="fas fa-book-open mr-2" aria-hidden="true" />Plan your visit
@@ -319,7 +327,7 @@ export default async function TrailPage({ params }: Props) {
                     className="inline-flex min-h-11 items-center gap-2 px-5 py-2 rounded-[15px] bg-brand-dark text-white font-medium hover:bg-brand-mid transition-colors"
                   >
                     <i className="fas fa-external-link-alt" aria-hidden="true" />
-                    {guideLabel(meta.trailGuideUrl)}
+                    Trail guide
                     <span className="text-white/70 text-sm">· {linkSource(meta.trailGuideUrl).publisher}</span>
                     <span className="sr-only">(opens in a new tab)</span>
                   </a>

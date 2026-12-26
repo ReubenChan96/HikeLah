@@ -51,8 +51,8 @@ export default function FromTheMrt({ stations, updated }: Props) {
       <p className="mt-2 text-xs text-gray-500">
         On the map, the{' '}
         <span className="font-semibold" style={{ color: SUGGESTED_LINK.colour }}>dotted line</span> joins
-        the exit to the nearest point of the trail&apos;s main walk, leaving out short paths that NParks maps apart
-        from it. It isn&apos;t a mapped path: follow Google Maps for the way.
+        the exit to the nearest point of the trail&apos;s main walk, leaving out short paths that don&apos;t
+        connect to it. It isn&apos;t a mapped path: follow Google Maps for the way.
         Contains information from LTA MRT Station Exit{updated ? `, last updated ${updated},` : ''} from data.gov.sg
         under the terms of the{' '}
         <a href="https://data.gov.sg/open-data-licence" className="underline">Singapore Open Data Licence</a>.

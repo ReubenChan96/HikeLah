@@ -297,7 +297,7 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
               <a href="https://data.gov.sg/open-data-licence" className="underline">
                 Singapore Open Data Licence
               </a>
-              . Track locations are indicative.
+              . Paths shown are approximate.
             </p>
           </>
         )}
