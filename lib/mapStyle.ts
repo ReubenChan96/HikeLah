@@ -48,7 +48,8 @@ export const MAP_STYLES: google.maps.MapTypeStyle[] = [
   paint('administrative', 'geometry.stroke', '#c9b2a6'),
   paint('administrative.land_parcel', 'geometry.stroke', '#dcd2be'),
   off('administrative.land_parcel', 'labels'),
-  paint('landscape.natural', 'geometry', MAP_BASE.forest),
+  paint('landscape.natural', 'geometry', MAP_BASE.open),
+  paint('landscape.natural.landcover', 'geometry', MAP_BASE.forest),
 
   // Places: names of parks and sights only, no icons to compete with our pins.
   off('poi', 'labels.icon'),
