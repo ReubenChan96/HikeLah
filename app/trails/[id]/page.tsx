@@ -2,6 +2,7 @@ import { cache } from 'react';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import Image from 'next/image';
 import { prisma } from '@/lib/prisma';
 import { trailMetadata } from '@/lib/trailMetadata';
 import { currentClosures } from '@/lib/closures';
@@ -88,9 +89,9 @@ export default async function TrailPage({ params }: Props) {
         <nav aria-label="breadcrumb">
           <ol className="flex items-center gap-2 text-sm text-gray-500">
             <li><Link href="/" className="text-brand-dark hover:underline">Home</Link></li>
-            <li className="text-gray-400">/</li>
+            <li className="text-gray-400" aria-hidden="true">/</li>
             <li><Link href={`/explore?trail=${trail.id}`} className="text-brand-dark hover:underline">Explore</Link></li>
-            <li className="text-gray-400">/</li>
+            <li className="text-gray-400" aria-hidden="true">/</li>
             <li className="text-gray-600 truncate max-w-[200px]">{trail.name}</li>
           </ol>
         </nav>
@@ -98,16 +99,13 @@ export default async function TrailPage({ params }: Props) {
 
       {/* Hero */}
       <div className="relative w-full h-[320px] md:h-[420px] overflow-hidden mb-6">
-        <div
-          role="img"
-          aria-hidden="true"
-          className="w-full h-full bg-cover bg-center"
-          style={
-            heroImage
-              ? { backgroundImage: `url('${heroImage}')`, filter: 'brightness(0.65)' }
-              : { backgroundImage: 'linear-gradient(135deg, #24380A, #4A7212)' }
-          }
-        />
+        {heroImage ? (
+          // next/image serves a resized WebP/AVIF for the screen, and priority
+          // starts the download early because this is the largest thing on the page.
+          <Image src={heroImage} alt="" fill priority sizes="100vw" className="object-cover brightness-[0.65]" />
+        ) : (
+          <div aria-hidden="true" className="h-full w-full bg-gradient-to-br from-brand-deep to-brand-mid" />
+        )}
         <div className="absolute bottom-0 left-0 right-0 px-8 pb-6 flex flex-col gap-2">
           {!trail.isActive ? (
             <span className="inline-block self-start px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide bg-red-600 bg-opacity-90 text-white">
@@ -219,7 +217,7 @@ export default async function TrailPage({ params }: Props) {
                   </span>
                 )}
                 {!trail.forestedTrail && !trail.casualWalk && !trail.floraFaunaSpotting && !trail.wildlifeSpotting && (
-                  <span className="text-gray-400 text-sm">No sightings data yet.</span>
+                  <span className="text-gray-600 text-sm">No sightings data yet.</span>
                 )}
               </div>
               {trail.elevationGainM && (
@@ -265,7 +263,7 @@ export default async function TrailPage({ params }: Props) {
                     className={`px-3 py-1.5 rounded-full text-sm border ${
                       f.ok
                         ? 'bg-brand-pale text-[#2E7D32] border-[#c3e08c]'
-                        : 'bg-gray-50 text-gray-400 border-gray-200 line-through opacity-70'
+                        : 'bg-gray-50 text-gray-500 border-gray-200 line-through'
                     }`}
                   >
                     <i className={`${f.icon} mr-1`} aria-hidden="true" />
@@ -326,7 +324,7 @@ export default async function TrailPage({ params }: Props) {
                   apiKey={apiKey}
                   places={nearby.attractions.map(a => ({ name: a.name, lat: a.lat, lng: a.lng }))}
                 />
-                <p className="text-gray-400 text-xs mt-2">
+                <p className="text-gray-600 text-xs mt-2">
                   <i className="fas fa-map-marker-alt mr-1" aria-hidden="true" />
                   {mapPoint.lat.toFixed(5)}, {mapPoint.lng.toFixed(5)}
                 </p>

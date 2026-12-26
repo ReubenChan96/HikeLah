@@ -27,7 +27,7 @@ export default function Footer() {
           </ul>
         </nav>
       </div>
-      <p className="container mx-auto px-4 pb-6 text-xs text-ink/50">
+      <p className="container mx-auto px-4 pb-6 text-xs text-ink/70">
         Trail details are a guide. Check NParks for closures before you go.
       </p>
     </footer>

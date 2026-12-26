@@ -16,7 +16,7 @@ export default function TrailPhoto({
         <Image src={src} alt="" fill sizes={sizes} className="object-cover" />
       ) : (
         <div className="flex h-full w-full items-center justify-center text-brand-light/70" aria-hidden="true">
-          <i className="fas fa-leaf text-2xl" />
+          <i className="fas fa-leaf text-2xl" aria-hidden="true" />
         </div>
       )}
     </div>

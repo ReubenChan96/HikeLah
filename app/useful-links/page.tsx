@@ -38,7 +38,7 @@ function LinkCard({ link }: { link: UsefulLink }) {
           aria-hidden="true"
           className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-brand-pale text-lg text-brand-mid transition group-hover:bg-brand-light group-hover:text-white"
         >
-          <i className={link.icon} />
+          <i className={link.icon} aria-hidden="true" />
         </span>
         {link.tag && (
           <span className="rounded-full bg-sun/30 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-brand-deep">
@@ -123,7 +123,7 @@ export default function UsefulLinksPage() {
                 aria-hidden="true"
                 className={`flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl text-xl shadow-sm ${group.accent}`}
               >
-                <i className={group.icon} />
+                <i className={group.icon} aria-hidden="true" />
               </span>
               <div>
                 <h2
@@ -153,7 +153,7 @@ export default function UsefulLinksPage() {
                 aria-hidden="true"
                 className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl bg-white text-xl text-brand-mid shadow-sm"
               >
-                <i className="fas fa-book-open" />
+                <i className="fas fa-book-open" aria-hidden="true" />
               </span>
               <div>
                 <h2

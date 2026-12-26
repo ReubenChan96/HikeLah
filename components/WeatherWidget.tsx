@@ -127,7 +127,7 @@ export default function WeatherWidget({ lat, lng, regionKey, closedReason }: Wea
         </div>
       )}
 
-      <p className="text-[11px] text-gray-400">
+      <p className="text-[11px] text-gray-600">
         Source: NEA via data.gov.sg{report.updatedAt ? `, updated ${fmtTime(report.updatedAt)}` : ''}.
         {report.missing.length > 0 && ' Some readings are unavailable right now.'}
       </p>
