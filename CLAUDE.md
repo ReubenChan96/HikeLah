@@ -18,6 +18,7 @@ HikeLah is a hiking trail discovery web app for Singapore. Built with Next.js 15
 npm run dev                # Run dev server on http://localhost:3000
 npm run check              # Lint + typecheck + unit tests (run before every PR)
 npm test                   # Vitest unit tests (tests/)
+npm run test:browser       # Phone-size browser tests; CI runs them (docs/browser-tests.md)
 npm run build              # Production build
 npm run data:check         # Has data.gov.sg published a new version of a dataset we use?
 npm run data:build         # Rebuild public/data/ map files from data.gov.sg (see docs/opendata.md)
@@ -29,7 +30,8 @@ npx prisma studio          # Open Prisma DB GUI in browser (it edits whatever DA
 Database migrations: read `docs/database.md`. Never run `prisma db push`,
 `migrate deploy` or `migrate resolve` against the live database; a person does that.
 
-CI (`.github/workflows/ci.yml`) runs lint, typecheck, tests and build on every pull request.
+CI (`.github/workflows/ci.yml`) runs lint, typecheck, tests, build and the browser tests on every pull request,
+with a throwaway Postgres, and keeps phone screenshots.
 `.github/workflows/security.yml` runs npm audit and CodeQL on every pull request and a weekly
 OWASP ZAP scan of the live site (docs/security.md).
 `.github/workflows/opendata-refresh.yml` checks data.gov.sg every Monday and opens
@@ -123,7 +125,9 @@ scripts/
   closures.mjs              → weekly closure check: read the pages, compare, keep one GitHub issue
   closures/                 → pure comparison (check.mjs), page reader, issue sync (tested)
 tests/                      → Vitest unit tests for lib/ (fixtures in tests/fixtures.ts)
+  browser/                  → Playwright: three journeys at phone size (docs/browser-tests.md)
 docs/
+  browser-tests.md          → What the browser tests cover, and that they can't see the Google map
   database.md               → Migrations, planned schema changes, RLS note
   facilities.md             → Yes, no or not checked: the source of every "no dogs" and "not wheelchair accessible"
   levels.md                 → What makes a trail Basic, Intermediate or Advanced
