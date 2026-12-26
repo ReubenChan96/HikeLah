@@ -250,14 +250,14 @@ export default async function TrailPage({ params }: Props) {
                   <i className="fas fa-train text-2xl text-brand-light flex-shrink-0" aria-hidden="true" />
                   <div>
                     <div className="text-xs uppercase tracking-wider text-gray-500">Nearest MRT</div>
-                    <div className="font-semibold text-[#2D3748]">{trail.nearestMRT ?? 'Not available'}</div>
+                    <div className="font-semibold text-[#2D3748]">{trail.nearestMRT ?? 'Not recorded yet'}</div>
                   </div>
                 </div>
                 <div className="flex items-center gap-3 bg-gray-50 rounded-xl p-4">
                   <i className="fas fa-parking text-2xl text-brand-light flex-shrink-0" aria-hidden="true" />
                   <div>
                     <div className="text-xs uppercase tracking-wider text-gray-500">Carpark</div>
-                    <div className="font-semibold text-[#2D3748]">{trail.parkingAvail ?? 'Not available'}</div>
+                    <div className="font-semibold text-[#2D3748]">{trail.parkingAvail ?? 'Not recorded yet'}</div>
                   </div>
                 </div>
               </div>
