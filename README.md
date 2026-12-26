@@ -45,6 +45,7 @@ Without a reachable database the home page still loads, and /explore shows the
 | `npm test` | Unit tests only (Vitest, `tests/`) |
 | `npm run data:check` | Has data.gov.sg published a newer version of a dataset we use? |
 | `npm run data:build` | Rebuild the open data files in `public/data/` |
+| `npm run closures:check` | Which closure notices are ending, changed or unreadable at the source? |
 
 ## Making a change
 
@@ -68,13 +69,14 @@ changing any words a visitor sees; a test checks them.
   `lib/prisma.ts` keeps one connection per server; `DATABASE_URL` should use
   Supabase's transaction pooler (port 6543, `?pgbouncer=true&connection_limit=1`).
 - **A trail shows an old closure, or misses one:** edit `lib/closures.ts`
-  (`docs/closures.md` lists the pages to check).
+  (`docs/closures.md` says how; the weekly check below catches most).
 
 ## What runs on its own
 
 | Job | When | Where |
 | --- | --- | --- |
 | Open data check | Mondays 10 am SGT | `.github/workflows/opendata-refresh.yml` opens a PR when a dataset changes |
+| Closure check | Mondays 9:30 am SGT | `.github/workflows/closure-check.yml` keeps one issue listing closure notices to look at (`docs/closures.md`) |
 | Keep Supabase awake | Mondays and Thursdays | `.github/workflows/keep-supabase-alive.yml`; needs two repository secrets (`docs/database.md`) |
 
 ## More
