@@ -76,7 +76,7 @@ export default async function HomePage() {
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <Link
-                  href="/explore?f=difficulty-easy"
+                  href="/explore?f=level-basic"
                   className="inline-flex min-h-12 items-center justify-center rounded-full bg-sun px-7 text-lg font-semibold text-brand-deep hover:bg-sun-light focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-brand-bg"
                 >
                   Find a family trail

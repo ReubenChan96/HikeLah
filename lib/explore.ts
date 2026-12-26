@@ -3,6 +3,8 @@ import type { LatLng } from '@/lib/geo';
 import { closureLevel, currentClosures, type ClosureLevel } from '@/lib/closures';
 import { buildCardClasses, buildPills, trailImage } from '@/lib/buildTrailData';
 import { formatDuration } from '@/lib/familyTrails';
+import { levelOf, type Level } from '@/lib/levels';
+import { walksSummary } from '@/lib/walks';
 import { haversineKm } from '@/lib/weather';
 import { TRAIL_TRACK_PARKS } from '@/lib/trailTracks';
 import { trailNavigation, trailPin, type TrailNavigation } from '@/lib/trailNavigation';
@@ -26,7 +28,9 @@ export interface ExploreTrail {
   closed: boolean;
   /** Sections shut today, for the trail panel. */
   closures: TrailClosure[];
-  difficulty: string | null;
+  level: Level | null;
+  /** "5 walks, Basic to Advanced" on trails with several. */
+  walks: string | null;
   distance: string | null;
   duration: string | null;
   nearestMRT: string | null;
@@ -39,13 +43,6 @@ export interface ExploreTrail {
   storedPoint: LatLng | null;
   hasTracks: boolean;
   navigation: TrailNavigation | null;
-}
-
-// "2.5km | Est. 1h 00min" from trail-metadata.json → ["2.5km", "1h 00min"]
-export function splitDistanceText(text: string | undefined): [string | null, string | null] {
-  if (!text) return [null, null];
-  const [distance, duration] = text.split('|').map(part => part.trim());
-  return [distance || null, duration ? duration.replace(/^Est\.\s*/i, '') || null : null];
 }
 
 export function trailFacilities(trail: Trail): string[] {
@@ -71,7 +68,6 @@ function trailClosures(trail: Trail, now: Date): TrailClosure[] {
 const CLOSURE_NOTE: Record<ClosureLevel, string> = { none: '', part: 'Section closed', whole: 'Closed' };
 
 export function buildExploreTrail(trail: Trail, meta: TrailMeta | undefined, now: Date = new Date()): ExploreTrail {
-  const [metaDistance, metaDuration] = splitDistanceText(meta?.distanceText);
   const storedPoint = trail.lat !== null && trail.lng !== null ? { lat: trail.lat, lng: trail.lng } : null;
   const closure = closureLevel(trail, now);
   return {
@@ -82,9 +78,10 @@ export function buildExploreTrail(trail: Trail, meta: TrailMeta | undefined, now
     note: CLOSURE_NOTE[closure] || (meta?.headerSubtext?.trim() ?? ''),
     closed: closure === 'whole',
     closures: trailClosures(trail, now),
-    difficulty: trail.difficulty?.trim() || null,
-    distance: trail.lengthKm !== null ? `${trail.lengthKm} km` : metaDistance,
-    duration: formatDuration(trail.estimatedHours) ?? metaDuration,
+    level: levelOf(trail.difficulty),
+    walks: walksSummary(trail.name),
+    distance: trail.lengthKm !== null ? `${trail.lengthKm} km` : null,
+    duration: formatDuration(trail.estimatedHours),
     nearestMRT: trail.nearestMRT?.trim() || null,
     pills: buildPills(trail, meta),
     facilities: trailFacilities(trail),

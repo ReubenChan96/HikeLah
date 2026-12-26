@@ -9,10 +9,17 @@ import { closureLevel, currentClosures } from '@/lib/closures';
 import TrailClosures from '@/components/TrailClosures';
 import PhotoCredit from '@/components/PhotoCredit';
 
+import { trailAmenities } from '@/lib/facilities';
 import { primaryRegion } from '@/lib/regions';
 import TrailMap from '@/components/TrailMap';
 import NavigateButtons from '@/components/NavigateButtons';
 import { trailImage } from '@/lib/buildTrailData';
+import { formatDuration } from '@/lib/familyTrails';
+import { LEVELS, levelOf } from '@/lib/levels';
+import { LEVEL_STYLES } from '@/components/levelStyles';
+import { walksOf } from '@/lib/walks';
+import TrailWalks from '@/components/TrailWalks';
+import ComePrepared from '@/components/ComePrepared';
 import { trailNavigation, trailPin } from '@/lib/trailNavigation';
 import WeatherWidget from '@/components/WeatherWidget';
 import NearbyAttractions from '@/components/NearbyAttractions';
@@ -58,23 +65,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-const DIFFICULTY_CLASSES: Record<string, string> = {
-  easy:     'text-[#2E7D32] bg-[#2E7D32]',
-  moderate: 'text-[#E65100] bg-[#E65100]',
-  hard:     'text-[#C62828] bg-[#C62828]',
-};
-
-const DIFFICULTY_ICONS: Record<string, string> = {
-  easy:     'fas fa-walking',
-  moderate: 'fas fa-chart-line',
-  hard:     'fas fa-mountain',
-};
-
-function difficultyColour(d: string | null): string {
-  if (!d) return 'text-gray-500 bg-gray-500';
-  return DIFFICULTY_CLASSES[d.toLowerCase()] ?? 'text-gray-500 bg-gray-500';
-}
-
 export default async function TrailPage({ params }: Props) {
   const { id } = await params;
   const numId = parseInt(id);
@@ -92,14 +82,14 @@ export default async function TrailPage({ params }: Props) {
   const [nearby, mrt, along] = await Promise.all([
     attractionsNearTrail(trail.name, mapPoint), mrtNearTrail(trail.name, mapPoint), placesAlongTrail(trail.name),
   ]);
+  const amenities = trailAmenities(trail, along?.counts ?? null);
   const regionKey = primaryRegion(trail);
 
   const apiKey = process.env.GOOGLE_MAPS_API_KEY ?? '';
 
-  // Parse distanceText: "2.5km | Est. 1h 00min"
-  const [distPart, durPart] = (meta.distanceText ?? '').split('|').map(s => s.trim());
-
-  const difficultyKey = trail.difficulty?.toLowerCase() ?? '';
+  const level = levelOf(trail.difficulty);
+  const walks = walksOf(trail.name);
+  const advancedWalk = walks.find(walk => walk.level === 'advanced')?.name ?? null;
 
   const closures = currentClosures(trail.name);
   const closure = closureLevel(trail);
@@ -145,14 +135,10 @@ export default async function TrailPage({ params }: Props) {
             </span>
           ) : null}
           <h1 className="text-white text-3xl md:text-5xl font-extrabold drop-shadow-lg">{trail.name}</h1>
-          {trail.difficulty && (
-            <span
-              className={`inline-block self-start px-3 py-1 rounded-full text-xs font-bold text-white ${difficultyColour(trail.difficulty).split(' ')[1]}`}
-            >
-              {DIFFICULTY_ICONS[difficultyKey] && (
-                <i className={`${DIFFICULTY_ICONS[difficultyKey]} mr-1`} aria-hidden="true" />
-              )}
-              {trail.difficulty}
+          {level && (
+            <span className={`inline-block self-start px-3 py-1 rounded-full text-xs font-bold text-white ${LEVEL_STYLES[level].solid}`}>
+              <i className={`fas ${LEVEL_STYLES[level].icon} mr-1`} aria-hidden="true" />
+              {LEVELS[level].label}
             </span>
           )}
         </div>
@@ -172,9 +158,9 @@ export default async function TrailPage({ params }: Props) {
       <div className="container mx-auto px-4 mb-6">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {[
-            { icon: 'fas fa-route',       label: 'Distance',     value: distPart || (trail.lengthKm ? `${trail.lengthKm} km` : '—') },
-            { icon: 'fas fa-clock',       label: 'Est. Duration', value: durPart || (trail.estimatedHours ? `${trail.estimatedHours}h` : '—') },
-            { icon: 'fas fa-mountain',    label: 'Difficulty',    value: trail.difficulty ?? '—', extraClass: difficultyColour(trail.difficulty).split(' ')[0] },
+            { icon: 'fas fa-route',       label: 'Distance',     value: trail.lengthKm ? `${trail.lengthKm} km` : '—' },
+            { icon: 'fas fa-clock',       label: 'Est. Duration', value: formatDuration(trail.estimatedHours) ?? '—' },
+            { icon: 'fas fa-mountain',    label: 'Level',         value: level ? LEVELS[level].label : '—', extraClass: level ? LEVEL_STYLES[level].text : '' },
             { icon: 'fas fa-shoe-prints', label: 'Terrain',       value: trail.terrainType ?? '—' },
           ].map(s => (
             <div key={s.label} className="bg-white border border-gray-200 rounded-xl p-4 text-center">
@@ -184,7 +170,14 @@ export default async function TrailPage({ params }: Props) {
             </div>
           ))}
         </div>
+        {level && (
+          <p className="mt-3 text-sm text-gray-600">
+            <strong className={LEVEL_STYLES[level].text}>{LEVELS[level].label}:</strong> {LEVELS[level].means}
+          </p>
+        )}
       </div>
+
+      {(level === 'advanced' || advancedWalk) && <ComePrepared walk={advancedWalk} />}
 
       {/* Getting there: hands off to Google Maps on the phone */}
       <div className="container mx-auto px-4 mb-6">
@@ -218,6 +211,8 @@ export default async function TrailPage({ params }: Props) {
                 <p className="text-[#2D3748]">{trail.description}</p>
               </section>
             )}
+
+            <TrailWalks walks={walks} />
 
             {/* What to expect */}
             <section className="bg-white border border-gray-200 rounded-xl p-6">
@@ -262,14 +257,14 @@ export default async function TrailPage({ params }: Props) {
                   <i className="fas fa-train text-2xl text-brand-light flex-shrink-0" aria-hidden="true" />
                   <div>
                     <div className="text-xs uppercase tracking-wider text-gray-500">Nearest MRT</div>
-                    <div className="font-semibold text-[#2D3748]">{trail.nearestMRT ?? 'Not available'}</div>
+                    <div className="font-semibold text-[#2D3748]">{trail.nearestMRT ?? 'Not recorded yet'}</div>
                   </div>
                 </div>
                 <div className="flex items-center gap-3 bg-gray-50 rounded-xl p-4">
                   <i className="fas fa-parking text-2xl text-brand-light flex-shrink-0" aria-hidden="true" />
                   <div>
                     <div className="text-xs uppercase tracking-wider text-gray-500">Carpark</div>
-                    <div className="font-semibold text-[#2D3748]">{trail.parkingAvail ?? 'Not available'}</div>
+                    <div className="font-semibold text-[#2D3748]">{trail.parkingAvail ?? 'Not recorded yet'}</div>
                   </div>
                 </div>
               </div>
@@ -278,28 +273,21 @@ export default async function TrailPage({ params }: Props) {
             {/* Facilities */}
             <section className="bg-white border border-gray-200 rounded-xl p-6">
               <h2 className="text-xl font-bold text-brand-dark border-b-2 border-brand-pale pb-2 mb-4">Facilities &amp; Accessibility</h2>
-              <div className="flex flex-wrap gap-2">
-                {[
-                  { ok: trail.toilets,          icon: 'fas fa-restroom',   label: 'Toilets' },
-                  { ok: trail.shelters,          icon: 'fas fa-umbrella',   label: 'Shelters' },
-                  { ok: trail.dogFriendly,       icon: 'fas fa-dog',        label: 'Dog-friendly' },
-                  { ok: trail.wheelchairAccess,  icon: 'fas fa-wheelchair', label: 'Wheelchair' },
-                ].map(f => (
-                  <span
-                    key={f.label}
-                    className={`px-3 py-1.5 rounded-full text-sm border ${
-                      f.ok
-                        ? 'bg-brand-pale text-[#2E7D32] border-[#c3e08c]'
-                        : 'bg-gray-50 text-gray-500 border-gray-200 line-through'
-                    }`}
-                  >
-                    <i className={`${f.icon} mr-1`} aria-hidden="true" />
-                    {f.label}{' '}
-                    <span aria-hidden="true">{f.ok ? '✓' : '✗'}</span>
-                    <span className="sr-only">{f.ok ? '(available)' : '(not available)'}</span>
-                  </span>
-                ))}
-              </div>
+              {amenities.available.length > 0 && (
+                <ul className="flex flex-wrap gap-2">
+                  {amenities.available.map(f => (
+                    <li key={f.column} className="px-3 py-1.5 rounded-full text-sm border bg-brand-pale text-[#2E7D32] border-[#c3e08c]">
+                      <i className={`${f.icon} mr-1`} aria-hidden="true" />
+                      {f.label} <span aria-hidden="true">✓</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {amenities.unrecorded.length > 0 && (
+                <p className="mt-3 text-sm text-gray-600">
+                  Not recorded yet: {amenities.unrecorded.map(f => f.label.toLowerCase()).join(', ')}. Check before you go.
+                </p>
+              )}
               <NParksFacilities counts={along?.counts ?? null} updated={datasetUpdatedMonth('facilities')} />
             </section>
 

@@ -33,6 +33,8 @@ CI (`.github/workflows/ci.yml`) runs lint, typecheck, tests and build on every p
 OWASP ZAP scan of the live site (docs/security.md).
 `.github/workflows/opendata-refresh.yml` checks data.gov.sg every Monday and opens
 a pull request when NParks data changes (docs/opendata.md).
+`.github/workflows/db-backup.yml` backs up the database every Monday and test-restores it
+(docs/database.md#backups). `.github/dependabot.yml` opens weekly dependency update PRs.
 
 ## Architecture
 
@@ -78,7 +80,9 @@ components/                 → React components ('use client' where interactivi
 lib/
   prisma.ts                 → Singleton PrismaClient (globalForPrisma pattern)
   buildTrailData.ts         → Derives CSS filter classes and pill labels from DB fields
+  facilities.ts             → Which facilities a trail has, and which nobody has checked yet
   regions.ts                → The only place that reads the five region columns
+  levels.ts                 → Basic / Intermediate / Advanced: the only place that reads the difficulty column (docs/levels.md)
   filters.ts                → Explore filter groups; OR within a group, AND across groups
   closures.ts               → Closures typed in from NParks' notices, with dates and sources (docs/closures.md)
   familyTrails.ts           → Home page picks: easy, open, short, with toilets and a photo
@@ -87,6 +91,7 @@ lib/
   trailNavigation.ts        → Google Maps URLs: start place per trail, curated routes, pin placement
   trailTracks.ts            → Links NParks track lines to our trails by park name; simplifies them
   routes.ts                 → Linked routes: the walks people do, as stops (docs/routes.md)
+  walks.ts                  → Trails with several walks: each one's level, distance, time and tips
   routeGraph.ts             → Repairs the NParks lines into one walkable network; shortest paths
   buildRoutes.ts            → Traces each route stop to stop into one line with distance and gaps
   trailLines.ts / mapStyle.ts → Every map colour and pattern; the base map (docs/map-colours.md)
@@ -115,6 +120,7 @@ scripts/
 tests/                      → Vitest unit tests for lib/ (fixtures in tests/fixtures.ts)
 docs/
   database.md               → Migrations, planned schema changes, RLS note
+  levels.md                 → What makes a trail Basic, Intermediate or Advanced
   map-colours.md            → Rules for map colours and patterns
   measurement.md            → What we measure and why: the outcome metric and the question each event answers
   photos.md                 → Where trail photos come from, licences, how to add one
@@ -132,7 +138,7 @@ public/
     mrt-exits.geojson             → LTA station exits (built by scripts/opendata.mjs)
     park-facilities.geojson, heritage-trees.geojson → NParks facilities and trees (built by scripts/opendata.mjs)
     opendata-sources.json         → Which data.gov.sg versions the files were built from; feeds the data credits
-    trail-metadata.json           → Display-only fields (images, links, pills) keyed by trail name
+    trail-metadata.json           → Display-only fields (images, links, pills; distance and time live in the database) keyed by trail name
 prisma/
   schema.prisma             → Trail model
   migrations/               → 0_init is the baseline; trail description changes are migrations too (docs/database.md)

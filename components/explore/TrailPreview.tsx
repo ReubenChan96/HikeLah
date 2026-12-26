@@ -5,6 +5,7 @@ import LineIcon, { type IconName } from '@/components/LineIcon';
 import TrackTrailOpened from '@/components/TrackTrailOpened';
 import type { RouteSummary } from '@/lib/buildRoutes';
 import type { ExploreTrail } from '@/lib/explore';
+import { LEVELS } from '@/lib/levels';
 import { walkStops, walkSummary, type WalkStop } from '@/lib/trailWalk';
 import { useShare } from '@/lib/useShare';
 import TrailPhoto from './TrailPhoto';
@@ -37,7 +38,7 @@ export default function TrailPreview({ trail, away, route, missingLine, onBack }
   const stats = [
     { label: 'Full trail', value: trail.distance },
     { label: 'Time', value: trail.duration },
-    { label: 'Level', value: trail.difficulty },
+    { label: 'Level', value: trail.level && LEVELS[trail.level].label },
   ].filter(s => s.value);
   const googleRoute = trail.navigation?.route ?? null;
 
@@ -78,7 +79,7 @@ export default function TrailPreview({ trail, away, route, missingLine, onBack }
 
       <div className="px-6 pb-8 pt-[22px]">
         {stats.length > 0 && (
-          <dl className="flex justify-between gap-4">
+          <dl className="flex flex-wrap justify-between gap-x-4 gap-y-2">
             {stats.map(s => (
               <div key={s.label}>
                 <dt className="text-sm text-[#56614A]">{s.label}</dt>
@@ -122,6 +123,15 @@ export default function TrailPreview({ trail, away, route, missingLine, onBack }
               </>
             )}
           </section>
+        )}
+
+        {trail.walks && (
+          <Link
+            href={`${trail.href}#walks`}
+            className="mt-3 inline-flex min-h-11 items-center font-semibold text-brand-dark underline underline-offset-[6px]"
+          >
+            {trail.walks}
+          </Link>
         )}
 
         {!route && trail.description && <p className="mt-6">{trail.description}</p>}

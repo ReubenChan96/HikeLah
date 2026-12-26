@@ -1,4 +1,5 @@
 import type { Trail } from '@/types/trail';
+import { LEVELS, levelOf } from '@/lib/levels';
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL, absoluteUrl } from '@/lib/site';
 
 // schema.org JSON-LD, so search engines and AI answer engines can read what a
@@ -28,12 +29,13 @@ export function trailJsonLd(
   point: { lat: number; lng: number } | null,
   image: string | null,
 ): JsonLd {
-  const amenities: [string, boolean][] = [
-    ['Toilets', trail.toilets],
-    ['Shelters', trail.shelters],
-    ['Wheelchair accessible', trail.wheelchairAccess],
-    ['Dogs allowed', trail.dogFriendly],
-  ];
+  // Only what's there: a "no" in the database can also mean nobody has checked (lib/facilities.ts).
+  const amenities = [
+    trail.toilets && 'Toilets',
+    trail.shelters && 'Shelters',
+    trail.wheelchairAccess && 'Wheelchair accessible',
+    trail.dogFriendly && 'Dogs allowed',
+  ].filter((name): name is string => Boolean(name));
   const json: JsonLd = {
     '@context': 'https://schema.org',
     '@type': 'TouristAttraction',
@@ -43,14 +45,17 @@ export function trailJsonLd(
     publicAccess: true,
     touristType: 'Families',
     address: { '@type': 'PostalAddress', addressCountry: 'SG' },
-    amenityFeature: amenities.map(([name, value]) => ({ '@type': 'LocationFeatureSpecification', name, value })),
   };
+  if (amenities.length) {
+    json.amenityFeature = amenities.map(name => ({ '@type': 'LocationFeatureSpecification', name, value: true }));
+  }
   if (trail.description) json.description = trail.description;
   if (image) json.image = absoluteUrl(image);
   if (point) json.geo = { '@type': 'GeoCoordinates', latitude: point.lat, longitude: point.lng };
+  const level = levelOf(trail.difficulty);
   const facts = [
     trail.lengthKm ? `${trail.lengthKm} km` : null,
-    trail.difficulty ? `${trail.difficulty} difficulty` : null,
+    level ? `${LEVELS[level].label} level` : null,
   ].filter(Boolean);
   if (facts.length) json.disambiguatingDescription = facts.join(', ');
   return json;

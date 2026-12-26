@@ -52,7 +52,7 @@ describe('walkStops', () => {
   it('finds the Forest Walk closure on the Southern Ridges', () => {
     const definition = ROUTES.find(r => r.id === 'southern-ridges')!;
     const named = route('one-way', definition.stops.map((s, i) => [s.name!, i]), 5.6);
-    const closures = CLOSURES.filter(c => c.trail === 'Southern Ridges');
+    const closures = CLOSURES.filter(c => c.trails.includes('Southern Ridges'));
     const forestWalk = walkStops(named, closures).find(s => s.name === 'Forest Walk')!;
     expect(forestWalk.closed).toBe(closures.some(c => c.what.includes('Forest Walk')));
   });

@@ -12,13 +12,6 @@
 /* Font Awesome icons (loaded via CDN in layout) */
 .fa-leaf::before    { content: '\f06c'; }
 
-/* Difficulty colour utilities */
-@layer utilities {
-  .difficulty-easy     { color: #2E7D32; }
-  .difficulty-moderate { color: #E65100; }
-  .difficulty-hard     { color: #C62828; }
-}
-
 /* Name tags on the map: Start, Finish and MRT exits (mapTag in lib/trailOverlay.ts).
    Google Maps sets the text's own colour and size. */
 .map-tag {

@@ -7,7 +7,7 @@ const trail = {
   name: 'Southern Ridges',
   description: 'A 10 km walk along the ridges.',
   lengthKm: 10,
-  difficulty: 'Moderate',
+  difficulty: 'Intermediate',
   wheelchairAccess: false,
   toilets: true,
   shelters: true,
@@ -22,7 +22,14 @@ describe('trailJsonLd', () => {
     expect(json.image).toBe(absoluteUrl('/assets/img/southern-ridges.webp'));
     expect(json.geo).toEqual({ '@type': 'GeoCoordinates', latitude: 1.28, longitude: 103.8 });
     expect(json.isAccessibleForFree).toBe(true);
-    expect(json.disambiguatingDescription).toBe('10 km, Moderate difficulty');
+    expect(json.disambiguatingDescription).toBe('10 km, Intermediate level');
+  });
+
+  it('lists only the facilities that are there, never a "no" we have not checked', () => {
+    const names = (json: ReturnType<typeof trailJsonLd>) =>
+      (json.amenityFeature as { name: string; value: boolean }[] | undefined)?.map(a => [a.name, a.value]);
+    expect(names(trailJsonLd(trail, null, null))).toEqual([['Toilets', true], ['Shelters', true]]);
+    expect(names(trailJsonLd({ ...trail, toilets: false, shelters: false }, null, null))).toBeUndefined();
   });
 
   it('leaves out what we do not know', () => {

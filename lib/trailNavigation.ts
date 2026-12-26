@@ -93,6 +93,11 @@ export const TRAIL_STARTS: Record<string, string> = {
   'Bukit Gombak Park': 'Bukit Gombak Park, Singapore',
   'Bishan-Ang Mo Kio Park': 'Bishan-Ang Mo Kio Park, Singapore',
   'Kranji Marshes': 'Kranji Marshes, Singapore',
+  'Mount Faber to Labrador': 'HarbourFront MRT Station, Singapore',
+  'Henderson Waves and Telok Blangah Hill': 'Faber Peak Singapore',
+  'Bukit Timah to Mandai': 'Former Bukit Timah Railway Station, Singapore',
+  // No place name at this end of Zhenghua, so the trail's first point.
+  'Mandai Track 15': '1.377,103.7767',
 };
 
 // Trails with a clear start, a few landmarks and a finish. Google picks the
@@ -110,6 +115,20 @@ export const TRAIL_ROUTES: Record<string, TrailRoute> = {
     origin: 'HarbourFront MRT Station, Singapore',
     waypoints: ['Marang Trail, Singapore'],
     destination: 'Faber Peak Singapore',
+    mode: 'walking',
+    label: 'Walk the route',
+  },
+  'Mount Faber to Labrador': {
+    origin: 'HarbourFront MRT Station, Singapore',
+    waypoints: ['Faber Peak Singapore', 'Henderson Waves, Singapore', 'Alexandra Arch, Singapore'],
+    destination: 'Labrador Nature Reserve, Singapore',
+    mode: 'walking',
+    label: 'Walk the route',
+  },
+  'Henderson Waves and Telok Blangah Hill': {
+    origin: 'Faber Peak Singapore',
+    waypoints: ['Henderson Waves, Singapore', 'Telok Blangah Hill Park, Singapore'],
+    destination: 'Alexandra Arch, Singapore',
     mode: 'walking',
     label: 'Walk the route',
   },

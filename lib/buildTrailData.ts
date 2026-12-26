@@ -1,5 +1,7 @@
 import type { Trail, TrailMeta } from '@/types/trail';
+import { levelOf } from '@/lib/levels';
 import { regionLabel, trailRegions } from '@/lib/regions';
+import { walksOf } from '@/lib/walks';
 
 export function buildCardClasses(trail: Trail): string {
   const classes: string[] = [];
@@ -17,8 +19,9 @@ export function buildCardClasses(trail: Trail): string {
   if (trail.floraFaunaSpotting) classes.push('sight-ff');
   if (trail.wildlifeSpotting)   classes.push('sight-animal');
 
-  const difficulty = trail.difficulty?.trim().toLowerCase();
-  if (difficulty) classes.push(`difficulty-${difficulty}`);
+  // A trail with several walks turns up under each of their levels.
+  const levels = new Set([levelOf(trail.difficulty), ...walksOf(trail.name).map(walk => walk.level)]);
+  for (const level of levels) if (level) classes.push(`level-${level}`);
 
   return classes.join(' ');
 }

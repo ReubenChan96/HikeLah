@@ -23,6 +23,13 @@ After repair: about 500 pieces, the biggest about 290 km. Each route reports
 `bridgedMetres` (bridges and gaps), and the map draws gaps of 30 m or more as
 dots on the chosen trail, so holes in the data stay visible rather than hidden.
 
+## Several walks on one trail
+
+A trail can have more than one route. The map draws the first (`mapRoutes()` in
+`lib/routes.ts`); `lib/walks.ts` gives each walk its own level, distance, time
+and tips for "Pick your walk" on the trail's page. A walk whose paths aren't in
+the dataset lists its landmarks instead, like the Cave Path at Bukit Timah.
+
 ## Adding or fixing a route
 
 1. Add an entry to `ROUTES` in `lib/routes.ts`: the trail's name as in the
