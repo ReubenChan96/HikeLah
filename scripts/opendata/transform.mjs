@@ -257,7 +257,10 @@ function group(features, propsOf) {
     const key = JSON.stringify(props);
     if (!groups.has(key)) groups.set(key, { properties: props, lines: [] });
     groups.get(key).lines.push(
-      ...lines.map(l => simplifyLine(l.map(roundPoint))).filter(l => l.length >= 2),
+      // Simplify first, then round, as the original tracks file was built.
+      // Rounding first snaps nearby points together, which can join paths
+      // that aren't joined and let lib/routeGraph.ts take shortcuts.
+      ...lines.map(l => simplifyLine(l).map(roundPoint)).filter(l => l.length >= 2),
     );
   }
   return [...groups.values()]
