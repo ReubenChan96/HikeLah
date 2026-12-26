@@ -25,7 +25,8 @@ the data stay visible rather than hidden.
 
 ## Long routes between parks
 
-Long park connector routes (Eastern Corridor, Western Adventure Loop) leave
+Long park connector routes (Eastern Corridor, Western Adventure Loop, Coast to
+Coast) leave
 the parks, so they set `network: 'connectors'`: they're traced on the Tracks
 lines plus the Park Connector Loop lines and LTA's Cycling Path Network
 (`routeNetwork()` in `lib/routeGraph.ts`). A park connector costs the same as
@@ -63,8 +64,23 @@ the tracks file, so a route doesn't depend on park names in the dataset.
 
 - Rail Corridor: only Bukit Timah Railway Station to Kranji is in the file;
   the southern half is missing, so that's the route.
-- Bedok Reservoir: the south shore path is in pieces; about 700 m of the loop
-  is bridged, and the loop measures 5.5 km against NParks' 4.3 km.
+- Coast to Coast measures 36.8 km against the guide's 36 km. The stops are
+  the guide's checkpoints in order. Three stretches aren't in any open
+  dataset, so they're suggested links: Adam Park Connector up to Lornie,
+  Upper Thomson Road from the Lornie connector (the mapped forest trails
+  west of MacRitchie go another way), and the crossing from Punggol
+  Waterway to Coney Island (the mapped paths loop 3 km round). The guide
+  also lists a tenth checkpoint, Rower's Bay Park, which isn't drawn. Part
+  of the Ang Mo Kio Ave 6 connector is closed to the end of 2028 (see
+  `lib/closures.ts`).
+- Punggol Promenade Nature Walk follows the shore from Punggol Point, 3.0
+  km against the published 2.4 km, which likely starts further along.
+- Bedok Reservoir (still open): at the east end the line goes round by the
+  Bedok North connector, about 0.8 km more, because the path along the
+  water by the car park isn't joined up in the data. Drawing that bit as a
+  suggested link takes the loop past the 15% bridged limit, since the south
+  shore is already in pieces, so it needs the south shore traced better
+  first.
 - Eastern Corridor measures 13.8 km against NParks' 18 km. The stops follow
   NParks' list; two short stretches are suggested links (Tampines Ave 9, and
   the underpass into East Coast Park).
