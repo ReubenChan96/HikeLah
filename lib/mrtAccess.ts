@@ -26,26 +26,18 @@ export interface MrtAccess extends MrtExit {
   metres: number;
   /** A walking estimate in minutes (see walkMinutes). */
   minutes: number;
-  /**
-   * Where `join` is from the trail's map pin (null when it has none). A join
-   * more than NEAR_PIN_METRES from the pin reaches the trail's edge, away
-   * from where the page sends people to start, and the page says so.
-   */
-  fromPin: { metres: number; direction: Direction; near: boolean } | null;
+  /** 'entrance' when the walk ends at a mapped park entrance on the trail, 'path' when it joins the nearest point of the path. */
+  via: 'entrance' | 'path';
 }
 
-export type Direction = 'north' | 'north-east' | 'east' | 'south-east' | 'south' | 'south-west' | 'west' | 'north-west';
-
-/** A join this close to the trail's map pin counts as at its start. */
-export const NEAR_PIN_METRES = 400;
-
-const DIRECTIONS: Direction[] = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
-
-/** The compass direction from `from` to `to`, to the nearest eighth. */
-export function directionTo(from: Position, to: Position): Direction {
-  const degrees = (Math.atan2(to[0] - from[0], to[1] - from[1]) * 180) / Math.PI;
-  return DIRECTIONS[Math.round(((degrees + 360) % 360) / 45) % 8];
-}
+/** A park entrance this close to the trail's main walk is on it. */
+export const ENTRANCE_ON_TRAIL_METRES = 50;
+/**
+ * Walk to an entrance when it's no more than this much further than the
+ * nearest point of the path: a few minutes more to arrive somewhere you can
+ * actually get in, with a sign and usually a map board.
+ */
+export const ENTRANCE_DETOUR_METRES = 300;
 
 export interface MrtOptions {
   /** Stations further than this (straight line) aren't worth suggesting. */
@@ -213,11 +205,6 @@ export function mainWalk(lines: Position[][]): Position[][] {
   return main.flatMap(p => p.lines);
 }
 
-function fromPin(pin: Position, at: Position): MrtAccess['fromPin'] {
-  const metres = metresBetween(pin, at);
-  return { metres: Math.round(metres), direction: directionTo(pin, at), near: metres <= NEAR_PIN_METRES };
-}
-
 /** Minutes to walk a straight-line distance, allowing for streets, rounded up to a whole minute. */
 export function walkMinutes(metres: number): number {
   return Math.max(1, Math.ceil((metres * DETOUR) / WALK_METRES_PER_MINUTE));
@@ -225,21 +212,35 @@ export function walkMinutes(metres: number): number {
 
 /**
  * The nearest stations to a trail, nearest first, each with its exit closest
- * to the trail and where that exit meets the trail's main walk (see
- * mainWalk), and how far that is from the trail's start. Stations further than
+ * to the trail and where to get on it: the nearest park entrance on the
+ * trail's main walk (see mainWalk) when one is close enough, else the
+ * nearest point of the main walk. Stations further than
  * maxMetres are left out, so a trail far from the MRT lists none.
  */
 export function mrtAccess(
   exits: MrtExit[],
-  trail: { lines: Position[][]; pin: LatLng | null },
+  trail: { lines: Position[][]; pin: LatLng | null; entrances?: LatLng[] },
   options: MrtOptions = MRT_DEFAULTS,
 ): MrtAccess[] {
   const lines = mainWalk(trail.lines);
-  const pin: Position | null = trail.pin ? [trail.pin.lng, trail.pin.lat] : null;
+  const entrances = (trail.entrances ?? [])
+    .map(en => [en.lng, en.lat] as Position)
+    .filter(at => lines.length && (nearestJoin(at, lines, null)?.metres ?? Infinity) <= ENTRANCE_ON_TRAIL_METRES);
   const byStation = new Map<string, MrtAccess>();
   for (const e of exits) {
-    const join = nearestJoin([e.lng, e.lat], lines, trail.pin);
-    if (!join || join.metres > options.maxMetres) continue;
+    const from: Position = [e.lng, e.lat];
+    const path = nearestJoin(from, lines, trail.pin);
+    if (!path) continue;
+    let join = path;
+    let via: MrtAccess['via'] = 'path';
+    for (const at of entrances) {
+      const metres = metresBetween(from, at);
+      if (metres <= path.metres + ENTRANCE_DETOUR_METRES && (via === 'path' || metres < join.metres)) {
+        join = { at, metres };
+        via = 'entrance';
+      }
+    }
+    if (join.metres > options.maxMetres) continue;
     const current = byStation.get(e.station);
     if (current && current.metres <= join.metres) continue;
     byStation.set(e.station, {
@@ -247,7 +248,7 @@ export function mrtAccess(
       join: { lat: Number(join.at[1].toFixed(5)), lng: Number(join.at[0].toFixed(5)) },
       metres: Math.round(join.metres),
       minutes: walkMinutes(join.metres),
-      fromPin: pin ? fromPin(pin, join.at) : null,
+      via,
     });
   }
   return [...byStation.values()]
