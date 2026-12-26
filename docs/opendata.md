@@ -1,7 +1,8 @@
 # Open data pipeline
 
-HikeLah's map lines come from NParks open data on data.gov.sg, and the
-nearby attractions on trail pages from the Singapore Tourism Board's. This page
+HikeLah's map lines, park facilities and heritage trees come from NParks open
+data on data.gov.sg, the MRT exits from LTA's, and the nearby attractions from
+the Singapore Tourism Board's. This page
 explains how that data gets from data.gov.sg into the app, and what to do
 when it changes.
 
@@ -39,7 +40,7 @@ Singapore Tourism Board (attractions) and Land Transport Authority (MRT
 exits). NParks' facilities map has gaps (it shows no toilets along
 MacRitchie), so trail pages list only what it finds and never say "none". Licence: [Singapore Open Data
 Licence](https://data.gov.sg/open-data-licence); the map credit on /explore and
-the attractions credit on trail pages are generated from
+the credits on trail pages are generated from
 `opendata-sources.json`, so their dates are always right.
 
 **How a change is detected:** `GET
@@ -137,9 +138,9 @@ until the table is updated.
 ## What this pipeline doesn't do (yet)
 
 - The 25 trails in the database, their facilities and the photos in
-  `trail-metadata.json` are curated by hand, not open data. Linking each trail
-  to its NParks lines, and moving geometry into the database, are listed in
-  `docs/database.md`. When that happens, the build would produce a migration
+  `trail-metadata.json` are curated by hand, not open data. `lib/trailTracks.ts`
+  links each trail to its NParks lines by park name; moving that geometry into
+  the database is listed in `docs/database.md`. When that happens, the build would produce a migration
   for review here; it would still never write to the live database itself.
 - `park-connector-loops.geojson` is built but not drawn on the map yet.
 - data.gov.sg isn't reachable from Claude's cloud sandbox. To build a new

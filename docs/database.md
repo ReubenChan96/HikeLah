@@ -11,16 +11,10 @@ migrations (`create_trails_table`, `add_trail_detail_fields`). Prisma had no
 record of it.
 
 `prisma/migrations/0_init` is now a baseline that matches the live table
-column for column (checked against the live schema on 25 Dec 2026). It must
-not be run against the live database. Instead, a person runs this once, with
-`DATABASE_URL` pointing at the live database:
-
-```bash
-npx prisma migrate resolve --applied 0_init
-```
-
-That creates Prisma's `_prisma_migrations` table and records the baseline as
-applied. After that, schema changes follow the normal flow:
+column for column (checked against the live schema on 25 Dec 2026). The live
+database has recorded it as applied since that day, so it never needs to run
+there. Schema changes, and changes to trail descriptions, follow the normal
+flow:
 
 1. Change `prisma/schema.prisma`.
 2. `npx prisma migrate dev --create-only --name <change>` against a local or
@@ -30,6 +24,22 @@ applied. After that, schema changes follow the normal flow:
 
 Don't use `prisma db push` on the live database: it changes the schema without
 leaving a migration, which is how the old files drifted.
+
+## Keeping the free database awake
+
+Supabase pauses a free project that nobody uses for a while.
+`.github/workflows/keep-supabase-alive.yml` calls its REST API every Monday and
+Thursday to prevent that. It needs two repository secrets (Settings > Secrets
+and variables > Actions), both found in Supabase under Project Settings > API:
+
+| Secret | Value |
+| --- | --- |
+| `SUPABASE_URL` | The project URL, `https://<project-ref>.supabase.co` |
+| `SUPABASE_ANON_KEY` | The public `anon` key, never the `service_role` key |
+
+Without them a run stops at "Missing secrets". GitHub also switches off
+scheduled workflows in a repository with no activity for 60 days; turn it back
+on in the Actions tab.
 
 ## Planned changes (not done yet)
 

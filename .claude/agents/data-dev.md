@@ -28,11 +28,13 @@ components, deployed on Vercel.
 - Record the source, licence and date of every dataset you import, in the
   file header and in `docs/discovery/data/` (see the `trail-data-scout`
   agent). data.gov.sg data is under the Singapore Open Data Licence and needs
-  the attribution shown on /map.
+  the credit shown on /explore and on trail pages.
 - Keep large geometry off the client where you can: query per trail or per
   map bounds instead of shipping the whole island in one file.
 - Validate external data at the edge (types, ranges, Singapore bounding box)
   and fail loudly in scripts rather than writing bad rows.
+- A new dataset goes through the open data pipeline (`docs/opendata.md`), not a
+  one-off script.
 
 ## Before you hand back
 

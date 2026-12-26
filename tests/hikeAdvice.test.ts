@@ -104,12 +104,24 @@ describe('hikeAdvice', () => {
 
 describe('withClosure', () => {
   it('overrides the weather when the trail is closed', () => {
-    const a = withClosure(hikeAdvice(fine()), 'Closed for repairs until March');
+    const a = withClosure(hikeAdvice(fine()), 'whole', 'Closed for repairs until March');
     expect(a).toEqual({ verdict: 'wait', headline: 'This trail is closed', reasons: ['Closed for repairs until March'] });
+  });
+
+  it('says so even when a closed trail has no reason', () => {
+    expect(withClosure(hikeAdvice(fine()), 'whole', null)).toEqual({ verdict: 'wait', headline: 'This trail is closed', reasons: [] });
+  });
+
+  it('keeps the weather advice and adds a reminder when only part is closed', () => {
+    const a = hikeAdvice(fine());
+    const b = withClosure(a, 'part', 'Forest Walk section closed');
+    expect(b.verdict).toBe(a.verdict);
+    expect(b.headline).toBe(a.headline);
+    expect(b.reasons).toEqual([...a.reasons, 'Part of this trail is closed. Check the closure notice on this page first.']);
   });
 
   it('leaves the advice alone when the trail is open', () => {
     const a = hikeAdvice(fine());
-    expect(withClosure(a, null)).toBe(a);
+    expect(withClosure(a, 'none')).toBe(a);
   });
 });
