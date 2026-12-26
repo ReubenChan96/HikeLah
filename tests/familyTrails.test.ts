@@ -1,0 +1,119 @@
+import { describe, expect, it } from 'vitest';
+import {
+  countTrailFacts,
+  formatDuration,
+  isFamilyFriendly,
+  pickFamilyTrails,
+} from '@/lib/familyTrails';
+import type { TrailMeta } from '@/types/trail';
+import { makeTrail } from './fixtures';
+
+function meta(overrides: Partial<TrailMeta> = {}): TrailMeta {
+  return {
+    imageUrl: '/assets/img/test.jpeg',
+    trailGuideUrl: '',
+    headerSubtext: '',
+    distanceText: '',
+    extraPills: [],
+    ...overrides,
+  };
+}
+
+const easyWalk = {
+  difficulty: 'Easy',
+  casualWalk: true,
+  toilets: true,
+  lengthKm: 2,
+};
+
+describe('isFamilyFriendly', () => {
+  it('accepts an easy, short, open walk with toilets and a photo', () => {
+    expect(isFamilyFriendly(makeTrail(easyWalk), meta())).toBe(true);
+  });
+
+  it.each([
+    ['not easy', { difficulty: 'Moderate' }],
+    ['no toilets', { toilets: false }],
+    ['not a casual walk', { casualWalk: false }],
+    ['too long', { lengthKm: 13 }],
+    ['unknown length', { lengthKm: null }],
+    ['inactive', { isActive: false }],
+    ['has a closure', { closureReason: 'Slope failure' }],
+  ])('rejects a trail that is %s', (_label, overrides) => {
+    expect(isFamilyFriendly(makeTrail({ ...easyWalk, ...overrides }), meta())).toBe(false);
+  });
+
+  it('rejects trails whose metadata says they are partly closed', () => {
+    expect(isFamilyFriendly(makeTrail(easyWalk), meta({ headerSubtext: 'Partially Closed' }))).toBe(false);
+  });
+
+  it('rejects trails without a real photo', () => {
+    expect(isFamilyFriendly(makeTrail(easyWalk), meta({ imageUrl: '/assets/img/placeholder.jpeg' }))).toBe(false);
+    expect(isFamilyFriendly(makeTrail(easyWalk), undefined)).toBe(false);
+  });
+});
+
+describe('formatDuration', () => {
+  it.each([
+    [1.5, '1h 30min'],
+    [0.5, '30min'],
+    [2, '2h'],
+    [2.17, '2h 10min'],
+  ])('formats %s hours as %s', (hours, expected) => {
+    expect(formatDuration(hours)).toBe(expected);
+  });
+
+  it('returns null when there is no estimate', () => {
+    expect(formatDuration(null)).toBeNull();
+    expect(formatDuration(0)).toBeNull();
+  });
+});
+
+describe('pickFamilyTrails', () => {
+  const trails = [
+    makeTrail({ ...easyWalk, id: 1, name: 'Long shaded', lengthKm: 6, shelters: true }),
+    makeTrail({ ...easyWalk, id: 2, name: 'Short open', lengthKm: 1, shelters: false }),
+    makeTrail({ ...easyWalk, id: 3, name: 'Short shaded', lengthKm: 2, shelters: true, nearestMRT: 'Bukit Gombak MRT' }),
+    makeTrail({ id: 4, name: 'Hard', difficulty: 'Hard', lengthKm: 20 }),
+  ];
+  const metaByName = Object.fromEntries(trails.map(t => [t.name, meta({ imageUrl: `/img/${t.id}.jpeg` })]));
+
+  it('puts sheltered trails first, then shorter ones', () => {
+    expect(pickFamilyTrails(trails, metaByName).map(t => t.id)).toEqual([3, 1, 2]);
+  });
+
+  it('respects the limit', () => {
+    expect(pickFamilyTrails(trails, metaByName, 1)).toHaveLength(1);
+  });
+
+  it('carries the fields the card shows', () => {
+    const [first] = pickFamilyTrails(trails, metaByName);
+    expect(first).toMatchObject({
+      name: 'Short shaded',
+      imageUrl: '/img/3.jpeg',
+      nearestMRT: 'Bukit Gombak MRT',
+      toilets: true,
+      shelters: true,
+      stepFree: false,
+    });
+  });
+});
+
+describe('countTrailFacts', () => {
+  it('counts what parents ask about', () => {
+    const facts = countTrailFacts([
+      makeTrail({ difficulty: 'Easy', toilets: true, wheelchairAccess: true, nearestMRT: 'Punggol MRT' }),
+      makeTrail({ difficulty: 'easy', dogFriendly: true, nearestMRT: '  ' }),
+      makeTrail({ difficulty: 'Hard', toilets: true, closureReason: 'Works' }),
+    ]);
+    expect(facts).toEqual({
+      total: 3,
+      easy: 2,
+      withToilets: 2,
+      stepFree: 1,
+      dogFriendly: 1,
+      withMRT: 1,
+      withClosures: 1,
+    });
+  });
+});
