@@ -124,7 +124,16 @@ export async function getWeatherReport(
     readings,
     today,
     general: day?.general ?? null,
-    updatedAt: (nowcastOk ? twoHour?.updatedAt : null) ?? day?.updatedAt ?? null,
+    // The newest thing on the card: usually the station readings, minutes old.
+    updatedAt:
+      Object.values(readings)
+        .map(r => r.timestamp)
+        .filter((t): t is string => t !== null)
+        .sort()
+        .at(-1) ??
+      (nowcastOk ? twoHour?.updatedAt : null) ??
+      day?.updatedAt ??
+      null,
     missing,
   };
 }

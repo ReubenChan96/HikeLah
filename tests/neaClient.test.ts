@@ -33,6 +33,7 @@ describe('getWeatherReport', () => {
     // The morning period has ended; only the afternoon is left.
     expect(r.today.map(p => p.text)).toEqual(['Partly Cloudy (Day)']);
     expect(r.advice.verdict).toBe('go');
+    expect(r.updatedAt).toBe('2026-12-26T14:00:00+08:00');
   });
 
   it('still answers when some APIs fail or rate-limit', async () => {

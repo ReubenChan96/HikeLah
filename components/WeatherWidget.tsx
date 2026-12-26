@@ -70,7 +70,9 @@ export default function WeatherWidget({ lat, lng, regionKey, closedReason }: Wea
 
   const advice = withClosure(report.advice, closedReason);
   const { temperature, humidity, rainfall, windSpeed } = report.readings;
-  const nearest = temperature ?? rainfall ?? humidity ?? windSpeed;
+  const shown = [temperature, humidity, rainfall, windSpeed].filter(r => r !== undefined);
+  const stations = new Set(shown.map(r => r.station));
+  const nearest = shown[0];
 
   return (
     <div className="space-y-3">
@@ -89,7 +91,9 @@ export default function WeatherWidget({ lat, lng, regionKey, closedReason }: Wea
       {nearest && (
         <div>
           <p className="text-xs text-gray-500 mb-1.5">
-            Now at {nearest.station} weather station, {nearest.distanceKm.toFixed(1)} km away
+            {stations.size === 1
+              ? `Now at ${nearest.station} weather station, ${nearest.distanceKm.toFixed(1)} km away`
+              : `Now at the nearest NEA weather stations, up to ${Math.max(...shown.map(r => r.distanceKm)).toFixed(1)} km away`}
           </p>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {temperature && <Reading label="Temp" value={`${temperature.value.toFixed(1)}°C`} />}
