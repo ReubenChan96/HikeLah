@@ -35,12 +35,15 @@ a pull request when NParks data changes (docs/opendata.md).
 
 ```
 app/                        → Next.js App Router pages (server components by default)
-  layout.tsx                → Root layout: Navbar, Footer, GA4, Google Fonts
+  layout.tsx                → Root layout: Navbar, Footer, GA4, fonts (app/fonts.ts, self-hosted)
   page.tsx                  → Home page: family hero, featured trails and facts from the DB (lib/familyTrails.ts)
   explore/page.tsx          → Explore: trail list and map in one view (ExploreView); ?trail=ID&f=filters
   trails/[id]/page.tsx      → Trail detail: hero, stats, map, weather widget
   map/page.tsx              → Redirects to /explore (the old map page)
   about-me/page.tsx
+  not-found.tsx / error.tsx → 404 and "something went wrong" pages (components/states/StatePage.tsx); error.tsx reports to PostHog
+  global-error.tsx          → Last resort when the root layout fails (inline styles only)
+  explore/loading.tsx, trails/[id]/loading.tsx → Skeletons while the database answers
   sitemap.ts / robots.ts    → /sitemap.xml (pages + open trails, hourly) and /robots.txt
   useful-links/page.tsx    → Useful links: grouped, checked links (lib/usefulLinks.ts) + a guide for every trail
   api/

@@ -1,10 +1,8 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Baloo_2 } from 'next/font/google';
 import { openDataCredit } from '@/lib/openDataSources';
 
-const display = Baloo_2({ subsets: ['latin'], weight: ['600', '700', '800'], variable: '--font-display' });
 
 export const metadata: Metadata = {
   title: { absolute: 'About Hikelah! and Reuben' },
@@ -35,7 +33,7 @@ const button =
 
 export default function AboutMePage() {
   return (
-    <div className={`${display.variable} text-ink`}>
+    <div className="text-ink">
       {/* Hero */}
       <section className="px-3 sm:px-4 pt-2">
         <div className="container mx-auto rounded-[2rem] bg-brand-deep text-brand-bg overflow-hidden">

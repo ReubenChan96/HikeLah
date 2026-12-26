@@ -1,10 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Baloo_2 } from 'next/font/google';
 import { LINK_GROUPS, linkSource, trailGuides, type UsefulLink } from '@/lib/usefulLinks';
 import { trailMetadata } from '@/lib/trailMetadata';
 
-const display = Baloo_2({ subsets: ['latin'], weight: ['600', '700', '800'], variable: '--font-display' });
 
 export const metadata: Metadata = {
   title: 'Useful links',
@@ -68,7 +66,7 @@ export default function UsefulLinksPage() {
   const linkCount = LINK_GROUPS.reduce((n, g) => n + g.links.length, 0);
 
   return (
-    <div className={`${display.variable} pb-12 text-ink`}>
+    <div className="pb-12 text-ink">
       {/* Hero */}
       <section className="px-3 pt-2 sm:px-4">
         <div className="container relative mx-auto overflow-hidden rounded-[2rem] bg-brand-deep px-6 py-10 text-brand-bg sm:px-10 md:py-14">
