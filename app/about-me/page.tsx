@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { openDataCredit } from '@/lib/openDataSources';
+import CountingChoice from '@/components/CountingChoice';
 
 
 export const metadata: Metadata = {
@@ -136,6 +137,33 @@ export default function AboutMePage() {
           </Link>{' '}
           before you go.
         </p>
+      </section>
+
+      {/* Measuring: keep this true to lib/analytics.ts */}
+      <section id="measuring" className="container mx-auto px-4 pt-12" aria-labelledby="measuring-heading">
+        <h2 id="measuring-heading" className="font-display text-4xl font-bold text-brand-deep">
+          What Hikelah measures
+        </h2>
+        <div className="mt-4 max-w-2xl space-y-4 leading-relaxed text-ink/85">
+          <p>
+            I count visits and taps to see which trails help people and what to fix. That covers the pages you open,
+            the trails and filters you pick, when you tap for directions or send a trail to someone, and any errors you
+            run into.
+          </p>
+          <p>
+            Your browser keeps a random ID, so a second visit isn&apos;t counted as a new person. I don&apos;t know
+            your name, and I don&apos;t record your screen.
+          </p>
+          <p>
+            If you tap Near me, your location is used to sort the trails and show you on the map. It isn&apos;t saved or
+            sent with these counts.
+          </p>
+          <p>
+            The counts go to PostHog, an analytics service in the United States. Like any site you visit, it sees your
+            internet address, which gives a rough idea of the city you&apos;re in.
+          </p>
+          <CountingChoice />
+        </div>
       </section>
 
       {/* Links */}
