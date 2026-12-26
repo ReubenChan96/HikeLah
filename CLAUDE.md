@@ -21,6 +21,7 @@ npm test                   # Vitest unit tests (tests/)
 npm run build              # Production build
 npm run data:check         # Has data.gov.sg published a new version of a dataset we use?
 npm run data:build         # Rebuild public/data/ map files from data.gov.sg (see docs/opendata.md)
+npm run closures:check     # Are the closure notices still right at the source? (docs/closures.md)
 npm start                  # Serve production build locally
 npx prisma studio          # Open Prisma DB GUI in browser (it edits whatever DATABASE_URL points at)
 ```
@@ -33,6 +34,8 @@ CI (`.github/workflows/ci.yml`) runs lint, typecheck, tests and build on every p
 OWASP ZAP scan of the live site (docs/security.md).
 `.github/workflows/opendata-refresh.yml` checks data.gov.sg every Monday and opens
 a pull request when NParks data changes (docs/opendata.md).
+`.github/workflows/closure-check.yml` reads the pages behind `lib/closures.ts` every Monday and
+keeps one issue of notices to look at; it never edits a notice (docs/closures.md).
 `.github/workflows/db-backup.yml` backs up the database every Monday and test-restores it
 (docs/database.md#backups). `.github/dependabot.yml` opens weekly dependency update PRs.
 
@@ -110,6 +113,8 @@ lib/
 scripts/
   opendata.mjs              → check / build commands for the open data pipeline
   opendata/                 → dataset list, data.gov.sg client, pure transforms (tested)
+  closures.mjs              → weekly closure check: read the pages, compare, keep one GitHub issue
+  closures/                 → pure comparison (check.mjs), page reader, issue sync (tested)
 tests/                      → Vitest unit tests for lib/ (fixtures in tests/fixtures.ts)
 docs/
   database.md               → Migrations, planned schema changes, RLS note

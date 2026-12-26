@@ -1,0 +1,63 @@
+name: Closure check
+
+# Every Monday, reads the official pages behind lib/closures.ts and keeps one
+# GitHub issue listing the notices a person should look at: ending soon, ended,
+# changed at the source, or unreadable. It never edits a notice (docs/closures.md).
+
+on:
+  schedule:
+    - cron: '30 1 * * 1' # Mondays 09:30 Singapore time
+  workflow_dispatch:
+  # Someone just updated the notices, so clear what they dealt with.
+  push:
+    branches: [main]
+    paths: [lib/closures.ts]
+  # A trial run on pull requests that change the check: reads the pages, writes no issue.
+  pull_request:
+    paths:
+      - .github/workflows/closure-check.yml
+      - scripts/closures.mjs
+      - scripts/closures/**
+
+permissions:
+  contents: read
+
+concurrency:
+  group: closure-check-${{ github.event_name == 'pull_request' && github.ref || 'issue' }}
+  cancel-in-progress: false
+
+jobs:
+  trial:
+    name: Trial run (no issue)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: npm run closures:check
+
+  check:
+    name: Check the closure notices
+    # Only main may touch the issue, even when someone runs this by hand from a branch.
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      # Plain Node, no npm install: nothing third-party runs next to the token.
+      - run: npm run closures:check -- --issue
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
