@@ -16,7 +16,7 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 function closure(overrides: Partial<Closure> = {}): Closure {
   return {
-    trail: 'Test Trail',
+    trails: ['Test Trail'],
     kind: 'closed',
     what: 'A path is closed.',
     from: '2027-01-04',
@@ -53,7 +53,7 @@ describe('currentClosures', () => {
   const list = [
     closure({ kind: 'works', what: 'Works' }),
     closure({ what: 'Closed path' }),
-    closure({ trail: 'Other Trail' }),
+    closure({ trails: ['Other Trail'] }),
   ];
   const during = new Date('2027-02-01T04:00:00Z');
 
@@ -122,8 +122,9 @@ describe('the closures list', () => {
     for (const [name, meta] of Object.entries(trailMetadata)) expect(meta.headerSubtext, name).not.toMatch(/clos/i);
   });
 
-  it.each(CLOSURES.map(c => [c.trail, c.what, c] as const))('%s: %s is well formed', (_trail, _what, c) => {
-    expect(names.has(c.trail)).toBe(true);
+  it.each(CLOSURES.map(c => [c.trails[0], c.what, c] as const))('%s: %s is well formed', (_trail, _what, c) => {
+    expect(c.trails.length).toBeGreaterThan(0);
+    for (const trail of c.trails) expect(names.has(trail), trail).toBe(true);
     expect(c.checkedOn).toMatch(DAY);
     if (c.from) expect(c.from).toMatch(DAY);
     if (c.until) expect(c.until).toMatch(DAY);

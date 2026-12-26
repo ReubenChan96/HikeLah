@@ -25,6 +25,13 @@ describe('trailJsonLd', () => {
     expect(json.disambiguatingDescription).toBe('10 km, Intermediate level');
   });
 
+  it('lists only the facilities that are there, never a "no" we have not checked', () => {
+    const names = (json: ReturnType<typeof trailJsonLd>) =>
+      (json.amenityFeature as { name: string; value: boolean }[] | undefined)?.map(a => [a.name, a.value]);
+    expect(names(trailJsonLd(trail, null, null))).toEqual([['Toilets', true], ['Shelters', true]]);
+    expect(names(trailJsonLd({ ...trail, toilets: false, shelters: false }, null, null))).toBeUndefined();
+  });
+
   it('leaves out what we do not know', () => {
     const json = trailJsonLd({ ...trail, description: null, lengthKm: null, difficulty: null }, null, null);
     expect(json).not.toHaveProperty('geo');
