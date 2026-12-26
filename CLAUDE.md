@@ -28,6 +28,8 @@ Database migrations: read `docs/database.md`. Never run `prisma db push`,
 `migrate deploy` or `migrate resolve` against the live database; a person does that.
 
 CI (`.github/workflows/ci.yml`) runs lint, typecheck, tests and build on every pull request.
+`.github/workflows/security.yml` runs npm audit and CodeQL on every pull request and a weekly
+OWASP ZAP scan of the live site (docs/security.md).
 `.github/workflows/opendata-refresh.yml` checks data.gov.sg every Monday and opens
 a pull request when NParks data changes (docs/opendata.md).
 
