@@ -283,7 +283,6 @@ export const ROUTES: RouteDefinition[] = [
     shape: 'one-way',
     stops: [
       { name: 'Punggol Point', at: [103.9117, 1.4212] },
-      { at: [103.91364, 1.4038] },
       { name: 'Nature Walk end', at: [103.92565, 1.40052] },
     ],
   },
@@ -436,10 +435,10 @@ export const ROUTES: RouteDefinition[] = [
     name: 'Jurong Lake Gardens to Coney Island',
     shape: 'one-way',
     network: 'connectors',
-    // Checkpoints in order from the official trail guide (Dec 2024). Two
-    // short stretches aren't in any open dataset: the path from Adam Park
-    // Connector up to Lornie, and the crossing from MacRitchie to the Upper
-    // Thomson Park Connector. They show as suggested links.
+    // Checkpoints in order from the official trail guide (Dec 2024). Three
+    // stretches aren't in any open dataset: the path from Adam Park
+    // Connector up to Lornie, Upper Thomson Road, and the crossing to Coney
+    // Island. They show as suggested links.
     stops: [
       { name: 'Jurong Lake Gardens', at: [103.72632, 1.33685] },
       { name: 'Bukit Batok Nature Park', at: [103.7645, 1.35] },
@@ -447,14 +446,19 @@ export const ROUTES: RouteDefinition[] = [
       { name: 'Adam Road', at: [103.8139, 1.3247] },
       { at: [103.8176, 1.33144] },
       { at: [103.81825, 1.33552], link: 'suggested' },
-      { name: 'MacRitchie Reservoir Park', at: [103.8238, 1.35992] },
+      // The guide walks along Upper Thomson Road from the end of the Lornie
+      // connector; that stretch isn't mapped, and the forest trails that are
+      // would send people the wrong way.
+      { at: [103.8305, 1.3408] },
       { at: [103.82803, 1.36155], link: 'suggested' },
       { name: 'Bishan-Ang Mo Kio Park', at: [103.83188, 1.36736] },
       { name: 'Ang Mo Kio Town Garden West', at: [103.8424, 1.37453] },
       { name: 'Luxus Hills Park', at: [103.87503, 1.37953] },
       { name: 'Sengkang Floating Wetland', at: [103.886, 1.399] },
       { name: 'Punggol Waterway Park', at: [103.906, 1.4095] },
-      { name: 'Coney Island Park (west entrance)', at: [103.915, 1.411] },
+      // The crossing from the waterway to the Coney Island bridge isn't
+      // mapped; the mapped paths loop 3 km round the waterway instead.
+      { name: 'Coney Island Park (west entrance)', at: [103.915, 1.411], link: 'suggested' },
     ],
     reference: { km: 36, source: 'NParks, Coast-to-Coast Trail guide (Dec 2024, read 27 Dec 2026)' },
   },
