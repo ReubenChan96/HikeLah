@@ -44,6 +44,5 @@ export interface TrailMeta {
   imageCredit?: PhotoCredit;
   trailGuideUrl: string;
   headerSubtext: string;
-  distanceText: string;
   extraPills: string[];
 }

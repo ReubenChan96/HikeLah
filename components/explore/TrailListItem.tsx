@@ -1,6 +1,7 @@
 import type { ExploreTrail } from '@/lib/explore';
 import TrailPhoto from './TrailPhoto';
-import { difficultyBadge } from './difficulty';
+import { LEVELS } from '@/lib/levels';
+import { LEVEL_STYLES } from '@/components/levelStyles';
 
 export default function TrailListItem({
   trail,
@@ -24,9 +25,9 @@ export default function TrailListItem({
         <span className="min-w-0 flex-1">
           <span className="block truncate font-semibold text-ink">{trail.name}</span>
           <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-gray-600">
-            {trail.difficulty && (
-              <span className={`rounded px-1.5 py-0.5 text-xs font-semibold ${difficultyBadge(trail.difficulty)}`}>
-                {trail.difficulty}
+            {trail.level && (
+              <span className={`rounded px-1.5 py-0.5 text-xs font-semibold ${LEVEL_STYLES[trail.level].badge}`}>
+                {LEVELS[trail.level].label}
               </span>
             )}
             {facts && <span>{facts}</span>}

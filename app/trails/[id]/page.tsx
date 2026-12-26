@@ -13,6 +13,9 @@ import { primaryRegion } from '@/lib/regions';
 import TrailMap from '@/components/TrailMap';
 import NavigateButtons from '@/components/NavigateButtons';
 import { trailImage } from '@/lib/buildTrailData';
+import { formatDuration } from '@/lib/familyTrails';
+import { LEVELS, levelOf } from '@/lib/levels';
+import { LEVEL_STYLES } from '@/components/levelStyles';
 import { trailNavigation, trailPin } from '@/lib/trailNavigation';
 import WeatherWidget from '@/components/WeatherWidget';
 import NearbyAttractions from '@/components/NearbyAttractions';
@@ -57,23 +60,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-const DIFFICULTY_CLASSES: Record<string, string> = {
-  easy:     'text-[#2E7D32] bg-[#2E7D32]',
-  moderate: 'text-[#E65100] bg-[#E65100]',
-  hard:     'text-[#C62828] bg-[#C62828]',
-};
-
-const DIFFICULTY_ICONS: Record<string, string> = {
-  easy:     'fas fa-walking',
-  moderate: 'fas fa-chart-line',
-  hard:     'fas fa-mountain',
-};
-
-function difficultyColour(d: string | null): string {
-  if (!d) return 'text-gray-500 bg-gray-500';
-  return DIFFICULTY_CLASSES[d.toLowerCase()] ?? 'text-gray-500 bg-gray-500';
-}
-
 export default async function TrailPage({ params }: Props) {
   const { id } = await params;
   const numId = parseInt(id);
@@ -95,10 +81,7 @@ export default async function TrailPage({ params }: Props) {
 
   const apiKey = process.env.GOOGLE_MAPS_API_KEY ?? '';
 
-  // Parse distanceText: "2.5km | Est. 1h 00min"
-  const [distPart, durPart] = (meta.distanceText ?? '').split('|').map(s => s.trim());
-
-  const difficultyKey = trail.difficulty?.toLowerCase() ?? '';
+  const level = levelOf(trail.difficulty);
 
   const closures = currentClosures(trail.name);
   const sectionClosed = Boolean(trail.closureReason) || closures.some(c => c.kind === 'closed');
@@ -146,14 +129,10 @@ export default async function TrailPage({ params }: Props) {
             </span>
           ) : null}
           <h1 className="text-white text-3xl md:text-5xl font-extrabold drop-shadow-lg">{trail.name}</h1>
-          {trail.difficulty && (
-            <span
-              className={`inline-block self-start px-3 py-1 rounded-full text-xs font-bold text-white ${difficultyColour(trail.difficulty).split(' ')[1]}`}
-            >
-              {DIFFICULTY_ICONS[difficultyKey] && (
-                <i className={`${DIFFICULTY_ICONS[difficultyKey]} mr-1`} aria-hidden="true" />
-              )}
-              {trail.difficulty}
+          {level && (
+            <span className={`inline-block self-start px-3 py-1 rounded-full text-xs font-bold text-white ${LEVEL_STYLES[level].solid}`}>
+              <i className={`fas ${LEVEL_STYLES[level].icon} mr-1`} aria-hidden="true" />
+              {LEVELS[level].label}
             </span>
           )}
         </div>
@@ -173,9 +152,9 @@ export default async function TrailPage({ params }: Props) {
       <div className="container mx-auto px-4 mb-6">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {[
-            { icon: 'fas fa-route',       label: 'Distance',     value: distPart || (trail.lengthKm ? `${trail.lengthKm} km` : '—') },
-            { icon: 'fas fa-clock',       label: 'Est. Duration', value: durPart || (trail.estimatedHours ? `${trail.estimatedHours}h` : '—') },
-            { icon: 'fas fa-mountain',    label: 'Difficulty',    value: trail.difficulty ?? '—', extraClass: difficultyColour(trail.difficulty).split(' ')[0] },
+            { icon: 'fas fa-route',       label: 'Distance',     value: trail.lengthKm ? `${trail.lengthKm} km` : '—' },
+            { icon: 'fas fa-clock',       label: 'Est. Duration', value: formatDuration(trail.estimatedHours) ?? '—' },
+            { icon: 'fas fa-mountain',    label: 'Level',         value: level ? LEVELS[level].label : '—', extraClass: level ? LEVEL_STYLES[level].text : '' },
             { icon: 'fas fa-shoe-prints', label: 'Terrain',       value: trail.terrainType ?? '—' },
           ].map(s => (
             <div key={s.label} className="bg-white border border-gray-200 rounded-xl p-4 text-center">
@@ -185,6 +164,11 @@ export default async function TrailPage({ params }: Props) {
             </div>
           ))}
         </div>
+        {level && (
+          <p className="mt-3 text-sm text-gray-600">
+            <strong className={LEVEL_STYLES[level].text}>{LEVELS[level].label}:</strong> {LEVELS[level].means}
+          </p>
+        )}
       </div>
 
       {/* Getting there: hands off to Google Maps on the phone */}

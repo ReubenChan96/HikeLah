@@ -13,26 +13,25 @@ function meta(overrides: Partial<TrailMeta> = {}): TrailMeta {
     imageUrl: '/assets/img/test.jpeg',
     trailGuideUrl: '',
     headerSubtext: '',
-    distanceText: '',
     extraPills: [],
     ...overrides,
   };
 }
 
 const easyWalk = {
-  difficulty: 'Easy',
+  difficulty: 'Basic',
   casualWalk: true,
   toilets: true,
   lengthKm: 2,
 };
 
 describe('isFamilyFriendly', () => {
-  it('accepts an easy, short, open walk with toilets and a photo', () => {
+  it('accepts a basic, short, open walk with toilets and a photo', () => {
     expect(isFamilyFriendly(makeTrail(easyWalk), meta())).toBe(true);
   });
 
   it.each([
-    ['not easy', { difficulty: 'Moderate' }],
+    ['not basic', { difficulty: 'Intermediate' }],
     ['no toilets', { toilets: false }],
     ['not a casual walk', { casualWalk: false }],
     ['too long', { lengthKm: 13 }],
@@ -67,6 +66,8 @@ describe('formatDuration', () => {
     [0.5, '30min'],
     [2, '2h'],
     [2.17, '2h 10min'],
+    [12, '12h'],
+    [50, 'Several days'],
   ])('formats %s hours as %s', (hours, expected) => {
     expect(formatDuration(hours)).toBe(expected);
   });
@@ -82,7 +83,7 @@ describe('pickFamilyTrails', () => {
     makeTrail({ ...easyWalk, id: 1, name: 'Long shaded', lengthKm: 6, shelters: true }),
     makeTrail({ ...easyWalk, id: 2, name: 'Short open', lengthKm: 1, shelters: false }),
     makeTrail({ ...easyWalk, id: 3, name: 'Short shaded', lengthKm: 2, shelters: true, nearestMRT: 'Bukit Gombak MRT' }),
-    makeTrail({ id: 4, name: 'Hard', difficulty: 'Hard', lengthKm: 20 }),
+    makeTrail({ id: 4, name: 'All day', difficulty: 'Advanced', lengthKm: 20 }),
   ];
   const metaByName = Object.fromEntries(trails.map(t => [t.name, meta({ imageUrl: `/img/${t.id}.jpeg` })]));
 
@@ -110,13 +111,12 @@ describe('pickFamilyTrails', () => {
 describe('countTrailFacts', () => {
   it('counts what parents ask about', () => {
     const facts = countTrailFacts([
-      makeTrail({ difficulty: 'Easy', toilets: true, wheelchairAccess: true, nearestMRT: 'Punggol MRT' }),
-      makeTrail({ difficulty: 'easy', dogFriendly: true, nearestMRT: '  ' }),
-      makeTrail({ difficulty: 'Hard', toilets: true, closureReason: 'Works' }),
+      makeTrail({ toilets: true, wheelchairAccess: true, nearestMRT: 'Punggol MRT' }),
+      makeTrail({ dogFriendly: true, nearestMRT: '  ' }),
+      makeTrail({ toilets: true, closureReason: 'Works' }),
     ], new Date('2026-12-26T04:00:00Z'));
     expect(facts).toEqual({
       total: 3,
-      easy: 2,
       withToilets: 2,
       stepFree: 1,
       dogFriendly: 1,

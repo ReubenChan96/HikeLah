@@ -28,9 +28,9 @@ describe('filterTrails', () => {
     expect(ids(filterTrails(trails, ['region-north', 'region-east', 'trail-walk']))).toEqual([2, 3]);
   });
 
-  it('filters by difficulty as its own group', () => {
-    const withDifficulty = [makeCard(1, 'region-north difficulty-easy'), makeCard(2, 'region-north difficulty-hard')];
-    expect(ids(filterTrails(withDifficulty, ['difficulty-easy', 'region-north']))).toEqual([1]);
+  it('filters by level as its own group', () => {
+    const withLevel = [makeCard(1, 'region-north level-basic'), makeCard(2, 'region-north level-advanced')];
+    expect(ids(filterTrails(withLevel, ['level-basic', 'region-north']))).toEqual([1]);
   });
 
   it('returns nothing when no trail matches every group', () => {
@@ -50,9 +50,13 @@ describe('filterLabel', () => {
 
 describe('knownFilters', () => {
   it('drops unknown values and duplicates from a shared link', () => {
-    expect(knownFilters(['region-north', 'nonsense', 'region-north', 'difficulty-easy'])).toEqual([
+    expect(knownFilters(['region-north', 'nonsense', 'region-north', 'level-basic'])).toEqual([
       'region-north',
-      'difficulty-easy',
+      'level-basic',
     ]);
+  });
+
+  it('opens links shared before the levels were renamed', () => {
+    expect(knownFilters(['difficulty-easy', 'level-basic', 'difficulty-hard'])).toEqual(['level-basic', 'level-advanced']);
   });
 });

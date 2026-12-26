@@ -2,7 +2,8 @@ import Link from 'next/link';
 import type { ExploreTrail } from '@/lib/explore';
 import NavigateButtons from '@/components/NavigateButtons';
 import TrailPhoto from './TrailPhoto';
-import { difficultyBadge } from './difficulty';
+import { LEVELS } from '@/lib/levels';
+import { LEVEL_STYLES } from '@/components/levelStyles';
 import type { RouteSummary } from '@/lib/buildRoutes';
 
 const SHAPE: Record<RouteSummary['shape'], string> = {
@@ -35,9 +36,9 @@ export default function TrailPreview({
       )}
 
       <div className="flex flex-wrap items-center gap-2">
-        {trail.difficulty && (
-          <span className={`rounded px-2 py-0.5 text-xs font-semibold ${difficultyBadge(trail.difficulty)}`}>
-            {trail.difficulty}
+        {trail.level && (
+          <span className={`rounded px-2 py-0.5 text-xs font-semibold ${LEVEL_STYLES[trail.level].badge}`}>
+            {LEVELS[trail.level].label}
           </span>
         )}
         {trail.note && (

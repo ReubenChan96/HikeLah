@@ -1,4 +1,5 @@
 import type { Trail } from '@/types/trail';
+import { LEVELS, levelOf } from '@/lib/levels';
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL, absoluteUrl } from '@/lib/site';
 
 // schema.org JSON-LD, so search engines and AI answer engines can read what a
@@ -48,9 +49,10 @@ export function trailJsonLd(
   if (trail.description) json.description = trail.description;
   if (image) json.image = absoluteUrl(image);
   if (point) json.geo = { '@type': 'GeoCoordinates', latitude: point.lat, longitude: point.lng };
+  const level = levelOf(trail.difficulty);
   const facts = [
     trail.lengthKm ? `${trail.lengthKm} km` : null,
-    trail.difficulty ? `${trail.difficulty} difficulty` : null,
+    level ? `${LEVELS[level].label} level` : null,
   ].filter(Boolean);
   if (facts.length) json.disambiguatingDescription = facts.join(', ');
   return json;

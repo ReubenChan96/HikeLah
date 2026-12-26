@@ -67,6 +67,7 @@ lib/
   prisma.ts                 → Singleton PrismaClient (globalForPrisma pattern)
   buildTrailData.ts         → Derives CSS filter classes and pill labels from DB fields
   regions.ts                → The only place that reads the five region columns
+  levels.ts                 → Basic / Intermediate / Advanced: the only place that reads the difficulty column (docs/levels.md)
   filters.ts                → Explore filter groups; OR within a group, AND across groups
   explore.ts                → Builds ExploreTrail (what the list and map need) from a Trail + metadata
   trailNavigation.ts        → Google Maps URLs: start place per trail, curated routes, pin placement
@@ -93,6 +94,7 @@ scripts/
 tests/                      → Vitest unit tests for lib/ (fixtures in tests/fixtures.ts)
 docs/
   database.md               → Migrations, planned schema changes, RLS note
+  levels.md                 → What makes a trail Basic, Intermediate or Advanced
   photos.md                 → Where trail photos come from, licences, how to add one
   discovery/                → Research, competitor and data findings (discovery agents write here)
 types/
@@ -103,7 +105,7 @@ public/
     park-connector-loops.geojson  → PCN loop routes (built by scripts/opendata.mjs; not shown in the UI yet)
     attractions.geojson           → STB tourist attractions, cleaned (built by scripts/opendata.mjs; scripts/opendata/attractionFixes.mjs)
     opendata-sources.json         → Which data.gov.sg versions the files were built from; feeds the map credit
-    trail-metadata.json           → Display-only fields (images, links, pills) keyed by trail name
+    trail-metadata.json           → Display-only fields (images, links, pills; distance and time live in the database) keyed by trail name
 prisma/
   schema.prisma             → Trail model
   migrations/0_init         → Baseline matching the live table (see docs/database.md)
