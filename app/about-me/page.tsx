@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 const sources = [
   {
     name: 'Paths and closures',
-    what: 'Trail paths and park connector loops come from NParks, through data.gov.sg. I check closures by hand against the notices on its website.',
+    what: 'Trail paths and park connector loops come from NParks, through data.gov.sg. Closures are checked by hand against the notices on its website.',
   },
   {
     name: 'MRT exits',
