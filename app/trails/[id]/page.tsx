@@ -9,6 +9,7 @@ import { closureLevel, currentClosures } from '@/lib/closures';
 import TrailClosures from '@/components/TrailClosures';
 import PhotoCredit from '@/components/PhotoCredit';
 
+import { trailAmenities } from '@/lib/facilities';
 import { primaryRegion } from '@/lib/regions';
 import TrailMap from '@/components/TrailMap';
 import NavigateButtons from '@/components/NavigateButtons';
@@ -81,6 +82,7 @@ export default async function TrailPage({ params }: Props) {
   const [nearby, mrt, along] = await Promise.all([
     attractionsNearTrail(trail.name, mapPoint), mrtNearTrail(trail.name, mapPoint), placesAlongTrail(trail.name),
   ]);
+  const amenities = trailAmenities(trail, along?.counts ?? null);
   const regionKey = primaryRegion(trail);
 
   const apiKey = process.env.GOOGLE_MAPS_API_KEY ?? '';
@@ -271,28 +273,21 @@ export default async function TrailPage({ params }: Props) {
             {/* Facilities */}
             <section className="bg-white border border-gray-200 rounded-xl p-6">
               <h2 className="text-xl font-bold text-brand-dark border-b-2 border-brand-pale pb-2 mb-4">Facilities &amp; Accessibility</h2>
-              <div className="flex flex-wrap gap-2">
-                {[
-                  { ok: trail.toilets,          icon: 'fas fa-restroom',   label: 'Toilets' },
-                  { ok: trail.shelters,          icon: 'fas fa-umbrella',   label: 'Shelters' },
-                  { ok: trail.dogFriendly,       icon: 'fas fa-dog',        label: 'Dog-friendly' },
-                  { ok: trail.wheelchairAccess,  icon: 'fas fa-wheelchair', label: 'Wheelchair' },
-                ].map(f => (
-                  <span
-                    key={f.label}
-                    className={`px-3 py-1.5 rounded-full text-sm border ${
-                      f.ok
-                        ? 'bg-brand-pale text-[#2E7D32] border-[#c3e08c]'
-                        : 'bg-gray-50 text-gray-500 border-gray-200 line-through'
-                    }`}
-                  >
-                    <i className={`${f.icon} mr-1`} aria-hidden="true" />
-                    {f.label}{' '}
-                    <span aria-hidden="true">{f.ok ? '✓' : '✗'}</span>
-                    <span className="sr-only">{f.ok ? '(available)' : '(not available)'}</span>
-                  </span>
-                ))}
-              </div>
+              {amenities.available.length > 0 && (
+                <ul className="flex flex-wrap gap-2">
+                  {amenities.available.map(f => (
+                    <li key={f.column} className="px-3 py-1.5 rounded-full text-sm border bg-brand-pale text-[#2E7D32] border-[#c3e08c]">
+                      <i className={`${f.icon} mr-1`} aria-hidden="true" />
+                      {f.label} <span aria-hidden="true">✓</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {amenities.unrecorded.length > 0 && (
+                <p className="mt-3 text-sm text-gray-600">
+                  Not recorded yet: {amenities.unrecorded.map(f => f.label.toLowerCase()).join(', ')}. Check before you go.
+                </p>
+              )}
               <NParksFacilities counts={along?.counts ?? null} updated={datasetUpdatedMonth('facilities')} />
             </section>
 

@@ -33,6 +33,8 @@ CI (`.github/workflows/ci.yml`) runs lint, typecheck, tests and build on every p
 OWASP ZAP scan of the live site (docs/security.md).
 `.github/workflows/opendata-refresh.yml` checks data.gov.sg every Monday and opens
 a pull request when NParks data changes (docs/opendata.md).
+`.github/workflows/db-backup.yml` backs up the database every Monday and test-restores it
+(docs/database.md#backups). `.github/dependabot.yml` opens weekly dependency update PRs.
 
 ## Architecture
 
@@ -75,6 +77,7 @@ components/                 → React components ('use client' where interactivi
 lib/
   prisma.ts                 → Singleton PrismaClient (globalForPrisma pattern)
   buildTrailData.ts         → Derives CSS filter classes and pill labels from DB fields
+  facilities.ts             → Which facilities a trail has, and which nobody has checked yet
   regions.ts                → The only place that reads the five region columns
   levels.ts                 → Basic / Intermediate / Advanced: the only place that reads the difficulty column (docs/levels.md)
   filters.ts                → Explore filter groups; OR within a group, AND across groups
