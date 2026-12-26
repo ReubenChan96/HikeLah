@@ -94,3 +94,8 @@ export function boundsOf(points: Position[]): Bounds | null {
 export function boundsCentre(b: Bounds): LatLng {
   return { lat: (b.south + b.north) / 2, lng: (b.west + b.east) / 2 };
 }
+
+/** Drops points that repeat the one before, e.g. after rounding. */
+export function dropRepeats(line: Position[]): Position[] {
+  return line.filter((p, i) => i === 0 || p[0] !== line[i - 1][0] || p[1] !== line[i - 1][1]);
+}

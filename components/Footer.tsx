@@ -1,22 +1,35 @@
+import Link from 'next/link';
+
+const links = [
+  { href: '/explore', label: 'Explore trails' },
+  { href: '/useful-links', label: 'Useful links' },
+  { href: '/about-me', label: 'About' },
+];
+
 export default function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <>
-      <hr className="border-[#ACACAC] mt-8" />
-      <div className="container mx-auto px-4">
-        <p className="md:text-right text-[16px] text-black mb-1">A TechUp Project by: Reuben Chan</p>
-        <p className="md:text-right text-[#767676]">Last Updated: {year}</p>
-      </div>
-      <br />
-      <div className="container mx-auto px-4 pb-6">
-        <p className="text-[10px] text-[#a9a9a9]">
-          Disclaimer: This website is created for learning purposes only. The information provided here should not be
-          considered professional advice. Please note that we make no guarantees regarding the accuracy, completeness,
-          or reliability of the contents of this website. Any actions you take based on the contents of this website
-          are at your own risk. We are not liable for any losses or damages incurred from the use of this website.
+    <footer className="mt-8 border-t border-brand-dark/10">
+      <div className="container mx-auto flex flex-col gap-3 px-4 py-6 text-sm text-ink/70 md:flex-row md:items-center md:justify-between">
+        <p>
+          <span className="font-semibold text-brand-dark">Hikelah!</span> Easy Singapore trails for families. © {year}
         </p>
+        <nav aria-label="Footer">
+          <ul className="flex flex-wrap gap-x-5 gap-y-1">
+            {links.map(link => (
+              <li key={link.href}>
+                <Link href={link.href} className="hover:text-brand-dark hover:underline">
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </div>
-    </>
+      <p className="container mx-auto px-4 pb-6 text-xs text-ink/50">
+        Trail details are a guide. Check NParks for closures before you go.
+      </p>
+    </footer>
   );
 }

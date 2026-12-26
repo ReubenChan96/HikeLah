@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { boundsCentre, boundsOf, roundPosition, simplifyLine, type Position } from '@/lib/geo';
+import { boundsCentre, boundsOf, dropRepeats, roundPosition, simplifyLine, type Position } from '@/lib/geo';
 
 describe('simplifyLine', () => {
   it('drops points that sit on a straight line', () => {
@@ -49,5 +49,13 @@ describe('boundsOf', () => {
 
   it('returns null for no points', () => {
     expect(boundsOf([])).toBeNull();
+  });
+});
+
+describe('dropRepeats', () => {
+  it('removes points that repeat the one before', () => {
+    const p: Position = [103.8, 1.3];
+    const q: Position = [103.9, 1.3];
+    expect(dropRepeats([p, p, q, q, p])).toEqual([p, q, p]);
   });
 });

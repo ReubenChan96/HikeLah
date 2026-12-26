@@ -1,4 +1,4 @@
-import { lineLength, roundPosition, simplifyLine, type Bounds, type Position } from '@/lib/geo';
+import { dropRepeats, lineLength, roundPosition, simplifyLine, type Bounds, type Position } from '@/lib/geo';
 import { linesOf, type TrackCollection } from '@/lib/trailTracks';
 
 // Serves the whole NParks Tracks network (every path and park connector) to
@@ -89,7 +89,8 @@ export const DETAIL: LevelOptions = { tolerance: 0.00003, decimals: 5, minLength
 function prepare(lines: Position[][], options: LevelOptions): Position[][] {
   return lines
     .filter(line => lineLength(line) >= options.minLength)
-    .map(line => simplifyLine(line, options.tolerance).map(p => roundPosition(p, options.decimals)))
+    .map(line => dropRepeats(simplifyLine(line, options.tolerance).map(p => roundPosition(p, options.decimals))))
+    // A line whose points all rounded to the same spot draws nothing.
     .filter(line => line.length >= 2);
 }
 

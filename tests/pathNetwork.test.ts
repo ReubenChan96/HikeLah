@@ -68,6 +68,22 @@ describe('buildOverview', () => {
   });
 });
 
+describe('zero-length lines', () => {
+  it('drops a line whose points round to the same spot', () => {
+    const tiny: TrackCollection = {
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          properties: { type: 'Footpath' },
+          geometry: { type: 'LineString', coordinates: [[103.800001, 1.3], [103.800002, 1.3]] },
+        },
+      ],
+    };
+    expect(buildTiles(stitchByType(tiny)).size).toBe(0);
+  });
+});
+
 describe('tiles', () => {
   it('puts a point in the 0.04 degree square it falls in', () => {
     expect(tileOf([103.551, 1.151])).toEqual({ x: 0, y: 0 });
