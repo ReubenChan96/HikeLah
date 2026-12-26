@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildExploreTrail, formatDistanceAway, sortByDistance, splitDistanceText, trailFacilities } from '@/lib/explore';
+import { buildExploreTrail, formatDistanceAway, sortByDistance, trailFacilities } from '@/lib/explore';
 import type { TrailMeta } from '@/types/trail';
 import { makeTrail } from './fixtures';
 
@@ -7,17 +7,8 @@ const meta: TrailMeta = {
   imageUrl: '',
   trailGuideUrl: '',
   headerSubtext: 'Recommended by Hikelah',
-  distanceText: '2.5km | Est. 1h 00min',
   extraPills: [],
 };
-
-describe('splitDistanceText', () => {
-  it('splits the distance and the estimate', () => {
-    expect(splitDistanceText('2.5km | Est. 1h 00min')).toEqual(['2.5km', '1h 00min']);
-    expect(splitDistanceText('3km')).toEqual(['3km', null]);
-    expect(splitDistanceText(undefined)).toEqual([null, null]);
-  });
-});
 
 describe('trailFacilities', () => {
   it('lists what the trail has', () => {
@@ -26,13 +17,14 @@ describe('trailFacilities', () => {
 });
 
 describe('buildExploreTrail', () => {
-  it('prefers database figures and falls back to metadata', () => {
+  it('shows the database figures', () => {
     const trail = buildExploreTrail(
-      makeTrail({ id: 4, name: 'Kent Ridge Park', lengthKm: 3, estimatedHours: 1.5, lat: 1.28, lng: 103.79 }),
+      makeTrail({ id: 4, name: 'Kent Ridge Park', difficulty: 'Moderate', lengthKm: 3, estimatedHours: 1.5, lat: 1.28, lng: 103.79 }),
       meta,
       new Date('2026-12-26T04:00:00Z'),
     );
     expect(trail.href).toBe('/trails/4');
+    expect(trail.level).toBe('intermediate');
     expect(trail.distance).toBe('3 km');
     expect(trail.duration).toBe('1h 30min');
     expect(trail.image).toBeNull();
@@ -42,10 +34,11 @@ describe('buildExploreTrail', () => {
     expect(trail.navigation?.directionsUrl).toContain('Kent+Ridge+Park');
   });
 
-  it('uses the metadata text when the database has no figures', () => {
+  it('leaves out figures the database lacks', () => {
     const trail = buildExploreTrail(makeTrail({ name: 'Unknown trail' }), meta);
-    expect(trail.distance).toBe('2.5km');
-    expect(trail.duration).toBe('1h 00min');
+    expect(trail.level).toBeNull();
+    expect(trail.distance).toBeNull();
+    expect(trail.duration).toBeNull();
     expect(trail.hasTracks).toBe(false);
     expect(trail.navigation).toBeNull();
   });

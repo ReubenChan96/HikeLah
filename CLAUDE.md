@@ -78,6 +78,7 @@ lib/
   prisma.ts                 → Singleton PrismaClient (globalForPrisma pattern)
   buildTrailData.ts         → Derives CSS filter classes and pill labels from DB fields
   regions.ts                → The only place that reads the five region columns
+  levels.ts                 → Basic / Intermediate / Advanced: the only place that reads the difficulty column (docs/levels.md)
   filters.ts                → Explore filter groups; OR within a group, AND across groups
   closures.ts               → Closures typed in from NParks' notices, with dates and sources (docs/closures.md)
   familyTrails.ts           → Home page picks: easy, open, short, with toilets and a photo
@@ -110,6 +111,7 @@ scripts/
 tests/                      → Vitest unit tests for lib/ (fixtures in tests/fixtures.ts)
 docs/
   database.md               → Migrations, planned schema changes, RLS note
+  levels.md                 → What makes a trail Basic, Intermediate or Advanced
   measurement.md            → What we measure and why: the outcome metric and the question each event answers
   photos.md                 → Where trail photos come from, licences, how to add one
   opendata.md / routes.md / closures.md → The data pipeline; how routes are traced; how closures are kept
@@ -126,7 +128,7 @@ public/
     mrt-exits.geojson             → LTA station exits (built by scripts/opendata.mjs)
     park-facilities.geojson, heritage-trees.geojson → NParks facilities and trees (built by scripts/opendata.mjs)
     opendata-sources.json         → Which data.gov.sg versions the files were built from; feeds the data credits
-    trail-metadata.json           → Display-only fields (images, links, pills) keyed by trail name
+    trail-metadata.json           → Display-only fields (images, links, pills; distance and time live in the database) keyed by trail name
 prisma/
   schema.prisma             → Trail model
   migrations/               → 0_init is the baseline; trail description changes are migrations too (docs/database.md)

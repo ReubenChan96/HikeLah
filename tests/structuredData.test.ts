@@ -7,7 +7,7 @@ const trail = {
   name: 'Southern Ridges',
   description: 'A 10 km walk along the ridges.',
   lengthKm: 10,
-  difficulty: 'Moderate',
+  difficulty: 'Intermediate',
   wheelchairAccess: false,
   toilets: true,
   shelters: true,
@@ -22,7 +22,7 @@ describe('trailJsonLd', () => {
     expect(json.image).toBe(absoluteUrl('/assets/img/southern-ridges.webp'));
     expect(json.geo).toEqual({ '@type': 'GeoCoordinates', latitude: 1.28, longitude: 103.8 });
     expect(json.isAccessibleForFree).toBe(true);
-    expect(json.disambiguatingDescription).toBe('10 km, Moderate difficulty');
+    expect(json.disambiguatingDescription).toBe('10 km, Intermediate level');
   });
 
   it('leaves out what we do not know', () => {

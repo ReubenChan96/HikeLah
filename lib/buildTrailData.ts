@@ -1,4 +1,5 @@
 import type { Trail, TrailMeta } from '@/types/trail';
+import { levelOf } from '@/lib/levels';
 import { regionLabel, trailRegions } from '@/lib/regions';
 
 export function buildCardClasses(trail: Trail): string {
@@ -17,8 +18,8 @@ export function buildCardClasses(trail: Trail): string {
   if (trail.floraFaunaSpotting) classes.push('sight-ff');
   if (trail.wildlifeSpotting)   classes.push('sight-animal');
 
-  const difficulty = trail.difficulty?.trim().toLowerCase();
-  if (difficulty) classes.push(`difficulty-${difficulty}`);
+  const level = levelOf(trail.difficulty);
+  if (level) classes.push(`level-${level}`);
 
   return classes.join(' ');
 }
