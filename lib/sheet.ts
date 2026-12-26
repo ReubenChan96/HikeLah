@@ -13,7 +13,7 @@ export interface SheetStops {
 /** Browsing the list: the title and filters show, and the map keeps most of the screen. */
 export const LIST_STOPS: SheetStops = { peek: 152, half: 0.55 };
 /** One trail open: its directions stay in reach, or its details under a strip of map. */
-export const TRAIL_STOPS: SheetStops = { peek: 242, half: 0.8 };
+export const TRAIL_STOPS: SheetStops = { peek: 260, half: 0.8 };
 
 /** Map left showing above a full sheet, so it never disappears completely. */
 export const MAP_STRIP_PX = 56;

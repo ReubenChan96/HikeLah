@@ -45,7 +45,7 @@ export default function TrailPreview({ trail, away, route, missingLine, onBack }
   return (
     <article className="text-[17px] leading-[25px] text-ink">
       <TrackTrailOpened trail={trail.name} />
-      <header className={`relative overflow-hidden bg-brand-deep text-brand-bg ${trail.image ? 'h-[190px] lg:h-[236px]' : 'pt-20'}`}>
+      <header className={`relative z-[2] overflow-hidden bg-brand-deep text-brand-bg ${trail.image ? 'h-[190px] lg:h-[236px]' : 'pt-20'}`}>
         {trail.image && (
           <>
             <TrailPhoto src={trail.image} sizes="(min-width: 1024px) 420px, 100vw" className="!absolute inset-0" />

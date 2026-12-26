@@ -116,7 +116,7 @@ export default function BottomSheet({
         className={
           header
             ? 'flex-none touch-none select-none lg:touch-auto'
-            : 'absolute left-1/2 top-0 z-10 w-28 -translate-x-1/2 touch-none select-none lg:hidden'
+            : 'absolute left-1/2 top-0 z-10 w-20 -translate-x-1/2 touch-none select-none lg:hidden'
         }
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -139,6 +139,8 @@ export default function BottomSheet({
       </div>
       {toolbar && <div className="flex-none">{toolbar}</div>}
       <div key={contentKey} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+        {/* Behind the content's own top (z-[2]), so it only shows once that scrolls away, and text never runs under the handle. */}
+        {!header && <div className="sticky top-0 z-[1] -mb-6 h-6 bg-brand-bg lg:hidden" aria-hidden="true" />}
         {children}
       </div>
       {footer && <div className="flex-none">{footer}</div>}
