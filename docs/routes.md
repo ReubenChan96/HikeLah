@@ -25,7 +25,8 @@ the data stay visible rather than hidden.
 
 ## Long routes between parks
 
-Long park connector routes (Eastern Corridor, Western Adventure Loop) leave
+Long park connector routes (Eastern Corridor, Western Adventure Loop, Coast to
+Coast) leave
 the parks, so they set `network: 'connectors'`: they're traced on the Tracks
 lines plus the Park Connector Loop lines and LTA's Cycling Path Network
 (`routeNetwork()` in `lib/routeGraph.ts`). A park connector costs the same as
@@ -78,3 +79,8 @@ the tracks file, so a route doesn't depend on park names in the dataset.
   1 km), Round Island, Chestnut (couldn't confirm the hiking loop), and the
   trails with no NParks lines (Coney Island, Sungei Buloh, Kranji Marshes,
   Bidadari, Sentosa).
+- Coast to Coast measures 41.2 km against the guide's 36 km. The stops are
+  the guide's checkpoints in order; two stretches are suggested links (Adam
+  Park Connector up to Lornie, and MacRitchie to the Upper Thomson Park
+  Connector). Part of the Ang Mo Kio Ave 6 connector is closed to the end of
+  2028 (see `lib/closures.ts`).
