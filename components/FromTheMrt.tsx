@@ -1,8 +1,10 @@
 import { formatMetres, type MrtAccess } from '@/lib/mrtAccess';
 import { SUGGESTED_LINK } from '@/lib/trailLines';
 import { walkingUrl } from '@/lib/trailNavigation';
+import DirectionsLink from './DirectionsLink';
 
 interface Props {
+  trail: string;
   stations: MrtAccess[];
   /** "December 2026": when LTA last updated the exits dataset. */
   updated: string | null;
@@ -15,7 +17,7 @@ interface Props {
  * main paths, each handing the walk to Google Maps. The trail map draws the same
  * links as dotted HikeLah lines.
  */
-export default function FromTheMrt({ stations, updated }: Props) {
+export default function FromTheMrt({ trail, stations, updated }: Props) {
   if (stations.length === 0) return null;
   return (
     <div className="mt-5 border-t border-gray-100 pt-4">
@@ -35,14 +37,14 @@ export default function FromTheMrt({ stations, updated }: Props) {
                   : 'Leads to the nearest point of the trail. No park entrance is mapped close to this exit.'}
               </span>
             </span>
-            <a
+            <DirectionsLink
+              trail={trail}
+              to="mrt"
               href={walkingUrl({ lat: s.lat, lng: s.lng }, s.join)}
-              target="_blank"
-              rel="noopener noreferrer"
               className="text-sm font-semibold text-brand-dark underline underline-offset-4"
             >
               Walk there<span className="sr-only"> from {s.station} {s.exit} (opens Google Maps)</span>
-            </a>
+            </DirectionsLink>
           </li>
         ))}
       </ul>
