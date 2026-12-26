@@ -57,6 +57,7 @@ components/                 → React components ('use client' where interactivi
   NavigateButtons.tsx       → Directions / route / send links into Google Maps (explore + trail page)
   TrailMap.tsx              → Google Maps mini-map for trail detail page
   WeatherWidget.tsx         → "Should you hike today?" card: calls /api/weather, shows verdict, readings, forecast
+  NearbyAttractions.tsx     → Trail page: nearest STB attractions, numbered like the TrailMap pins
 lib/
   prisma.ts                 → Singleton PrismaClient (globalForPrisma pattern)
   buildTrailData.ts         → Derives CSS filter classes and pill labels from DB fields
@@ -76,6 +77,8 @@ lib/
   gmaps.ts / useGoogleMap.ts → Typed one-time Google Maps loader and map hook
   trailMetadata.ts          → Typed import of trail-metadata.json
   openDataSources.ts        → Map data credit on /explore, from opendata-sources.json
+  nearbyAttractions.ts      → Picks the attractions near a trail's NParks lines (pure, tested)
+  attractionSource.ts       → Server only: reads attractions.geojson and our trails' lines once
 scripts/
   opendata.mjs              → check / build commands for the open data pipeline
   opendata/                 → dataset list, data.gov.sg client, pure transforms (tested)
@@ -89,6 +92,7 @@ public/
   data/
     merged-NParks-tracks.geojson  → NParks Tracks, read by lib/pathSource.ts and lib/trailTracks.ts (built by scripts/opendata.mjs)
     park-connector-loops.geojson  → PCN loop routes (built by scripts/opendata.mjs; not shown in the UI yet)
+    attractions.geojson           → STB tourist attractions, cleaned (built by scripts/opendata.mjs; scripts/opendata/attractionFixes.mjs)
     opendata-sources.json         → Which data.gov.sg versions the files were built from; feeds the map credit
     trail-metadata.json           → Display-only fields (images, links, pills) keyed by trail name
 prisma/

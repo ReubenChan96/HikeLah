@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
-  buildLoops, buildTracks, diffCollections, parkName, roundPoint, simplifyLine,
-  summaryMarkdown, unknownTypes, validateCollection,
+  buildAttractions, buildLoops, buildTracks, descriptionFields, diffCollections, diffPoints, fixMojibake,
+  httpsUrl, parkName, plainText, pointOf, roundPoint, shorten, simplifyLine, summaryMarkdown, unknownTypes,
+  validateCollection,
 } from '../scripts/opendata/transform.mjs';
-import { openDataCredit } from '@/lib/openDataSources';
+import { cleanName, DROP, RENAME } from '../scripts/opendata/attractionFixes.mjs';
+import { datasetUpdatedMonth, openDataCredit } from '@/lib/openDataSources';
 
 type Props = Record<string, string | undefined>;
 
@@ -156,5 +158,168 @@ describe('openDataCredit', () => {
         loops: { name: 'Park Connector Loop', lastUpdatedAt: null },
       },
     })).toBe('NParks Tracks and Park Connector Loop accessed on 1 March 2027');
+  });
+
+  it('leaves out datasets that are not map lines', () => {
+    expect(openDataCredit({
+      accessedOn: '2027-03-01',
+      datasets: {
+        tracks: { name: 'NParks Tracks', lastUpdatedAt: null },
+        attractions: { name: 'Tourist Attractions', lastUpdatedAt: null },
+      },
+    })).toBe('NParks Tracks accessed on 1 March 2027');
+  });
+});
+
+describe('datasetUpdatedMonth', () => {
+  it('gives the month in Singapore time, or null', () => {
+    const data = {
+      accessedOn: '2026-12-26',
+      datasets: {
+        attractions: { name: 'Tourist Attractions', lastUpdatedAt: '2018-06-19T17:53:06+08:00' },
+        loops: { name: 'Park Connector Loop', lastUpdatedAt: null },
+      },
+    };
+    expect(datasetUpdatedMonth('attractions', data)).toBe('June 2018');
+    expect(datasetUpdatedMonth('loops', data)).toBeNull();
+    expect(datasetUpdatedMonth('missing', data)).toBeNull();
+  });
+});
+
+// STB's Tourist Attractions: points with web-page fields.
+const attraction = (properties: Props, coordinates: unknown = [103.8, 1.28]) =>
+  feature(properties, coordinates, 'Point');
+
+describe('validateCollection for points', () => {
+  const opts = { name: 'Attractions', minFeatures: 2, required: ['PAGETITLE'], points: true };
+
+  it('accepts points in Singapore', () => {
+    const fc = collection([attraction({ PAGETITLE: 'A' }), attraction({ PAGETITLE: 'B' })]);
+    expect(() => validateCollection(fc, opts)).not.toThrow();
+  });
+
+  it('accepts LATITUDE and LONGTITUDE fields when the geometry is missing', () => {
+    const fc = collection([
+      attraction({ PAGETITLE: 'A' }),
+      { type: 'Feature', properties: { PAGETITLE: 'B', LATITUDE: '1.28', LONGTITUDE: '103.8' }, geometry: null },
+    ]);
+    expect(() => validateCollection(fc, opts)).not.toThrow();
+  });
+
+  it('rejects points in another coordinate system', () => {
+    const fc = collection([attraction({ PAGETITLE: 'A' }, [28000, 30000]), attraction({ PAGETITLE: 'B' }, [28100, 30100])]);
+    expect(() => validateCollection(fc, opts)).toThrow(/outside Singapore/);
+  });
+
+  it('rejects lines where points are expected', () => {
+    const fc = collection([feature({ PAGETITLE: 'A' }), feature({ PAGETITLE: 'B' })]);
+    expect(() => validateCollection(fc, opts)).toThrow(/not points/);
+  });
+
+  it('finds a field inside a KML Description table', () => {
+    const fc = collection([
+      attraction({ Description: '<table><tr><th>PAGETITLE</th><td>A</td></tr></table>' }),
+      attraction({ PAGETITLE: 'B' }),
+    ]);
+    expect(() => validateCollection(fc, opts)).not.toThrow();
+  });
+});
+
+describe('attraction text helpers', () => {
+  it('repairs UTF-8 that was read as Windows-1252, and leaves good text alone', () => {
+    expect(fixMojibake('Singaporeâ€™s Waterparkâ„¢, 10am â€“ 6pm, SandsÂ®')).toBe('Singapore’s Waterpark™, 10am – 6pm, Sands®');
+    expect(fixMojibake('Café – open')).toBe('Café – open');
+  });
+
+  it('turns HTML into plain text', () => {
+    expect(plainText('<p>Daily,&nbsp;9am &amp; <b>late</b></p><p>Closed Mon</p>')).toBe('Daily, 9am & late Closed Mon');
+    expect(plainText(null)).toBe('');
+  });
+
+  it('shortens at a word boundary', () => {
+    expect(shorten('alpha beta gamma delta epsilon', 20)).toBe('alpha beta gamma…');
+    expect(shorten('short', 12)).toBe('short');
+  });
+
+  it('keeps only https links, adding the scheme STB left off', () => {
+    expect(httpsUrl('www.nparks.gov.sg/gardens')).toBe('https://www.nparks.gov.sg/gardens');
+    expect(httpsUrl('http://acm.org.sg/')).toBe('https://acm.org.sg/');
+    expect(httpsUrl('/see-do/attractions')).toBeNull();
+    expect(httpsUrl('')).toBeNull();
+  });
+
+  it('reads a point from geometry or from STB fields', () => {
+    expect(pointOf(attraction({}, [103.8, 1.28, 0]))).toEqual([103.8, 1.28]);
+    expect(pointOf({ properties: { LATITUDE: '1.3', LONGTITUDE: '103.9' }, geometry: null })).toEqual([103.9, 1.3]);
+    expect(pointOf({ properties: {}, geometry: null })).toBeNull();
+  });
+
+  it('reads a KML Description table', () => {
+    expect(descriptionFields({ Description: '<th>NAME</th> <td>Chek Jawa</td>' })).toEqual({ NAME: 'Chek Jawa' });
+    expect(descriptionFields({})).toEqual({});
+  });
+});
+
+describe('cleanName', () => {
+  it('turns STB page titles into place names', () => {
+    expect(cleanName('Singapore Zoo: Attractions & Things to Do')).toBe('Singapore Zoo');
+    expect(cleanName('Gillman Barracks – YourSingapore')).toBe('Gillman Barracks');
+    expect(cleanName('The Cenotaph - a Singapore War Memorial Landmark')).toBe('The Cenotaph');
+    expect(cleanName('Orchard Road, Singapore: Asia’s Most Famous Shopping Street')).toBe('Orchard Road');
+    expect(cleanName('Armenian Church in Singapore')).toBe('Armenian Church');
+    expect(cleanName('Adventure Cove Waterpark™ Singapore')).toBe('Adventure Cove Waterpark');
+  });
+
+  it('keeps official names that include Singapore', () => {
+    expect(cleanName('National Gallery Singapore')).toBe('National Gallery Singapore');
+    expect(cleanName('National Museum of Singapore')).toBe('National Museum of Singapore');
+    expect(cleanName('Singapore Flyer')).toBe('Singapore Flyer');
+  });
+
+  it('has fixes written as cleaned names, so each one can match', () => {
+    for (const name of [...Object.keys(DROP), ...Object.keys(RENAME)]) expect(cleanName(name)).toBe(name);
+  });
+});
+
+describe('buildAttractions', () => {
+  const raw = collection([
+    attraction({
+      PAGETITLE: 'HortPark', META_DESCRIPTION: 'Gardens near the Southern Ridges.', ADDRESS: '33 Hyderabad Road',
+      POSTALCODE: '119578', OPENING_HOURS: 'Daily, 6am â€“ 10pm', URL_PATH: 'www.nparks.gov.sg/hortpark',
+    }, [103.79972, 1.279, 0]),
+    attraction({ PAGETITLE: 'Jurong Bird Park, Singapore: Attractions & Things to Do' }, [103.706, 1.318]),
+    attraction({ PAGETITLE: 'River Safari Singapore', OVERVIEW: '<p>Rivers of the world.</p>' }, [103.788, 1.403]),
+    attraction({ PAGETITLE: 'Marina Bay Sands, Singapore' }, [103.85899, 1.284]),
+    attraction({ PAGETITLE: 'Marina Bay SandsÂ®' }, [103.86081, 1.283]),
+    attraction({ PAGETITLE: 'Nowhere' }, [28000, 30000]),
+    attraction({ PAGETITLE: '' }),
+  ]);
+  const built = buildAttractions(raw);
+  const names = built.features.map(f => f.properties.name);
+
+  it('keeps open places with clean names, sorted', () => {
+    expect(names).toEqual(['HortPark', 'Marina Bay Sands', 'River Wonders']);
+  });
+
+  it('keeps the fields the trail page needs', () => {
+    expect(built.features[0]).toEqual({
+      type: 'Feature',
+      properties: {
+        name: 'HortPark',
+        summary: 'Gardens near the Southern Ridges.',
+        address: '33 Hyderabad Road, Singapore 119578',
+        hours: 'Daily, 6am – 10pm',
+        url: 'https://www.nparks.gov.sg/hortpark',
+      },
+      geometry: { type: 'Point', coordinates: [103.79972, 1.279] },
+    });
+    expect(built.features[2].properties.summary).toBe('Rivers of the world.');
+  });
+
+  it('lists places added, removed and changed for the pull request', () => {
+    const before = buildAttractions(collection([attraction({ PAGETITLE: 'HortPark' }), attraction({ PAGETITLE: 'Chek Jawa' })]));
+    const d = diffPoints(before, built);
+    expect(d).toMatchObject({ linesBefore: 2, linesAfter: 3, added: ['Marina Bay Sands', 'River Wonders'], removed: ['Chek Jawa'], changed: ['HortPark'] });
+    expect(summaryMarkdown({ sources: [], diffs: { Attractions: d }, warnings: [] })).toContain('Places: 2 before, 3 after.');
   });
 });

@@ -13,6 +13,9 @@ import NavigateButtons from '@/components/NavigateButtons';
 import { trailImage } from '@/lib/buildTrailData';
 import { trailNavigation, trailPin } from '@/lib/trailNavigation';
 import WeatherWidget from '@/components/WeatherWidget';
+import NearbyAttractions from '@/components/NearbyAttractions';
+import { attractionsNearTrail } from '@/lib/attractionSource';
+import { datasetUpdatedMonth } from '@/lib/openDataSources';
 
 const getTrail = cache((id: number) =>
   prisma.trail.findUnique({ where: { id } })
@@ -61,6 +64,7 @@ export default async function TrailPage({ params }: Props) {
   // Some rows hold the island's centre or a point off the trail; trailPin fixes those.
   const mapPoint = trailPin(trail.name, storedPoint);
   const navigation = trailNavigation(trail.name, mapPoint);
+  const nearby = await attractionsNearTrail(trail.name, mapPoint);
   const regionKey = primaryRegion(trail);
 
   const apiKey = process.env.GOOGLE_MAPS_API_KEY ?? '';
@@ -272,6 +276,13 @@ export default async function TrailPage({ params }: Props) {
               </div>
             </section>
 
+            {/* Nearby attractions: STB's Tourist Attractions, numbered like the map pins */}
+            <NearbyAttractions
+              attractions={nearby.attractions}
+              fromLines={nearby.fromLines}
+              updated={datasetUpdatedMonth('attractions')}
+            />
+
             {/* Guide link */}
             {meta.trailGuideUrl && (
               <section className="bg-white border border-gray-200 rounded-xl p-6">
@@ -294,7 +305,13 @@ export default async function TrailPage({ params }: Props) {
             {mapPoint && apiKey && (
               <section className="bg-white border border-gray-200 rounded-xl p-6">
                 <h2 className="text-xl font-bold text-brand-dark border-b-2 border-brand-pale pb-2 mb-4">Trail Location</h2>
-                <TrailMap lat={mapPoint.lat} lng={mapPoint.lng} trailName={trail.name} apiKey={apiKey} />
+                <TrailMap
+                  lat={mapPoint.lat}
+                  lng={mapPoint.lng}
+                  trailName={trail.name}
+                  apiKey={apiKey}
+                  places={nearby.attractions.map(a => ({ name: a.name, lat: a.lat, lng: a.lng }))}
+                />
                 <p className="text-gray-400 text-xs mt-2">
                   <i className="fas fa-map-marker-alt mr-1" aria-hidden="true" />
                   {mapPoint.lat.toFixed(5)}, {mapPoint.lng.toFixed(5)}

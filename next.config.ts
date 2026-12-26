@@ -4,6 +4,11 @@ const isDev = process.env.NODE_ENV === 'development';
 
 const nextConfig: NextConfig = {
   skipTrailingSlashRedirect: true,
+  // The trail page re-renders hourly and reads these at runtime
+  // (lib/attractionSource.ts), so they ship with its function.
+  outputFileTracingIncludes: {
+    '/trails/*': ['./public/data/attractions.geojson', './public/data/merged-NParks-tracks.geojson'],
+  },
   async rewrites() {
     return [
       {

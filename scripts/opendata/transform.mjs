@@ -1,6 +1,8 @@
 // Pure transforms from raw data.gov.sg GeoJSON to the files HikeLah serves.
 // No network or file access here, so every step can be unit tested
 // (tests/opendata.test.ts).
+
+import { cleanName, DROP, RENAME } from './attractionFixes.mjs';
 //
 // What was done by hand in May 2024, read from the git history
 // (NParksTracks_w_Name.geojson -> public/data/merged-NParks-tracks.geojson):
@@ -83,11 +85,121 @@ export function linesOf(geometry) {
   return [];
 }
 
+/** True when [lng, lat] is a real number inside Singapore. */
+export function inSingapore([x, y]) {
+  return Number.isFinite(x) && Number.isFinite(y) &&
+    x >= SG_BBOX[0] && y >= SG_BBOX[1] && x <= SG_BBOX[2] && y <= SG_BBOX[3];
+}
+
+/**
+ * Fields from a KML-style "Description" HTML table (<th>KEY</th><td>value</td>),
+ * which data.gov.sg uses for some converted datasets. Empty when there is none.
+ */
+export function descriptionFields(properties) {
+  const html = properties?.Description ?? properties?.description;
+  if (typeof html !== 'string') return {};
+  const out = {};
+  for (const m of html.matchAll(/<th>\s*([^<]*?)\s*<\/th>\s*<td>([\s\S]*?)<\/td>/gi)) {
+    out[m[1].trim()] = m[2];
+  }
+  return out;
+}
+
+/** A field from the properties or, failing that, the Description table. */
+export function field(properties, name) {
+  const direct = prop(properties, name);
+  if (direct !== undefined && direct !== null && direct !== '') return direct;
+  return descriptionFields(properties)[name];
+}
+
+/**
+ * The [lng, lat] of a point feature: its Point geometry, or its LATITUDE and
+ * LONGTITUDE fields (STB spells it that way) when the geometry is missing.
+ */
+export function pointOf(feature) {
+  const g = feature?.geometry;
+  if (g?.type === 'Point' && Array.isArray(g.coordinates)) {
+    const [x, y] = g.coordinates.map(Number);
+    if (Number.isFinite(x) && Number.isFinite(y)) return [x, y];
+  }
+  const lat = Number(field(feature?.properties, 'LATITUDE'));
+  const lng = Number(field(feature?.properties, 'LONGTITUDE') ?? field(feature?.properties, 'LONGITUDE'));
+  if (Number.isFinite(lat) && Number.isFinite(lng) && (lat || lng)) return [lng, lat];
+  return null;
+}
+
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', rsquo: "'", lsquo: "'", rdquo: '"', ldquo: '"', ndash: '-', mdash: '-', hellip: '...' };
+
+// Windows-1252's characters in 0x80-0x9F, by code point, for fixMojibake.
+const CP1252 = new Map([
+  [0x20ac, 0x80], [0x201a, 0x82], [0x0192, 0x83], [0x201e, 0x84], [0x2026, 0x85], [0x2020, 0x86],
+  [0x2021, 0x87], [0x02c6, 0x88], [0x2030, 0x89], [0x0160, 0x8a], [0x2039, 0x8b], [0x0152, 0x8c],
+  [0x017d, 0x8e], [0x2018, 0x91], [0x2019, 0x92], [0x201c, 0x93], [0x201d, 0x94], [0x2022, 0x95],
+  [0x2013, 0x96], [0x2014, 0x97], [0x02dc, 0x98], [0x2122, 0x99], [0x0161, 0x9a], [0x203a, 0x9b],
+  [0x0153, 0x9c], [0x017e, 0x9e], [0x0178, 0x9f],
+]);
+
+/**
+ * Repairs UTF-8 text that was read as Windows-1252 somewhere upstream, which
+ * is how STB's file spells "Singapore's" as "Singaporeâ€™s". Text that isn't
+ * like that comes back unchanged.
+ */
+export function fixMojibake(text) {
+  if (!/[ÂÃâ][\u0080-\u00bf\u0152-\u2122]/.test(text)) return text;
+  const bytes = [];
+  for (const ch of text) {
+    const c = ch.codePointAt(0);
+    if (c < 0x100) bytes.push(c);
+    else if (CP1252.has(c)) bytes.push(CP1252.get(c));
+    else return text;
+  }
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(bytes));
+  } catch {
+    return text;
+  }
+}
+
+/** Plain text from STB's HTML snippets: tags dropped, entities decoded, spaces tidied. */
+export function plainText(html) {
+  if (html === undefined || html === null) return '';
+  return fixMojibake(String(html))
+    .replace(/<br\s*\/?>|<\/p>|<\/li>/gi, ' ')
+    .replace(/<[^>]*>/g, '')
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+    .replace(/&([a-z]+);/gi, (m, e) => ENTITIES[e.toLowerCase()] ?? m)
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** Cuts text at a word boundary and adds an ellipsis. */
+export function shorten(text, max = 160) {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max - 1);
+  const at = cut.lastIndexOf(' ');
+  return `${(at > max * 0.6 ? cut.slice(0, at) : cut).replace(/[\s,.;:-]+$/, '')}…`;
+}
+
+/** An https link, or null. STB stores some as "www.visitsingapore.com/..." */
+export function httpsUrl(raw) {
+  const text = plainText(raw);
+  if (!text) return null;
+  const withScheme = /^https?:\/\//i.test(text) ? text : /^www\./i.test(text) ? `https://${text}` : null;
+  if (!withScheme) return null;
+  try {
+    const url = new URL(withScheme.replace(/^http:/i, 'https:'));
+    return url.hostname.includes('.') ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Checks a raw download before anything is built from it. Throws with every
  * problem listed, so a bad or truncated download never reaches a pull request.
  */
-export function validateCollection(raw, { name, minFeatures, required = ['PARK'] }) {
+export function validateCollection(raw, { name, minFeatures, required = ['PARK'], points = false }) {
   const problems = [];
   if (raw?.type !== 'FeatureCollection' || !Array.isArray(raw.features)) {
     throw new Error(`${name}: not a GeoJSON FeatureCollection`);
@@ -95,27 +207,26 @@ export function validateCollection(raw, { name, minFeatures, required = ['PARK']
   const n = raw.features.length;
   if (n < minFeatures) problems.push(`only ${n} features, expected at least ${minFeatures}`);
 
-  let lineFeatures = 0;
+  let shaped = 0;
   let outside = 0;
   for (const f of raw.features) {
-    const lines = linesOf(f.geometry);
-    if (lines.length) lineFeatures++;
-    for (const line of lines) {
-      for (const p of line) {
-        const [x, y] = p;
-        if (!Number.isFinite(x) || !Number.isFinite(y) ||
-            x < SG_BBOX[0] || y < SG_BBOX[1] || x > SG_BBOX[2] || y > SG_BBOX[3]) {
-          outside++;
-        }
-      }
-    }
+    const coords = points
+      ? [pointOf(f)].filter(Boolean)
+      : linesOf(f.geometry).flat();
+    if (coords.length) shaped++;
+    for (const p of coords) if (!inSingapore(p)) outside++;
   }
-  if (lineFeatures < n * 0.95) problems.push(`${n - lineFeatures} of ${n} features are not lines`);
-  if (outside) problems.push(`${outside} points fall outside Singapore (wrong coordinate system?)`);
+  // A few attractions without a location are fine (they are dropped); lines are stricter.
+  const kind = points ? 'points' : 'lines';
+  const minShare = points ? 0.9 : 0.95;
+  if (shaped < n * minShare) problems.push(`${n - shaped} of ${n} features are not ${kind}`);
+  if (points ? outside > n * 0.05 : outside) {
+    problems.push(`${outside} points fall outside Singapore (wrong coordinate system?)`);
+  }
 
   // A field counts as missing only when the key is absent. A null value is
   // normal: NParks leaves PARK empty on paths outside any named park.
-  const has = (p, field) => !!p && (field in p || field.toLowerCase() in p);
+  const has = (p, field) => !!p && (field in p || field.toLowerCase() in p || field in descriptionFields(p));
   for (const field of required) {
     const missing = raw.features.filter(f => !has(f.properties, field)).length;
     if (missing > n * 0.05) problems.push(`field ${field} is missing on ${missing} of ${n} features`);
@@ -181,6 +292,66 @@ export function buildLoops(loopsRaw) {
   return { type: 'FeatureCollection', features };
 }
 
+/**
+ * STB Tourist Attractions -> one Point per attraction with the few fields the
+ * trail page shows. Cleans STB's page titles into place names and applies the
+ * corrections in attractionFixes.mjs (closed, moved and renamed places). Drops
+ * rows with no name or a location outside Singapore, and repeats of the same
+ * name within 500 m. Sorted by name, so a rebuild of the same data gives the
+ * same file.
+ */
+export function buildAttractions(raw, { drop = DROP, rename = RENAME } = {}) {
+  const seen = new Map();
+  for (const f of raw.features) {
+    const p = f.properties ?? {};
+    const cleaned = cleanName(plainText(field(p, 'PAGETITLE') ?? field(p, 'NAME') ?? field(p, 'Name')));
+    const point = pointOf(f);
+    if (!cleaned || cleaned in drop || !point || !inSingapore(point)) continue;
+    const fix = rename[cleaned] ?? {};
+    const name = fix.name ?? cleaned;
+    const [lng, lat] = roundPoint(point);
+    const key = name.toLowerCase();
+    const dupe = seen.get(key);
+    if (dupe && Math.hypot(dupe.lng - lng, dupe.lat - lat) * METRES_PER_DEGREE < 500) continue;
+    const summary = fix.summary ?? (plainText(field(p, 'META_DESCRIPTION')) || plainText(field(p, 'OVERVIEW')));
+    const postal = plainText(field(p, 'POSTALCODE'));
+    const address = plainText(field(p, 'ADDRESS'));
+    seen.set(dupe ? `${key}@${lng},${lat}` : key, {
+      lng, lat,
+      properties: {
+        name,
+        summary: shorten(summary),
+        address: address && postal && !address.includes(postal) ? `${address}, Singapore ${postal}` : address,
+        hours: shorten(plainText(field(p, 'OPENING_HOURS')), 120),
+        url: httpsUrl(field(p, 'EXTERNAL_LINK')) ?? httpsUrl(field(p, 'URL_PATH')),
+      },
+    });
+  }
+  const features = [...seen.values()]
+    .sort((a, b) => a.properties.name.localeCompare(b.properties.name) || a.lng - b.lng)
+    .map(({ lng, lat, properties }) => ({
+      type: 'Feature',
+      properties,
+      geometry: { type: 'Point', coordinates: [lng, lat] },
+    }));
+  return { type: 'FeatureCollection', features };
+}
+
+/** Added, removed and changed attractions by name, for the PR. */
+export function diffPoints(before, after) {
+  const index = fc => new Map((fc?.features ?? []).map(f => [f.properties.name, JSON.stringify(f)]));
+  const a = index(before);
+  const b = index(after);
+  return {
+    linesBefore: a.size,
+    linesAfter: b.size,
+    added: [...b.keys()].filter(k => !a.has(k)).sort(),
+    removed: [...a.keys()].filter(k => !b.has(k)).sort(),
+    changed: [...b.keys()].filter(k => a.has(k) && a.get(k) !== b.get(k)).sort(),
+    unit: 'Places',
+  };
+}
+
 /** What changed between the file in the repo and the new build, for the PR. */
 export function diffCollections(before, after, labelOf) {
   const count = fc => {
@@ -214,7 +385,7 @@ export function summaryMarkdown({ sources, diffs, warnings }) {
   const out = ['## Open data refresh', '', '| Dataset | data.gov.sg last updated | Features downloaded |', '| --- | --- | --- |'];
   for (const s of sources) out.push(`| [${s.name}](${s.page}) | ${s.lastUpdatedAt ?? 'unknown'} | ${s.features} |`);
   for (const [label, d] of Object.entries(diffs)) {
-    out.push('', `### ${label}`, '', `Lines: ${d.linesBefore} before, ${d.linesAfter} after.`);
+    out.push('', `### ${label}`, '', `${d.unit ?? 'Lines'}: ${d.linesBefore} before, ${d.linesAfter} after.`);
     if (d.added.length) out.push(`- **Added (${d.added.length}):** ${list(d.added)}`);
     if (d.removed.length) out.push(`- **Removed (${d.removed.length}):** ${list(d.removed)}`);
     if (d.changed.length) out.push(`- **Changed (${d.changed.length}):** ${list(d.changed)}`);
