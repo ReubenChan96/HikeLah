@@ -32,6 +32,8 @@ export interface ExploreTrail {
   /** "5 walks, Basic to Advanced" on trails with several. */
   walks: string | null;
   distance: string | null;
+  /** The published length in km, to check a traced route against. */
+  lengthKm: number | null;
   duration: string | null;
   nearestMRT: string | null;
   pills: string[];
@@ -81,6 +83,7 @@ export function buildExploreTrail(trail: Trail, meta: TrailMeta | undefined, now
     level: levelOf(trail.difficulty),
     walks: walksSummary(trail.name),
     distance: trail.lengthKm !== null ? `${trail.lengthKm} km` : null,
+    lengthKm: trail.lengthKm,
     duration: formatDuration(trail.estimatedHours),
     nearestMRT: trail.nearestMRT?.trim() || null,
     pills: buildPills(trail, meta),
@@ -111,4 +114,24 @@ export function formatDistanceAway(km: number): string {
   if (km < 1) return `${Math.max(100, Math.round((km * 1000) / 100) * 100)} m`;
   if (km < 10) return `${km.toFixed(1)} km`;
   return `${Math.round(km)} km`;
+}
+
+// How far a traced route may differ from the trail's published length before
+// we stop showing its distances. 10%: on an all-day walk, 15% is over an hour.
+export const ROUTE_LENGTH_TOLERANCE = 0.1;
+
+/**
+ * Which length the trail panel shows. A traced route close to the published
+ * length (or with none to check against) shows its own distances, and the
+ * panel drops "Full trail" so a family sees one number. A trace that strays
+ * or covers only part of the trail keeps the published length, and the walk
+ * shows its stops without distances until the trace is fixed.
+ */
+export function panelLengths(
+  trail: Pick<ExploreTrail, 'distance' | 'lengthKm'>,
+  route: { km: number } | null,
+): { fullTrail: string | null; walkKm: boolean } {
+  if (!route) return { fullTrail: trail.distance, walkKm: false };
+  const close = trail.lengthKm === null || Math.abs(route.km / trail.lengthKm - 1) <= ROUTE_LENGTH_TOLERANCE;
+  return close ? { fullTrail: null, walkKm: true } : { fullTrail: trail.distance, walkKm: false };
 }

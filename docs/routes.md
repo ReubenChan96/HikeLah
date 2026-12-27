@@ -76,11 +76,13 @@ the tracks file, so a route doesn't depend on park names in the dataset.
 - Punggol Promenade Nature Walk follows the shore from Punggol Point, 3.0
   km against the published 2.4 km, which likely starts further along.
 - Bedok Reservoir (still open): at the east end the line goes round by the
-  Bedok North connector, about 0.8 km more, because the path along the
-  water by the car park isn't joined up in the data. Drawing that bit as a
-  suggested link takes the loop past the 15% bridged limit, since the south
-  shore is already in pieces, so it needs the south shore traced better
-  first.
+  Bedok North connector, about 0.8 km more. The Park Connector Loop file has
+  the north and west shores as one 3.5 km line, but the south shore is only
+  in short pieces, under the 300 m a stop can snap to, so neither steering
+  stops nor a dotted link (which takes the loop past the 15% bridged limit)
+  fixes it. It needs a better south shore line in the data. Meanwhile the
+  trail panel shows the published 4.3 km and leaves the walk's distances out
+  (`panelLengths()` in `lib/explore.ts`).
 - Eastern Corridor measures 13.8 km against NParks' 18 km. The stops follow
   NParks' list; two short stretches are suggested links (Tampines Ave 9, and
   the underpass into East Coast Park).

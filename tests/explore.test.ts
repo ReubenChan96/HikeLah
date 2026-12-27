@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildExploreTrail, formatDistanceAway, sortByDistance, trailFacilities } from '@/lib/explore';
+import { buildExploreTrail, formatDistanceAway, panelLengths, sortByDistance, trailFacilities } from '@/lib/explore';
 import type { TrailMeta } from '@/types/trail';
 import { makeTrail } from './fixtures';
 
@@ -79,5 +79,25 @@ describe('formatDistanceAway', () => {
     expect(formatDistanceAway(0.84)).toBe('800 m');
     expect(formatDistanceAway(2.44)).toBe('2.4 km');
     expect(formatDistanceAway(12.6)).toBe('13 km');
+  });
+});
+
+describe('panelLengths', () => {
+  const trail = { distance: '4.3 km', lengthKm: 4.3 };
+
+  it('shows the full trail when there is no route', () => {
+    expect(panelLengths(trail, null)).toEqual({ fullTrail: '4.3 km', walkKm: false });
+  });
+
+  it('shows only the walk distances when the trace is within 10%', () => {
+    expect(panelLengths(trail, { km: 4.6 })).toEqual({ fullTrail: null, walkKm: true });
+  });
+
+  it('keeps the published length when the trace is far off, like Bedok Reservoir', () => {
+    expect(panelLengths(trail, { km: 5.5 })).toEqual({ fullTrail: '4.3 km', walkKm: false });
+  });
+
+  it('shows the walk distances when there is no published length', () => {
+    expect(panelLengths({ distance: null, lengthKm: null }, { km: 2 })).toEqual({ fullTrail: null, walkKm: true });
   });
 });

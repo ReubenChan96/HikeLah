@@ -74,3 +74,16 @@ describe('isAtStart', () => {
     expect(isAtStart(start, null)).toBe(false);
   });
 });
+
+describe('when the trace is off', () => {
+  it('leaves the length out of the summary', () => {
+    expect(walkSummary(oneWay, false)).toBe('One way to Park.');
+    expect(walkSummary(loop, false)).toBe('Loop from Jetty, back to where you start.');
+  });
+
+  it('leaves the stop distances out but keeps Start', () => {
+    const stops = walkStops(loop, [], false);
+    expect(stops[0].distance).toBe('Start');
+    expect(stops.slice(1).every(s => s.distance === '')).toBe(true);
+  });
+});
