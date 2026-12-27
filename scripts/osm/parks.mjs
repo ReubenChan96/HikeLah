@@ -1,0 +1,114 @@
+// Walking paths for the parks that no data.gov.sg dataset maps, from
+// OpenStreetMap. Kept in its own file, public/data/osm-park-paths.geojson,
+// because OpenStreetMap data is under the Open Database Licence (ODbL), not
+// the Singapore Open Data Licence: the licence covers that file only, and
+// whichever change first draws its lines must show "© OpenStreetMap
+// contributors" wherever they appear, with a test for it.
+//
+// Run by .github/workflows/osm-refresh.yml (the Overpass API isn't reachable
+// from every machine). Locally: node scripts/osm/parks.mjs
+
+import { writeFile } from 'node:fs/promises';
+import { pathToFileURL } from 'node:url';
+
+export const OSM_PARKS = [
+  // trail: the trail's name in our database. area: the park's name in
+  // OpenStreetMap, or bbox: [south, west, north, east] where no area fits.
+  { trail: 'Sungei Buloh Wetland Reserve', area: 'Sungei Buloh Wetland Reserve' },
+  { trail: 'Kranji Marshes', area: 'Kranji Marshes' },
+  { trail: 'Coney Island Park', area: 'Coney Island Park' },
+  { trail: 'Bidadari Park Connector', area: 'Bidadari Park' },
+  // Sentosa as a whole is mostly resorts, so only the Imbiah nature area.
+  { trail: 'Sentosa Nature Trails', bbox: [1.2505, 103.8115, 1.2585, 103.8235] },
+];
+
+// Ways people walk on. Roads and service lanes are left out.
+const WALKABLE = 'footway|path|pedestrian|track|steps|cycleway|bridleway';
+const ENDPOINT = 'https://overpass-api.de/api/interpreter';
+export const OUTPUT = 'public/data/osm-park-paths.geojson';
+
+// Singapore, [south, west, north, east]: an area name can match a park
+// anywhere in the world, so every query and every point stays inside this.
+export const SINGAPORE = [1.13, 103.55, 1.48, 104.1];
+const inSingapore = ([lon, lat]) =>
+  lat >= SINGAPORE[0] && lat <= SINGAPORE[2] && lon >= SINGAPORE[1] && lon <= SINGAPORE[3];
+
+/** @param {{ area?: string, bbox?: number[] }} park */
+export function query({ area, bbox }) {
+  const ways = `["highway"~"^(${WALKABLE})$"]["access"!~"^(private|no)$"]`;
+  if (bbox) return `[out:json][timeout:60];\nway(${bbox.join(',')})${ways};\nout geom tags;`;
+  const name = area.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+  return `[out:json][timeout:60];\narea["name"="${name}"]->.park;\nway(area.park)(${SINGAPORE.join(',')})${ways};\nout geom tags;`;
+}
+
+/** One park's ways as GeoJSON LineStrings, with the tags a walker cares about. */
+export function toFeatures(trail, elements) {
+  return elements
+    .filter(e => e.type === 'way' && Array.isArray(e.geometry) && e.geometry.length > 1)
+    .filter(e => e.geometry.every(p => inSingapore([p.lon, p.lat])))
+    .map(e => ({
+      type: 'Feature',
+      properties: {
+        trail,
+        osmId: e.id,
+        highway: e.tags?.highway ?? null,
+        name: e.tags?.name ?? null,
+        bridge: e.tags?.bridge === 'yes' || e.tags?.bridge === 'boardwalk' || null,
+      },
+      geometry: { type: 'LineString', coordinates: e.geometry.map(p => [Number(p.lon.toFixed(5)), Number(p.lat.toFixed(5))]) },
+    }));
+}
+
+/** The file we write: the paths with their licence, credit and download date. */
+export function buildCollection(features, date) {
+  return {
+    type: 'FeatureCollection',
+    licence: 'Open Database Licence (ODbL) 1.0, https://opendatacommons.org/licenses/odbl/1-0/',
+    attribution: '© OpenStreetMap contributors, https://www.openstreetmap.org/copyright',
+    downloaded: date.toISOString().slice(0, 10),
+    features,
+  };
+}
+
+export async function fetchPark(park) {
+  const { trail } = park;
+  const label = park.area ?? trail;
+  const response = await fetch(ENDPOINT, {
+    method: 'POST',
+    headers: { 'User-Agent': 'hikelah-open-data-script', 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ data: query(park) }),
+    signal: AbortSignal.timeout(90_000),
+  });
+  if (!response.ok) throw new Error(`Overpass ${response.status} for ${label}`);
+  const json = await response.json();
+  // Overpass answers 200 with a remark when it runs out of time or memory,
+  // and the paths are then only part of the park.
+  if (json.remark) throw new Error(`Overpass: ${json.remark} for ${label}`);
+  const features = toFeatures(trail, json.elements ?? []);
+  if (features.length === 0) throw new Error(`No paths found for ${label}: check its name or box in OpenStreetMap`);
+  return features;
+}
+
+async function main() {
+  const features = [];
+  const summary = [];
+  for (const park of OSM_PARKS) {
+    const found = await fetchPark(park);
+    features.push(...found);
+    summary.push(`- ${park.trail}: ${found.length} paths`);
+    await new Promise(r => setTimeout(r, 2000)); // be kind to the public Overpass server
+  }
+  const collection = buildCollection(features, new Date());
+  await writeFile(OUTPUT, `${JSON.stringify(collection)}\n`);
+  console.log(`Wrote ${features.length} paths to ${OUTPUT}\n${summary.join('\n')}`);
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    await writeFile(process.env.GITHUB_STEP_SUMMARY, `## OpenStreetMap park paths (${collection.downloaded})\n\n${summary.join('\n')}\n`, { flag: 'a' });
+  }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch(error => {
+    console.error(error.message);
+    process.exit(1);
+  });
+}
