@@ -2,6 +2,10 @@
    Everything still reads with no motion at all: people who prefer less get the
    finished picture, and browsers without scroll-driven animation do too. */
 
+/* The one-line banner above the hero (components/home/NewsBanner.tsx) moves
+   everything under it down, including where the first-visit circle closes. */
+.home-news { --banner-h: 48px; }
+
 /* Hero photo: fades into the dark panel, beside the words on wide screens and
    under them on phones. */
 .home-view {
@@ -57,7 +61,7 @@
   html[data-intro] { --intro: 2.5s; }
   html[data-intro] .home-veil {
     --x: 60%;
-    --y: 569px;
+    --y: calc(569px + var(--banner-h, 0px));
     position: fixed;
     inset: 0;
     z-index: 60;
@@ -81,7 +85,7 @@
   .home-mark { width: auto; height: clamp(64px, 9vh, 88px); animation: home-mark 0.6s ease-out 0.75s both; }
 }
 @media (prefers-reduced-motion: no-preference) and (min-width: 861px) {
-  html[data-intro] .home-veil { --x: 72%; --y: 220px; }
+  html[data-intro] .home-veil { --x: 72%; --y: calc(220px + var(--banner-h, 0px)); }
 }
 
 /* Motion tied to scrolling, where the browser has it. */

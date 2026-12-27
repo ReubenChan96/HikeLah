@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test';
+import { homeBanner, RELEASES } from '@/lib/releaseNotes';
 import { openTrailList, openTrailPage, picture, SAMPLE_WEATHER, sidewaysScroll } from './phone';
 
-// Four journeys a parent makes on a phone. The Google map needs a key that
+// Five journeys a parent makes on a phone. The Google map needs a key that
 // these tests don't have, so nothing here checks lines, pins or the map's
 // look: see "What they can't see" in docs/browser-tests.md.
 
@@ -26,6 +27,19 @@ test('the home page fits a phone and leads to the Basic walks', async ({ page })
   await page.getByRole('link', { name: 'Basic trails' }).tap();
   await expect(page).toHaveURL(/\/explore\?f=level-basic$/);
   await expect(page.getByRole('button', { name: 'Basic', exact: true })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('the home page banner leads to the release notes', async ({ page }) => {
+  await page.goto('/');
+  const banner = page.getByRole('link', { name: /see what's new/i });
+  // The banner comes down by itself after BANNER_DAYS (lib/releaseNotes.ts), and the footer link stays.
+  await (homeBanner(new Date()) ? banner : page.getByRole('link', { name: "What's new" })).tap();
+
+  await expect(page).toHaveURL(/\/whats-new$/);
+  await expect(page.getByRole('heading', { level: 1, name: "What's new on Hikelah" })).toBeInViewport();
+  await expect(page.getByRole('heading', { level: 2 }).first()).toHaveText(RELEASES[0].title);
+  expect(await sidewaysScroll(page)).toBe(0);
+  await picture(page, '5-whats-new', { fullPage: true });
 });
 
 test('someone looking for an easy walk can find one in Explore', async ({ page }) => {

@@ -88,7 +88,7 @@ export default function AboutMePage() {
           <div className="rounded-[2rem] bg-brand-pale px-6 py-8 sm:px-8">
             <h2 className="font-display text-3xl font-bold text-brand-deep">How it started</h2>
             <p className="mt-3 leading-relaxed text-ink/85">
-              I built the first version on my own in early 2024, through a Tech Up programme, as a simple trail finder
+              I built the first version on my own in May 2024, through a Tech Up programme, as a simple trail finder
               that used open data from data.gov.sg.
             </p>
             <p className="mt-3 leading-relaxed text-ink/85">

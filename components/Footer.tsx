@@ -34,6 +34,7 @@ const columns = [
     title: 'Hikelah',
     links: [
       { href: '/about-me', label: 'About' },
+      { href: '/whats-new', label: "What's new" },
       { href: '/useful-links', label: 'Useful links' },
       { href: '/about-me#measuring', label: 'What we measure' },
     ],
