@@ -1,9 +1,10 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { buildGraph, routeNetwork } from '@/lib/routeGraph';
 import { buildRoute } from '@/lib/buildRoutes';
-import { ROUTES } from '@/lib/routes';
+import { ROUTES, mapRoutes } from '@/lib/routes';
+import { routeLengths } from '@/lib/trailLength';
 import { TRAIL_STARTS } from '@/lib/trailNavigation';
 import type { TrackCollection } from '@/lib/trailTracks';
 
@@ -45,5 +46,22 @@ describe('routes', () => {
       expect(ratio).toBeGreaterThan(0.7);
       expect(ratio).toBeLessThan(1.3);
     });
+  });
+});
+
+describe('route lengths', () => {
+  // lib/routeLengths.json lets pages show a trail's traced length without
+  // tracing it on every request. Run UPDATE_ROUTE_LENGTHS=1 npx vitest run
+  // tests/routes.test.ts after changing a route or refreshing the data.
+  const built = Object.fromEntries(
+    mapRoutes().map(r => [r.trail, buildRoute(r.network === 'connectors' ? connectorGraph : graph, r).km]),
+  );
+
+  it('match the routes as traced now', () => {
+    if (process.env.UPDATE_ROUTE_LENGTHS) {
+      writeFileSync(path.join(process.cwd(), 'lib', 'routeLengths.json'), `${JSON.stringify(built, null, 2)}\n`);
+      return;
+    }
+    expect(routeLengths).toEqual(built);
   });
 });

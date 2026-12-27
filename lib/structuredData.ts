@@ -1,6 +1,7 @@
 import type { Trail } from '@/types/trail';
 import { LEVELS, levelOf } from '@/lib/levels';
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL, absoluteUrl } from '@/lib/site';
+import { trailLengthKm } from '@/lib/trailLength';
 
 // schema.org JSON-LD, so search engines and AI answer engines can read what a
 // page is about: the site itself on the home page, and each trail as a
@@ -54,7 +55,7 @@ export function trailJsonLd(
   if (point) json.geo = { '@type': 'GeoCoordinates', latitude: point.lat, longitude: point.lng };
   const level = levelOf(trail.difficulty);
   const facts = [
-    trail.lengthKm ? `${trail.lengthKm} km` : null,
+    trailLengthKm(trail) ? `${trailLengthKm(trail)} km` : null,
     level ? `${LEVELS[level].label} level` : null,
   ].filter(Boolean);
   if (facts.length) json.disambiguatingDescription = facts.join(', ');

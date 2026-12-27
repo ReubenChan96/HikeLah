@@ -38,7 +38,8 @@ describe('trailJsonLd', () => {
   });
 
   it('leaves out what we do not know', () => {
-    const json = trailJsonLd({ ...trail, description: null, lengthKm: null, difficulty: null }, null, null);
+    // A trail with no traced route, so no length from the map either.
+    const json = trailJsonLd({ ...trail, name: 'Unmapped Trail', description: null, lengthKm: null, difficulty: null }, null, null);
     expect(json).not.toHaveProperty('geo');
     expect(json).not.toHaveProperty('image');
     expect(json).not.toHaveProperty('description');

@@ -2,6 +2,7 @@ import { hasClosure } from '@/lib/closures';
 import { levelOf } from '@/lib/levels';
 import type { Trail, TrailMeta } from '@/types/trail';
 import { trailImage } from '@/lib/buildTrailData';
+import { trailLengthKm } from '@/lib/trailLength';
 
 // What the home page shows parents. Everything here is derived from the
 // trails table and trail-metadata.json, so the page never claims more than
@@ -86,7 +87,7 @@ export function pickFamilyTrails(
       id: t.id,
       name: t.name,
       imageUrl: metaByName[t.name].imageUrl,
-      lengthKm: t.lengthKm,
+      lengthKm: trailLengthKm(t),
       duration: formatDuration(t.estimatedHours),
       nearestMRT: t.nearestMRT,
       toilets: t.toilets === true,
