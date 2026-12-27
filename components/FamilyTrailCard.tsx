@@ -1,24 +1,9 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import type { FamilyTrail } from '@/lib/familyTrails';
+import LineIcon from './LineIcon';
 
-function Check() {
-  return (
-    <svg viewBox="0 0 16 16" className="w-4 h-4 flex-none" aria-hidden="true" focusable="false">
-      <path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-function TrainIcon() {
-  return (
-    <svg viewBox="0 0 16 16" className="w-4 h-4 flex-none" aria-hidden="true" focusable="false">
-      <rect x="3" y="1.5" width="10" height="10" rx="2.5" fill="none" stroke="currentColor" strokeWidth={1.6} />
-      <path d="M3 7h10M5.5 14.5l1.5-3M10.5 14.5l-1.5-3" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" />
-    </svg>
-  );
-}
-
+/** A tall photo card on the home page. The row it sits in (.home-trio, app/home.css) widens the one you point at. */
 export default function FamilyTrailCard({ trail }: { trail: FamilyTrail }) {
   const facilities = [
     trail.toilets && 'Toilets',
@@ -29,43 +14,28 @@ export default function FamilyTrailCard({ trail }: { trail: FamilyTrail }) {
   return (
     <Link
       href={`/trails/${trail.id}`}
-      className="group flex flex-col h-full rounded-3xl bg-white overflow-hidden ring-1 ring-brand-dark/10 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-sun"
+      className="relative block h-full overflow-clip rounded-3xl bg-brand-deep text-brand-bg focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[-8px] focus-visible:outline-sun"
     >
-      <div className="relative aspect-[4/3] overflow-hidden">
-        <Image
-          src={trail.imageUrl}
-          alt=""
-          fill
-          sizes="(min-width: 768px) 33vw, 80vw"
-          className="object-cover transition-transform duration-500 group-hover:scale-105"
-        />
+      <div className="home-pan absolute inset-x-0 -top-[8%] h-[116%]">
+        <Image src={trail.imageUrl} alt="" fill sizes="(min-width: 861px) 580px, 84vw" className="object-cover" />
+      </div>
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(36,56,10,0)_38%,rgba(36,56,10,.82)_66%,rgba(36,56,10,.96)_100%)]" />
+      <div className="absolute bottom-[26px] left-[26px] flex w-[min(260px,_calc(100%_-_52px))] flex-col gap-2.5 text-[15px] leading-[22px]">
+        <h3 className="font-display text-[28px] font-semibold leading-[31px]">{trail.name}</h3>
         {trail.lengthKm !== null && (
-          <p className="absolute left-3 top-3 rounded-full bg-brand-deep/85 px-3 py-1 text-sm font-semibold text-brand-bg">
+          <p className="text-[17px] font-semibold text-sun-light">
             {trail.lengthKm} km{trail.duration ? `, about ${trail.duration}` : ''}
           </p>
         )}
-      </div>
-
-      <div className="flex flex-1 flex-col gap-3 p-5">
-        <h3 className="font-display text-2xl font-bold leading-tight text-brand-deep group-hover:underline decoration-sun decoration-4 underline-offset-4">
-          {trail.name}
-        </h3>
-
-        <ul className="flex flex-wrap gap-2" aria-label="Facilities">
+        <ul className="flex flex-wrap gap-x-4 gap-y-1" aria-label="Facilities">
           {facilities.map(f => (
-            <li key={f} className="inline-flex items-center gap-1.5 rounded-full bg-brand-pale px-3 py-1 text-sm text-brand-dark">
-              <Check />
+            <li key={f} className="inline-flex items-center gap-1.5">
+              <LineIcon name="tick" size={15} strokeWidth={2.7} className="text-sun" />
               {f}
             </li>
           ))}
         </ul>
-
-        {trail.nearestMRT && (
-          <p className="mt-auto flex items-center gap-2 text-sm text-ink/80">
-            <TrainIcon />
-            Near {trail.nearestMRT}
-          </p>
-        )}
+        {trail.nearestMRT && <p>Near {trail.nearestMRT}</p>}
       </div>
     </Link>
   );

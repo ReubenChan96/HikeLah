@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { openTrailList, openTrailPage, picture, SAMPLE_WEATHER } from './phone';
+import { openTrailList, openTrailPage, picture, SAMPLE_WEATHER, sidewaysScroll } from './phone';
 
-// Three journeys a parent makes on a phone. The Google map needs a key that
+// Four journeys a parent makes on a phone. The Google map needs a key that
 // these tests don't have, so nothing here checks lines, pins or the map's
 // look: see "What they can't see" in docs/browser-tests.md.
 
@@ -12,6 +12,20 @@ const RIDGE_WALK = 'Mount Faber to Labrador';
 test.beforeEach(async ({ context }) => {
   await context.route('**/api/weather?*', route => route.fulfill({ json: SAMPLE_WEATHER }));
   await context.route('https://www.google.com/**', route => route.fulfill({ body: 'Google Maps would open here' }));
+});
+
+test('the home page fits a phone and leads to the Basic walks', async ({ page }) => {
+  await page.goto('/');
+  const heading = page.getByRole('heading', { level: 1 });
+  await expect(heading).toBeInViewport();
+  await expect(page.getByRole('link', { name: 'Explore trails' }).first()).toBeInViewport();
+  // Nothing sticks out past the edge of the phone.
+  expect(await sidewaysScroll(page)).toBe(0);
+  await picture(page, '0-home', { fullPage: true });
+
+  await page.getByRole('link', { name: 'Basic trails' }).tap();
+  await expect(page).toHaveURL(/\/explore\?f=level-basic$/);
+  await expect(page.getByRole('button', { name: 'Basic', exact: true })).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('someone looking for an easy walk can find one in Explore', async ({ page }) => {
@@ -36,8 +50,7 @@ test('a trail page answers how long, how hard and how to get there', async ({ pa
   await expect(page.getByText(SAMPLE_WEATHER.advice.headline)).toBeVisible();
 
   // Nothing sticks out past the edge of the phone.
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-  expect(overflow).toBe(0);
+  expect(await sidewaysScroll(page)).toBe(0);
   await picture(page, '3-trail-page-NO-GOOGLE-MAP', { fullPage: true });
 });
 

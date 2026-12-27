@@ -17,6 +17,11 @@ export async function picture(page: Page, name: string, options: { fullPage?: bo
   await page.screenshot({ path: `phone-screenshots/${name}.png`, ...options });
 }
 
+/** How many pixels the page can scroll sideways: more than 0 means something is wider than the phone. */
+export function sidewaysScroll(page: Page): Promise<number> {
+  return page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+}
+
 /** Opens Explore and pulls the trail list up over the map, the way a phone starts. */
 export async function openTrailList(page: Page) {
   await page.goto('/explore');

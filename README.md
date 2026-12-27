@@ -50,7 +50,7 @@ Without a reachable database the home page still loads, and /explore shows the
 ## Making a change
 
 1. Branch from `main` and open a pull request.
-2. CI runs lint, typecheck, tests, a build and three journeys in a phone-size
+2. CI runs lint, typecheck, tests, a build and four journeys in a phone-size
    browser, and keeps the screenshots (`docs/browser-tests.md`). Vercel builds
    a preview (behind your Vercel login).
 3. Merge to `main`. Vercel deploys to production in a few minutes.
