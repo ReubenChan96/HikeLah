@@ -67,8 +67,8 @@ changing any words a visitor sees; a test checks them.
 - **A page shows "We lost the path for a moment":** read the error reference on
   the page, then look it up in Vercel's runtime logs or PostHog error tracking.
 - **"max clients reached" from the database:** the Supabase pooler is full.
-  `lib/prisma.ts` keeps one connection per server; `DATABASE_URL` should use
-  Supabase's transaction pooler (port 6543, `?pgbouncer=true&connection_limit=1`).
+  `lib/prisma.ts` keeps one connection per server and moves a session-pooler
+  URL to the transaction pooler (port 6543); see docs/database.md#how-the-app-connects.
 - **A trail shows an old closure, or misses one:** edit `lib/closures.ts`
   (`docs/closures.md` says how; the weekly check below catches most).
 
