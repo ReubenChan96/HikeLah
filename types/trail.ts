@@ -39,10 +39,18 @@ export interface PhotoCredit {
   taken: string; // "YYYY-MM"
 }
 
+// Who a trail may not suit, in our words, from the page that says so (docs/levels.md).
+export interface TrailCaution {
+  text: string;
+  sourceUrl: string;
+  checked: string; // "YYYY-MM"
+}
+
 export interface TrailMeta {
   imageUrl: string;
   imageCredit?: PhotoCredit;
   trailGuideUrl: string;
   headerSubtext: string;
   extraPills: string[];
+  caution?: TrailCaution;
 }

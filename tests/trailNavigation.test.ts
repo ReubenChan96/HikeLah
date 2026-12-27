@@ -65,12 +65,20 @@ describe('trailNavigation', () => {
   it('sends people to the named start and adds the route when there is one', () => {
     const nav = trailNavigation('Southern Ridges', null);
     expect(query(nav!.directionsUrl).get('destination')).toBe(TRAIL_STARTS['Southern Ridges']);
+    expect(nav!.startName).toBe('Mount Faber Park');
     expect(nav!.route?.label).toBe('Walk the route');
+    expect(nav!.route?.fromStart).toBe(true);
+  });
+
+  it('knows when a route begins somewhere other than the start', () => {
+    // Directions go to the station in Bukit Timah, the route starts in Tanjong Pagar.
+    expect(trailNavigation('Rail Corridor', null)!.route?.fromStart).toBe(false);
   });
 
   it('falls back to coordinates for a trail with no named start', () => {
     const nav = trailNavigation('A new trail', { lat: 1.3, lng: 103.9 });
     expect(query(nav!.directionsUrl).get('destination')).toBe('1.3,103.9');
+    expect(nav!.startName).toBeNull();
     expect(nav!.route).toBeNull();
   });
 

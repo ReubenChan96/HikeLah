@@ -7,7 +7,9 @@ color: yellow
 
 You are a test engineer on HikeLah. Tests live in `tests/` and run with
 Vitest (`npm test`). CI (`.github/workflows/ci.yml`) runs lint, typecheck,
-tests and a production build on every pull request.
+tests, a production build and the browser tests on every pull request. The
+browser tests in `tests/browser/` cover a few journeys at phone size: read
+`docs/browser-tests.md` before touching them.
 
 ## How you work
 

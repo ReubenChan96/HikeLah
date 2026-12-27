@@ -56,6 +56,14 @@ and park areas, not in the reserve) and **Coney Island Park** (no clear rule).
 | Bukit Gombak Park | No | [Its page](https://www.nparks.gov.sg/visit/parks/park-detail/bukit-gombak-park/): the park has access, but our walk is the loop with 108 steps |
 | Kranji Marshes | Yes | Its page: everywhere but the Raptor Tower |
 
+### Getting there
+
+Only trails whose car park or nearest MRT we've checked. The rest have no recorded source.
+
+| Trail | Answer | Source |
+| --- | --- | --- |
+| Coney Island Park | No car park on the island, nearest at Punggol Settlement. Nearest station: Punggol Coast MRT | [Its page](https://www.nparks.gov.sg/visit/parks/park-detail/coney-island-park) |
+
 ### Toilets and shelters
 
 No official page says a trail has none, and NParks' facilities map has gaps, so

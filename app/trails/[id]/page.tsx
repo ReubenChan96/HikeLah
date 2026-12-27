@@ -18,6 +18,7 @@ import { formatDuration } from '@/lib/familyTrails';
 import { LEVELS, levelOf } from '@/lib/levels';
 import { LEVEL_STYLES } from '@/components/levelStyles';
 import { walksOf } from '@/lib/walks';
+import TrailCaution from '@/components/TrailCaution';
 import TrailWalks from '@/components/TrailWalks';
 import ComePrepared from '@/components/ComePrepared';
 import { trailNavigation, trailPin } from '@/lib/trailNavigation';
@@ -101,7 +102,7 @@ export default async function TrailPage({ params }: Props) {
       <JsonLd data={trailJsonLd(trail, mapPoint, heroImage)} />
       <TrackTrailOpened trail={trail.name} />
       {/* Breadcrumb */}
-      <div className="container mx-auto px-4 mb-2">
+      <div className="container mx-auto px-4 py-2.5">
         <nav aria-label="breadcrumb">
           <ol className="flex items-center gap-2 text-sm text-gray-500">
             <li><Link href="/" className="text-brand-dark hover:underline">Home</Link></li>
@@ -177,6 +178,7 @@ export default async function TrailPage({ params }: Props) {
             <strong className={LEVEL_STYLES[level].text}>{LEVELS[level].label}:</strong> {LEVELS[level].means}
           </p>
         )}
+        {meta.caution && <TrailCaution caution={meta.caution} />}
       </div>
 
       {(level === 'advanced' || advancedWalk) && <ComePrepared walk={advancedWalk} />}

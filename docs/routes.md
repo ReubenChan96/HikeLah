@@ -20,12 +20,13 @@ both sides of a road. `lib/routeGraph.ts` joins them:
 | Gap | a stop the network can't reach, or only by a long detour: straight line | 6x a path |
 
 After repair: about 500 pieces, the biggest about 290 km. Each route reports
-`bridgedMetres` (bridges and gaps), and the map draws gaps faint, so holes in
-the data stay visible rather than hidden.
+`bridgedMetres` (bridges and gaps), and the map draws gaps of 30 m or more as
+dots on the chosen trail, so holes in the data stay visible rather than hidden.
 
 ## Long routes between parks
 
-Long park connector routes (Eastern Corridor, Western Adventure Loop) leave
+Long park connector routes (Eastern Corridor, Western Adventure Loop, Coast to
+Coast) leave
 the parks, so they set `network: 'connectors'`: they're traced on the Tracks
 lines plus the Park Connector Loop lines and LTA's Cycling Path Network
 (`routeNetwork()` in `lib/routeGraph.ts`). A park connector costs the same as
@@ -64,8 +65,25 @@ the tracks file, so a route doesn't depend on park names in the dataset.
 
 - Rail Corridor: only Bukit Timah Railway Station to Kranji is in the file;
   the southern half is missing, so that's the route.
-- Bedok Reservoir: the south shore path is in pieces; about 700 m of the loop
-  is bridged, and the loop measures 5.5 km against NParks' 4.3 km.
+- Coast to Coast measures 36.8 km against the guide's 36 km. The stops are
+  the guide's checkpoints in order. Three stretches aren't in any open
+  dataset, so they're suggested links: Adam Park Connector up to Lornie,
+  Upper Thomson Road from the Lornie connector (the mapped forest trails
+  west of MacRitchie go another way), and the crossing from Punggol
+  Waterway to Coney Island (the mapped paths loop 3 km round). The guide
+  also lists a tenth checkpoint, Rower's Bay Park, which isn't drawn. Part
+  of the Ang Mo Kio Ave 6 connector is closed to the end of 2028 (see
+  `lib/closures.ts`).
+- Punggol Promenade Nature Walk follows the shore from Punggol Point, 3.0
+  km against the published 2.4 km, which likely starts further along.
+- Bedok Reservoir (still open): at the east end the line goes round by the
+  Bedok North connector, about 0.8 km more. The Park Connector Loop file has
+  the north and west shores as one 3.5 km line, but the south shore is only
+  in short pieces, under the 300 m a stop can snap to, so neither steering
+  stops nor a dotted link (which takes the loop past the 15% bridged limit)
+  fixes it. It needs a better south shore line in the data. Meanwhile the
+  trail panel shows the published 4.3 km and leaves the walk's distances out
+  (`panelLengths()` in `lib/explore.ts`).
 - Eastern Corridor measures 13.8 km against NParks' 18 km. The stops follow
   NParks' list; two short stretches are suggested links (Tampines Ave 9, and
   the underpass into East Coast Park).
@@ -74,8 +92,10 @@ the tracks file, so a route doesn't depend on park names in the dataset.
   Loop file's "Western Adventure Loop" lines add to 54 km, because they
   include every connector in the west, so the route follows the 20 km loop
   through the parks NParks names.
-- Not routed yet: Coast to Coast (no open data for Adam Road to the Lornie
-  connector, about 460 m, or MacRitchie to Bishan-Ang Mo Kio Park, about
-  1 km), Round Island, Chestnut (couldn't confirm the hiking loop), and the
-  trails with no NParks lines (Coney Island, Sungei Buloh, Kranji Marshes,
-  Bidadari, Sentosa).
+- No line at all, so the map shows a pin and the page says so
+  (`components/NoLineNote.tsx`): Coast to Coast (no open data for Adam Road to
+  the Lornie connector, about 460 m, or MacRitchie to Bishan-Ang Mo Kio Park,
+  about 1 km), Round Island, and the trails that aren't in the NParks file
+  (Coney Island, Sungei Buloh, Kranji Marshes, Bidadari, Sentosa).
+- Chestnut shows its park's paths but has no route: couldn't confirm the
+  hiking loop.

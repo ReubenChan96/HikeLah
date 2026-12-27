@@ -1,8 +1,8 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { Position } from '@/lib/geo';
-import { buildTiles, stitchByType, type PathCollection } from '@/lib/pathNetwork';
-import type { TrackCollection } from '@/lib/trailTracks';
+import { buildTiles, stitchByType, stitchLines, type PathCollection } from '@/lib/pathNetwork';
+import { linesOf, type TrackCollection } from '@/lib/trailTracks';
 import { buildGraph, routeNetwork, type Graph } from '@/lib/routeGraph';
 import { buildRoutes, type RouteCollection } from '@/lib/buildRoutes';
 import { mapRoutes } from '@/lib/routes';
@@ -54,4 +54,10 @@ export function loadRoutes(): Promise<RouteCollection> {
   routes ??= Promise.all([loadRouteGraph(), loadConnectorGraph()])
     .then(([parks, connectors]) => buildRoutes(parks, mapRoutes(), connectors));
   return routes;
+}
+
+/** The park connector loops' lines, joined up. */
+export async function loadLoops(): Promise<Position[][]> {
+  const loops: TrackCollection = await readLines(LOOPS);
+  return stitchLines(loops.features.flatMap(f => linesOf(f.geometry)));
 }

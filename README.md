@@ -58,8 +58,9 @@ Without a reachable database the home page still loads, and /explore shows the
 
 2. Test locally (`npm run check`, then `npm run build`), and push once, when the
    pull request is finished. Put small related fixes in one pull request.
-3. Open the pull request. GitHub runs lint, typecheck, tests and a build on it
-   whatever the branch is called.
+3. Open the pull request. Whatever the branch is called, GitHub runs lint,
+   typecheck, tests, a build and four journeys in a phone-size browser, and
+   keeps the screenshots (`docs/browser-tests.md`).
 4. Merge to `main`. Vercel deploys to production in a few minutes.
 
 Vercel's free plan allows 100 deployments a day. Every push to a preview branch

@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:browser": "playwright test",
     "check": "npm run lint && npm run typecheck && npm test",
     "postinstall": "prisma generate",
     "data:check": "node scripts/opendata.mjs check",
@@ -26,6 +27,7 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.7",
+    "@playwright/test": "^1.66.1",
     "@types/google.maps": "^3.67.1",
     "@types/node": "^22",
     "@types/react": "^19",

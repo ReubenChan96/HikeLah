@@ -37,8 +37,6 @@ const ALLOWED: Record<string, string[]> = {
   'lib/mapStyle.ts': ['poi.government'],
   'lib/routes.ts': ['NParks, '],
   'lib/trailTracks.ts': ['Sla - Rail Corridor'], // a park name in the tracks file
-  // The map label changes with the map key (docs/voice.md)
-  'lib/trailLines.ts': ['Bike only (NParks)'],
 };
 
 function sourceFiles(dir: string): string[] {
@@ -90,10 +88,10 @@ describe("Hikelah's voice (docs/voice.md)", () => {
   it('keeps agencies out of trail metadata and trail descriptions', () => {
     const metadata = JSON.parse(readFileSync(path.join(ROOT, 'public/data/trail-metadata.json'), 'utf8')) as Record<
       string,
-      { headerSubtext?: string; extraPills?: string[] }
+      { headerSubtext?: string; extraPills?: string[]; caution?: { text: string } }
     >;
     for (const [name, meta] of Object.entries(metadata)) {
-      expect([name, meta.headerSubtext, ...(meta.extraPills ?? [])].join(' ')).not.toMatch(AGENCY);
+      expect([name, meta.headerSubtext, meta.caution?.text, ...(meta.extraPills ?? [])].join(' ')).not.toMatch(AGENCY);
     }
     const migrations = path.join(ROOT, 'prisma/migrations');
     for (const entry of readdirSync(migrations, { withFileTypes: true }).filter(e => e.isDirectory())) {
