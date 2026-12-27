@@ -21,10 +21,31 @@ flow:
    throwaway database, and review the SQL.
 3. Merge the pull request.
 4. A person runs `npx prisma migrate deploy` against the live database. If the
-   migration says the code must be live first, check that it is.
+   migration says the code must be live first, check that it is. Run it with
+   `DATABASE_URL` set to the Session pooler URL (port 5432) or the direct
+   connection, never the Transaction pooler (6543): migrations need a session.
 
 Don't use `prisma db push` on the live database: it changes the schema without
 leaving a migration, which is how the old files drifted.
+
+## How the app connects
+
+The app (Prisma Client, in `lib/prisma.ts`) connects through Supabase's
+**Transaction pooler**: port 6543, with `pgbouncer=true` (turns off prepared
+statements, which transaction mode doesn't support) and `connection_limit=1`.
+Session mode (port 5432) gives every Vercel instance its own slot until it shuts
+down, and its 15 slots filled after a couple of builds on 26 and 27 Dec 2026,
+taking Explore down.
+
+`DATABASE_URL` in Vercel still holds the Session pooler URL, so
+`runtimeDatabaseUrl()` in `lib/prisma.ts` switches a `*.pooler.supabase.com`
+URL on port 5432 to 6543 and adds those settings, inside the app (runtime and
+`next build`), not the Prisma CLI. Any other URL (localhost, the direct `db.*`
+host, another port) is left alone. Once
+`DATABASE_URL` in Vercel uses port 6543 with
+`?pgbouncer=true&connection_limit=1` for Production and Preview, that switch can
+go. The app runs single queries only; interactive transactions, raw SQL or
+advisory locks would need checking against transaction mode first.
 
 ## Keeping the free database awake
 
