@@ -2,12 +2,14 @@
 // OpenStreetMap. Kept in its own file, public/data/osm-park-paths.geojson,
 // because OpenStreetMap data is under the Open Database Licence (ODbL), not
 // the Singapore Open Data Licence: the licence covers that file only, and
-// the map credits "© OpenStreetMap contributors" wherever its lines show.
+// whichever change first draws its lines must show "© OpenStreetMap
+// contributors" wherever they appear, with a test for it.
 //
 // Run by .github/workflows/osm-refresh.yml (the Overpass API isn't reachable
 // from every machine). Locally: node scripts/osm/parks.mjs
 
 import { writeFile } from 'node:fs/promises';
+import { pathToFileURL } from 'node:url';
 
 export const OSM_PARKS = [
   // trail: the trail's name in our database. area: the park's name in
@@ -25,18 +27,25 @@ const WALKABLE = 'footway|path|pedestrian|track|steps|cycleway|bridleway';
 const ENDPOINT = 'https://overpass-api.de/api/interpreter';
 export const OUTPUT = 'public/data/osm-park-paths.geojson';
 
+// Singapore, [south, west, north, east]: an area name can match a park
+// anywhere in the world, so every query and every point stays inside this.
+export const SINGAPORE = [1.13, 103.55, 1.48, 104.1];
+const inSingapore = ([lon, lat]) =>
+  lat >= SINGAPORE[0] && lat <= SINGAPORE[2] && lon >= SINGAPORE[1] && lon <= SINGAPORE[3];
+
 /** @param {{ area?: string, bbox?: number[] }} park */
 export function query({ area, bbox }) {
   const ways = `["highway"~"^(${WALKABLE})$"]["access"!~"^(private|no)$"]`;
   if (bbox) return `[out:json][timeout:60];\nway(${bbox.join(',')})${ways};\nout geom tags;`;
-  const name = area.replace(/"/g, '\\"');
-  return `[out:json][timeout:60];\narea["name"="${name}"]->.park;\nway(area.park)${ways};\nout geom tags;`;
+  const name = area.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+  return `[out:json][timeout:60];\narea["name"="${name}"]->.park;\nway(area.park)(${SINGAPORE.join(',')})${ways};\nout geom tags;`;
 }
 
 /** One park's ways as GeoJSON LineStrings, with the tags a walker cares about. */
 export function toFeatures(trail, elements) {
   return elements
     .filter(e => e.type === 'way' && Array.isArray(e.geometry) && e.geometry.length > 1)
+    .filter(e => e.geometry.every(p => inSingapore([p.lon, p.lat])))
     .map(e => ({
       type: 'Feature',
       properties: {
@@ -50,16 +59,31 @@ export function toFeatures(trail, elements) {
     }));
 }
 
-async function fetchPark(park) {
+/** The file we write: the paths with their licence, credit and download date. */
+export function buildCollection(features, date) {
+  return {
+    type: 'FeatureCollection',
+    licence: 'Open Database Licence (ODbL) 1.0, https://opendatacommons.org/licenses/odbl/1-0/',
+    attribution: '© OpenStreetMap contributors, https://www.openstreetmap.org/copyright',
+    downloaded: date.toISOString().slice(0, 10),
+    features,
+  };
+}
+
+export async function fetchPark(park) {
   const { trail } = park;
   const label = park.area ?? trail;
   const response = await fetch(ENDPOINT, {
     method: 'POST',
     headers: { 'User-Agent': 'hikelah-open-data-script', 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({ data: query(park) }),
+    signal: AbortSignal.timeout(90_000),
   });
   if (!response.ok) throw new Error(`Overpass ${response.status} for ${label}`);
   const json = await response.json();
+  // Overpass answers 200 with a remark when it runs out of time or memory,
+  // and the paths are then only part of the park.
+  if (json.remark) throw new Error(`Overpass: ${json.remark} for ${label}`);
   const features = toFeatures(trail, json.elements ?? []);
   if (features.length === 0) throw new Error(`No paths found for ${label}: check its name or box in OpenStreetMap`);
   return features;
@@ -74,13 +98,7 @@ async function main() {
     summary.push(`- ${park.trail}: ${found.length} paths`);
     await new Promise(r => setTimeout(r, 2000)); // be kind to the public Overpass server
   }
-  const collection = {
-    type: 'FeatureCollection',
-    licence: 'Open Database Licence (ODbL) 1.0, https://opendatacommons.org/licenses/odbl/1-0/',
-    attribution: '© OpenStreetMap contributors, https://www.openstreetmap.org/copyright',
-    downloaded: new Date().toISOString().slice(0, 10),
-    features,
-  };
+  const collection = buildCollection(features, new Date());
   await writeFile(OUTPUT, `${JSON.stringify(collection)}\n`);
   console.log(`Wrote ${features.length} paths to ${OUTPUT}\n${summary.join('\n')}`);
   if (process.env.GITHUB_STEP_SUMMARY) {
@@ -88,7 +106,7 @@ async function main() {
   }
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   main().catch(error => {
     console.error(error.message);
     process.exit(1);

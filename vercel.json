@@ -2,5 +2,10 @@
   "framework": "nextjs",
   "regions": [
     "sin1"
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "osm/refresh": false
+    }
+  }
 }
