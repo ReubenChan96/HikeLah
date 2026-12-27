@@ -4,7 +4,7 @@ import NoLineNote from '@/components/NoLineNote';
 import LineIcon, { type IconName } from '@/components/LineIcon';
 import TrackTrailOpened from '@/components/TrackTrailOpened';
 import type { RouteSummary } from '@/lib/buildRoutes';
-import type { ExploreTrail } from '@/lib/explore';
+import { panelLengths, type ExploreTrail } from '@/lib/explore';
 import { LEVELS } from '@/lib/levels';
 import { walkStops, walkSummary, type WalkStop } from '@/lib/trailWalk';
 import { useShare } from '@/lib/useShare';
@@ -35,8 +35,9 @@ interface TrailPreviewProps {
 /** One trail in the Explore panel: photo, figures, closures, the walk stop by stop and what's along it. */
 export default function TrailPreview({ trail, away, route, missingLine, onBack }: TrailPreviewProps) {
   const { share, copied } = useShare(trail.name);
+  const { fullTrail, walkKm } = panelLengths(trail, route);
   const stats = [
-    { label: 'Full trail', value: trail.distance },
+    { label: 'Full trail', value: fullTrail },
     { label: 'Time', value: trail.duration },
     { label: 'Level', value: trail.level && LEVELS[trail.level].label },
   ].filter(s => s.value);
@@ -99,9 +100,9 @@ export default function TrailPreview({ trail, away, route, missingLine, onBack }
             {route && (
               <>
                 <p className="mt-1 font-semibold">{route.name}</p>
-                <p>{walkSummary(route)}</p>
+                <p>{walkSummary(route, walkKm)}</p>
                 <ol className="mt-[18px]">
-                  {walkStops(route, trail.closures).map((stop, i, all) => (
+                  {walkStops(route, trail.closures, walkKm).map((stop, i, all) => (
                     <Stop key={`${i}-${stop.name}`} stop={stop} last={i === all.length - 1} />
                   ))}
                 </ol>
@@ -219,7 +220,7 @@ function Stop({ stop, last }: { stop: WalkStop; last: boolean }) {
         {stop.note && <span className="block text-sm text-[#56614A]">{stop.note}</span>}
         {stop.closed && <span className="block text-sm text-[#9A3412]">Closed section near here, see the notice above</span>}
       </span>
-      <span className="flex-none text-[15px] text-[#56614A]">{stop.distance}</span>
+      {stop.distance && <span className="flex-none text-[15px] text-[#56614A]">{stop.distance}</span>}
     </li>
   );
 }
