@@ -15,6 +15,7 @@ import TrailMap from '@/components/TrailMap';
 import NavigateButtons from '@/components/NavigateButtons';
 import { trailImage } from '@/lib/buildTrailData';
 import { formatDuration } from '@/lib/familyTrails';
+import { trailLengthKm } from '@/lib/trailLength';
 import { LEVELS, levelOf } from '@/lib/levels';
 import { LEVEL_STYLES } from '@/components/levelStyles';
 import { walksOf } from '@/lib/walks';
@@ -75,6 +76,7 @@ export default async function TrailPage({ params }: Props) {
 
   const trail = await getTrail(numId);
   if (!trail) notFound();
+  const shownKm = trailLengthKm(trail);
 
   const meta = trailMetadata[trail.name] ?? {};
   const heroImage = trailImage(meta);
@@ -161,7 +163,7 @@ export default async function TrailPage({ params }: Props) {
       <div className="container mx-auto px-4 mb-6">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {[
-            { icon: 'fas fa-route',       label: 'Distance',     value: trail.lengthKm ? `${trail.lengthKm} km` : '—' },
+            { icon: 'fas fa-route',       label: 'Distance',     value: shownKm ? `${shownKm} km` : '—' },
             { icon: 'fas fa-clock',       label: 'Est. Duration', value: formatDuration(trail.estimatedHours) ?? '—' },
             { icon: 'fas fa-mountain',    label: 'Level',         value: level ? LEVELS[level].label : '—', extraClass: level ? LEVEL_STYLES[level].text : '' },
             { icon: 'fas fa-shoe-prints', label: 'Terrain',       value: trail.terrainType ?? '—' },
