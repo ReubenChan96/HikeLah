@@ -18,7 +18,8 @@
     "extraPills": ["Family-friendly"]
   },
   "Eastern Corridor": {
-    "imageUrl": "/assets/img/eastern-corridor.jpeg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Sungei_Tampines_2022.jpg/1280px-Sungei_Tampines_2022.jpg",
+    "imageCredit": {"author": "DreamyBeluga", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sungei_Tampines_2022.jpg", "taken": "2022-07"},
     "trailGuideUrl": "https://thesmartlocal.com/read/eastern-corridor-cycling-guide/",
     "headerSubtext": "",
     "extraPills": ["Bike-friendly"]
