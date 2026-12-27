@@ -50,14 +50,14 @@
 @media (prefers-reduced-motion: no-preference) {
   .home-trio > li { transition: flex-grow 0.55s cubic-bezier(0.3, 0.7, 0.2, 1); }
 
-  /* The trail along the bridge draws itself, then its end appears. */
+  /* The trail along the walkway draws itself, then its end appears. */
   .home-draw { animation: home-draw 3.4s cubic-bezier(0.5, 0, 0.2, 1) var(--intro, 0.5s) both; }
   .home-arrive { animation: home-arrive 0.5s ease calc(var(--intro, 0.5s) + 3s) both; }
 
   html[data-intro] { --intro: 2.5s; }
   html[data-intro] .home-veil {
-    --x: 35%;
-    --y: 588px;
+    --x: 60%;
+    --y: 569px;
     position: fixed;
     inset: 0;
     z-index: 60;
@@ -81,7 +81,7 @@
   .home-mark { width: auto; height: clamp(64px, 9vh, 88px); animation: home-mark 0.6s ease-out 0.75s both; }
 }
 @media (prefers-reduced-motion: no-preference) and (min-width: 861px) {
-  html[data-intro] .home-veil { --x: 58%; --y: 246px; }
+  html[data-intro] .home-veil { --x: 72%; --y: 220px; }
 }
 
 /* Motion tied to scrolling, where the browser has it. */

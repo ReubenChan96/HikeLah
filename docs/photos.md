@@ -1,7 +1,12 @@
-# Trail photos
+# Photos
 
 Each trail has at most one photo: `imageUrl` in `public/data/trail-metadata.json`.
 A trail without one shows a leaf tile (`components/explore/TrailPhoto.tsx`).
+
+The home page photo and its credit are in `lib/heroPhoto.ts`. The dotted trail is
+traced over that one photo and hidden where trees cover the path, so a new photo
+needs new shapes in `components/home/HeroPhoto.tsx`. It also needs new `--x` and
+`--y` in `app/home.css`, for the spot where the first visit's opening closes.
 
 ## Adding or changing a photo
 
@@ -22,7 +27,7 @@ Optimised copies are cached for 31 days, so give a replacement a new file name.
 - Bukit Gombak Park has no photo. Commons only has the old Bukit Gombak Trail
   near Little Guilin, about 1 km away (checked December 2026).
 - Mount Faber to Labrador, Bukit Timah to Mandai and Mandai Track 15 have none yet.
-- The 11 photos in `public/assets/img/` from before December 2026 have no recorded
+- The 9 photos in `public/assets/img/` from before December 2026 have no recorded
   source. Confirm where each came from, or replace it.
 - Commons photos load from Wikimedia's servers through our image optimiser. If a
   file is removed there, that trail loses its photo when the cached copy expires.

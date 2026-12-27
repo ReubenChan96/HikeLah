@@ -18,7 +18,8 @@
     "extraPills": ["Family-friendly"]
   },
   "Eastern Corridor": {
-    "imageUrl": "/assets/img/eastern-corridor.jpeg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Sungei_Tampines_2022.jpg/1280px-Sungei_Tampines_2022.jpg",
+    "imageCredit": {"author": "DreamyBeluga", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sungei_Tampines_2022.jpg", "taken": "2022-07"},
     "trailGuideUrl": "https://thesmartlocal.com/read/eastern-corridor-cycling-guide/",
     "headerSubtext": "",
     "extraPills": ["Bike-friendly"]
@@ -65,7 +66,8 @@
     "extraPills": ["Bike-friendly"]
   },
   "Southern Ridges": {
-    "imageUrl": "/assets/img/southern-ridges.webp",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Southern_Ridges_Chuttersnap_1.jpg/1280px-Southern_Ridges_Chuttersnap_1.jpg",
+    "imageCredit": {"author": "Chuttersnap", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Southern_Ridges_Chuttersnap_1.jpg", "taken": "2019-10"},
     "trailGuideUrl": "https://www.nparks.gov.sg/docs/default-source/parks-docs/shared/hortpark-southern-ridges-diy-walk.pdf",
     "headerSubtext": "",
     "extraPills": ["Family-friendly"]

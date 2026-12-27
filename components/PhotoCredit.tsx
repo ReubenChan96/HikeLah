@@ -4,10 +4,18 @@ const MONTH = new Intl.DateTimeFormat('en-SG', { month: 'long', year: 'numeric',
 
 // The credit Creative Commons licences ask for: author, source, licence and
 // that we changed it. The month tells visitors how old the view is.
-export default function PhotoCredit({ credit }: { credit: Credit }) {
+export default function PhotoCredit({
+  credit,
+  changes = 'cropped',
+  className = 'container mx-auto -mt-4 mb-6 px-4',
+}: {
+  credit: Credit;
+  changes?: string;
+  className?: string;
+}) {
   const link = 'underline underline-offset-2 hover:text-brand-dark';
   return (
-    <p className="container mx-auto -mt-4 mb-6 px-4 text-xs text-gray-600">
+    <p className={`${className} text-xs text-gray-600`}>
       <a href={credit.sourceUrl} target="_blank" rel="noopener noreferrer" className={link}>
         Photo
       </a>{' '}
@@ -15,7 +23,7 @@ export default function PhotoCredit({ credit }: { credit: Credit }) {
       <a href={credit.licenseUrl} target="_blank" rel="noopener noreferrer" className={link}>
         {credit.license}
       </a>
-      , cropped
+      , {changes}
     </p>
   );
 }
