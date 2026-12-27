@@ -9,9 +9,8 @@ on:
     - cron: '0 2 1 * *'
   workflow_dispatch:
 
-permissions:
-  contents: write
-  pull-requests: write
+# Nothing by default; the one job below asks only for what it needs.
+permissions: {}
 
 concurrency:
   group: osm-refresh
@@ -21,10 +20,15 @@ jobs:
   refresh:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # Write access only to push the osm/refresh branch and open its pull
+    # request. No secrets: the Overpass API needs no key.
+    permissions:
+      contents: write
+      pull-requests: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
 
@@ -32,11 +36,11 @@ jobs:
         run: node scripts/osm/parks.mjs
 
       - name: Open or update the pull request
-        uses: peter-evans/create-pull-request@v7
+        uses: peter-evans/create-pull-request@84ae59a2cdc2258d6fa0732dd66352dddae2a412 # v7.0.9
         with:
           branch: osm/refresh
           delete-branch: true
           commit-message: 'data: refresh OpenStreetMap park paths'
           title: 'Refresh OpenStreetMap park paths'
-          body: 'Walking paths for Sungei Buloh, Kranji Marshes, Coney Island, Bidadari and Sentosa from OpenStreetMap (ODbL). See the run summary for counts. Check the lines before merging.'
+          body: 'Walking paths for Sungei Buloh, Kranji Marshes, Coney Island, Bidadari and Sentosa from OpenStreetMap, © OpenStreetMap contributors, under the Open Database Licence (ODbL). The run summary has the counts and the download date is in the file. Pull requests opened by this job do not start CI, so check the lines and run the checks before merging.'
           add-paths: public/data/osm-park-paths.geojson

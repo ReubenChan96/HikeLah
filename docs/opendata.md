@@ -150,3 +150,22 @@ until the table is updated.
   dataset from there, push the pipeline change to a branch and run **Open
   data refresh** on that branch with *force*; it opens a pull request into the
   branch with the built files.
+
+## OpenStreetMap paths for the small parks
+
+No data.gov.sg dataset maps the paths in Sungei Buloh, Kranji Marshes, Coney
+Island, Bidadari or Sentosa's Imbiah area, so those come from OpenStreetMap.
+
+- **Licence:** Open Database Licence (ODbL) 1.0, not the Singapore Open Data
+  Licence. The data lives in its own file, `public/data/osm-park-paths.geojson`,
+  so the ODbL covers that file only. It carries the licence, the credit and
+  the download date. Wherever its lines appear, the map shows
+  "© OpenStreetMap contributors" with a link to
+  https://www.openstreetmap.org/copyright.
+- **How it's refreshed:** `.github/workflows/osm-refresh.yml` runs
+  `scripts/osm/parks.mjs` by hand from the Actions tab or on the 1st of each
+  month, and opens one pull request from `osm/refresh`. It needs no secrets,
+  and its actions are pinned to commits. Pull requests it opens don't start
+  CI, so run the checks and look at the lines before merging.
+- **Closures:** OpenStreetMap doesn't know about closures. Check each park's
+  lines against `lib/closures.ts` and the park's own page before showing them.
