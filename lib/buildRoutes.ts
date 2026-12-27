@@ -29,6 +29,8 @@ export interface BuiltRoute {
   maxSnapMetres: number;
   stops: BuiltStop[];
   coordinates: Position[];
+  /** Traced partly on OpenStreetMap's paths, so wherever it's drawn must credit OpenStreetMap. */
+  osm: boolean;
 }
 
 /** What the explore page needs to show a route beside its trail. */
@@ -119,6 +121,7 @@ export function buildRoute(graph: Graph, route: RouteDefinition): BuiltRoute {
     maxSnapMetres: Math.round(Math.max(...snaps.map(s => s.distance))),
     stops,
     coordinates: line,
+    osm: route.network === 'osm',
   };
 }
 
@@ -175,11 +178,17 @@ export function legPath(graph: Graph, from: number, to: number): Leg {
 
 const round = (km: number) => Math.round(km * 100) / 100;
 
-export function buildRoutes(graph: Graph, routes: RouteDefinition[], connectorGraph: Graph = graph): RouteCollection {
+/** The network a route is traced on (RouteDefinition.network). */
+export function networkFor<G>(route: RouteDefinition, graph: G, connectorGraph: G = graph, osmGraph: G = connectorGraph): G {
+  if (route.network === 'osm') return osmGraph;
+  return route.network === 'connectors' ? connectorGraph : graph;
+}
+
+export function buildRoutes(graph: Graph, routes: RouteDefinition[], connectorGraph: Graph = graph, osmGraph: Graph = connectorGraph): RouteCollection {
   const features: RouteFeature[] = [];
   const summaries: RouteSummary[] = [];
   for (const definition of routes) {
-    const network = definition.network === 'connectors' ? connectorGraph : graph;
+    const network = networkFor(definition, graph, connectorGraph, osmGraph);
     const { coordinates, gaps, ...summary } = buildRoute(network, definition);
     const tag = { trail: summary.trail, id: summary.id };
     features.push({ type: 'Feature', properties: { kind: 'route', ...tag }, geometry: { type: 'LineString', coordinates } });

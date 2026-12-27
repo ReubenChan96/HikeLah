@@ -41,9 +41,11 @@ export interface RouteDefinition {
    * Leave out for a walk inside parks: it's traced on the NParks Tracks
    * paths only. 'connectors' also uses the park connector lines and LTA's
    * cycling paths beside roads, for long routes from park to park (they'd
-   * otherwise jump the gaps in straight lines).
+   * otherwise jump the gaps in straight lines). 'osm' is 'connectors' plus
+   * OpenStreetMap's paths, for the small parks no open government dataset
+   * maps; the map and trail page then credit OpenStreetMap.
    */
-  network?: 'connectors';
+  network?: 'connectors' | 'osm';
 }
 
 export const SHAPE_LABELS: Record<RouteDefinition['shape'], string> = {
@@ -492,6 +494,22 @@ export const ROUTES: RouteDefinition[] = [
   },
 
 
+  {
+    id: 'bidadari-lake',
+    trail: 'Bidadari Park Connector',
+    name: 'Upper Serangoon Road to the lake',
+    shape: 'one-way',
+    network: 'osm',
+    // No open government dataset maps Bidadari's paths yet (the park opened
+    // in 2024), so this is traced on OpenStreetMap's: along the park
+    // connector from the Woodleigh end, then round the lake.
+    stops: [
+      { name: 'Upper Serangoon Road side', at: [103.8728, 1.33953] },
+      { at: [103.874, 1.3388] },
+      { at: [103.8728, 1.338] },
+      { name: 'Lakeside', at: [103.8733, 1.3392] },
+    ],
+  },
 ];
 
 /** One route per trail for the map: drawing every walk at once would be a tangle. */

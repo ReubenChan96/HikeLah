@@ -34,3 +34,9 @@ export function datasetUpdatedMonth(key: string, data: OpenDataSources = sources
   if (Number.isNaN(date.getTime())) return null;
   return date.toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'Asia/Singapore' });
 }
+
+/** OpenStreetMap's credit, required by its licence wherever its paths are drawn. */
+export const OSM_CREDIT = {
+  text: '© OpenStreetMap contributors',
+  url: 'https://www.openstreetmap.org/copyright',
+};

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Bounds, LatLng } from '@/lib/geo';
 import { FILTER_GROUPS, filterTrails } from '@/lib/filters';
-import { openDataCredit } from '@/lib/openDataSources';
+import { OSM_CREDIT, openDataCredit } from '@/lib/openDataSources';
 import { formatDistanceAway, sortByDistance, type ExploreTrail } from '@/lib/explore';
 import { trailPin } from '@/lib/trailNavigation';
 import { haversineKm } from '@/lib/weather';
@@ -344,7 +344,11 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
               <a href="https://data.gov.sg/open-data-licence" className="underline">
                 Singapore Open Data Licence
               </a>
-              . Paths shown are approximate.
+              . Paths in some small parks are{' '}
+              <a href={OSM_CREDIT.url} className="underline">
+                {OSM_CREDIT.text}
+              </a>
+              , under the Open Database Licence. Paths shown are approximate.
             </p>
           </>
         )}

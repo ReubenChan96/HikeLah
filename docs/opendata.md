@@ -159,9 +159,17 @@ Island, Bidadari or Sentosa's Imbiah area, so those come from OpenStreetMap.
 - **Licence:** Open Database Licence (ODbL) 1.0, not the Singapore Open Data
   Licence. The data lives in its own file, `public/data/osm-park-paths.geojson`,
   so the ODbL covers that file only. It carries the licence, the credit and
-  the download date. Nothing draws these lines yet: the change that first
-  does must show "© OpenStreetMap contributors", linked to
-  https://www.openstreetmap.org/copyright, wherever they appear, with a test.
+  the download date. Routes traced on it (`network: 'osm'`, docs/routes.md)
+  show "© OpenStreetMap contributors", linked to
+  https://www.openstreetmap.org/copyright, on the trail page map and the
+  explore map (`components/OsmCredit.tsx`), and the explore and about pages
+  credit it too.
+- **Which parks are drawn:** Bidadari only (Dec 2026). Kranji Marshes has
+  only scattered pieces in OpenStreetMap. Coney Island and Sungei Buloh each
+  have a closure whose section shows only on a PDF notice, so they wait until
+  the section is known or the closure ends. Sentosa's paths don't say which
+  ones make up the Imbiah Trail (1.85 km, Sentosa Nature Discovery to the top
+  of Mount Imbiah, per Sentosa's Dec 2016 release).
 - **How it's refreshed:** `.github/workflows/osm-refresh.yml` runs
   `scripts/osm/parks.mjs` by hand from the Actions tab or on the 1st of each
   month, and opens one pull request from `osm/refresh`. That branch doesn't

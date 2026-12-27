@@ -13,12 +13,14 @@ import { mapRoutes } from '@/lib/routes';
 const SOURCE = path.join(process.cwd(), 'public', 'data', 'merged-NParks-tracks.geojson');
 const LOOPS = path.join(process.cwd(), 'public', 'data', 'park-connector-loops.geojson');
 const CYCLING = path.join(process.cwd(), 'public', 'data', 'cycling-paths.geojson');
+const OSM = path.join(process.cwd(), 'public', 'data', 'osm-park-paths.geojson');
 
 let tracks: Promise<TrackCollection> | null = null;
 let stitched: Promise<Map<string, Position[][]>> | null = null;
 let tiles: Promise<Map<string, PathCollection>> | null = null;
 let graph: Promise<Graph> | null = null;
 let connectorGraph: Promise<Graph> | null = null;
+let osmGraph: Promise<Graph> | null = null;
 let routes: Promise<RouteCollection> | null = null;
 
 export function loadTracks(): Promise<TrackCollection> {
@@ -50,9 +52,16 @@ export function loadConnectorGraph(): Promise<Graph> {
   return connectorGraph;
 }
 
+/** The network for routes marked `network: 'osm'`: the connector network plus OpenStreetMap's park paths. */
+export function loadOsmGraph(): Promise<Graph> {
+  osmGraph ??= Promise.all([loadTracks(), readLines(LOOPS), readLines(CYCLING), readLines(OSM)])
+    .then(([tracks, loops, cycling, osm]) => buildGraph(routeNetwork(tracks, loops, cycling, osm)));
+  return osmGraph;
+}
+
 export function loadRoutes(): Promise<RouteCollection> {
-  routes ??= Promise.all([loadRouteGraph(), loadConnectorGraph()])
-    .then(([parks, connectors]) => buildRoutes(parks, mapRoutes(), connectors));
+  routes ??= Promise.all([loadRouteGraph(), loadConnectorGraph(), loadOsmGraph()])
+    .then(([parks, connectors, osm]) => buildRoutes(parks, mapRoutes(), connectors, osm));
   return routes;
 }
 

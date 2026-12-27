@@ -6,6 +6,7 @@ import { clearGround, MAP_STYLES } from '@/lib/mapStyle';
 import { BIKE_ONLY, EDGE_COLOUR, trailLineOptions, YOU_COLOUR } from '@/lib/trailLines';
 import { drawTrail, mapTag, trailPin } from '@/lib/trailOverlay';
 import { trailShape } from '@/lib/trailShape';
+import OsmCredit from '@/components/OsmCredit';
 import type { Bounds, LatLng } from '@/lib/geo';
 import { trailBounds, type TrailTrackCollection } from '@/lib/trailTracks';
 import { drawPaths } from '@/lib/pathLayer';
@@ -344,5 +345,10 @@ export default function ExploreMap({
     );
   }
 
-  return <div ref={containerRef} className="h-full w-full" aria-label="Map of trails" role="region" />;
+  return (
+    <div className="relative h-full w-full">
+      <div ref={containerRef} className="h-full w-full" aria-label="Map of trails" role="region" />
+      {chosen?.osm && <OsmCredit className="absolute bottom-7 left-2 rounded bg-white/90 px-1.5 py-0.5 text-[11px] text-ink" />}
+    </div>
+  );
 }
