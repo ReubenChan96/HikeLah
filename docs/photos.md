@@ -4,9 +4,9 @@ Each trail has at most one photo: `imageUrl` in `public/data/trail-metadata.json
 A trail without one shows a leaf tile (`components/explore/TrailPhoto.tsx`).
 
 The home page photo and its credit are in `lib/heroPhoto.ts`. The dotted trail is
-traced over that one photo, so a new photo needs a new line in
-`components/home/HeroPhoto.tsx`, and new `--x` and `--y` in `app/home.css` for the
-spot where the first visit's opening closes.
+traced over that one photo and hidden where trees cover the path, so a new photo
+needs new shapes in `components/home/HeroPhoto.tsx`. It also needs new `--x` and
+`--y` in `app/home.css`, for the spot where the first visit's opening closes.
 
 ## Adding or changing a photo
 

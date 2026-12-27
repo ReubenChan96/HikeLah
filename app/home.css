@@ -57,7 +57,7 @@
   html[data-intro] { --intro: 2.5s; }
   html[data-intro] .home-veil {
     --x: 60%;
-    --y: 586px;
+    --y: 569px;
     position: fixed;
     inset: 0;
     z-index: 60;
@@ -81,7 +81,7 @@
   .home-mark { width: auto; height: clamp(64px, 9vh, 88px); animation: home-mark 0.6s ease-out 0.75s both; }
 }
 @media (prefers-reduced-motion: no-preference) and (min-width: 861px) {
-  html[data-intro] .home-veil { --x: 72%; --y: 252px; }
+  html[data-intro] .home-veil { --x: 72%; --y: 220px; }
 }
 
 /* Motion tied to scrolling, where the browser has it. */

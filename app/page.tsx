@@ -80,7 +80,7 @@ export default async function HomePage() {
     <div className="text-[17px] leading-[1.6] text-ink">
       <FirstVisitIntro />
 
-      <section className="relative flex flex-col justify-center overflow-clip rounded-b-[32px] bg-brand-deep text-brand-bg min-[861px]:min-h-[640px]">
+      <section className="relative flex flex-col justify-center overflow-clip rounded-b-[32px] bg-brand-deep text-brand-bg min-[861px]:min-h-[max(640px,30vw)]">
         <div className="relative z-[1] px-5 pb-2 pt-10 min-[861px]:max-w-[calc(620px_+_max(0px,_(100%_-_1240px)_/_2))] min-[861px]:py-16 min-[861px]:pl-[calc(20px_+_max(0px,_(100%_-_1240px)_/_2))] min-[861px]:pr-0">
           <h1 className="text-balance font-display text-[clamp(50px,6.1vw,88px)] font-semibold leading-none tracking-[-0.02em] min-[861px]:max-w-[min(42vw,560px)]">
             Walk more of Singapore.
