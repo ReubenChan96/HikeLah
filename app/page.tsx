@@ -11,6 +11,8 @@ import FamilyTrailCard from '@/components/FamilyTrailCard';
 import LineIcon, { type IconName } from '@/components/LineIcon';
 import FirstVisitIntro from '@/components/home/FirstVisitIntro';
 import HeroPhoto from '@/components/home/HeroPhoto';
+import PhotoCredit from '@/components/PhotoCredit';
+import { HERO_PHOTO } from '@/lib/heroPhoto';
 import { openDataCredit } from '@/lib/openDataSources';
 import './home.css';
 
@@ -96,6 +98,11 @@ export default async function HomePage() {
         </div>
         <HeroPhoto />
       </section>
+      <PhotoCredit
+        credit={HERO_PHOTO.credit}
+        changes="cropped, with a trail drawn on it"
+        className="mx-auto max-w-[1240px] px-5 pt-3 min-[861px]:text-right"
+      />
 
       {featured.length > 0 && (
         <section id="basic" aria-labelledby="basic-title" className="mx-auto max-w-[1240px] px-5 pt-[104px]">

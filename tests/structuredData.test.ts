@@ -16,10 +16,10 @@ const trail = {
 
 describe('trailJsonLd', () => {
   it('describes a trail as a free tourist attraction with its location', () => {
-    const json = trailJsonLd(trail, { lat: 1.28, lng: 103.8 }, '/assets/img/southern-ridges.webp');
+    const json = trailJsonLd(trail, { lat: 1.28, lng: 103.8 }, '/assets/img/rail-corridor.jpeg');
     expect(json['@type']).toBe('TouristAttraction');
     expect(json.url).toBe(absoluteUrl('/trails/7'));
-    expect(json.image).toBe(absoluteUrl('/assets/img/southern-ridges.webp'));
+    expect(json.image).toBe(absoluteUrl('/assets/img/rail-corridor.jpeg'));
     expect(json.geo).toEqual({ '@type': 'GeoCoordinates', latitude: 1.28, longitude: 103.8 });
     expect(json.isAccessibleForFree).toBe(true);
     expect(json.disambiguatingDescription).toBe('10 km, Intermediate level');
