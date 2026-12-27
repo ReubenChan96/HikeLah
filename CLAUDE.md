@@ -52,6 +52,7 @@ app/                        → Next.js App Router pages (server components by d
   trails/[id]/page.tsx      → Trail detail: hero, stats, map, weather widget
   map/page.tsx              → Redirects to /explore (the old map page)
   about-me/page.tsx
+  whats-new/page.tsx        → Release notes since 2024, with snapshots (lib/releaseNotes.ts)
   icon.tsx / apple-icon.tsx / opengraph-image.tsx → Favicon, home screen icon and default link preview, drawn in lib/brandImage.tsx
   not-found.tsx / error.tsx → 404 and "something went wrong" pages (components/states/StatePage.tsx); error.tsx reports to PostHog
   global-error.tsx          → Last resort when the root layout fails (inline styles only)
@@ -120,6 +121,7 @@ lib/
   nearbyAttractions.ts      → Picks the attractions near a trail's NParks lines (pure, tested)
   attractionSource.ts       → Server only: reads attractions.geojson and our trails' lines once
   analytics.ts              → Every PostHog event we send, typed; PostHog options; who gets counted (docs/measurement.md)
+  releaseNotes.ts           → What's new, newest first; the home page banner comes from the newest (docs/release-notes.md)
   site.ts                   → SITE_URL (NEXT_PUBLIC_SITE_URL), name, description, absoluteUrl, summarise
   structuredData.ts         → schema.org JSON-LD: WebSite (home), TouristAttraction (trail pages)
   usefulLinks.ts            → /useful-links groups, who publishes a link, trail guide list
@@ -129,7 +131,7 @@ scripts/
   closures.mjs              → weekly closure check: read the pages, compare, keep one GitHub issue
   closures/                 → pure comparison (check.mjs), page reader, issue sync (tested)
 tests/                      → Vitest unit tests for lib/ (fixtures in tests/fixtures.ts)
-  browser/                  → Playwright: four journeys at phone size (docs/browser-tests.md)
+  browser/                  → Playwright: five journeys at phone size (docs/browser-tests.md)
 docs/
   browser-tests.md          → What the browser tests cover, and that they can't see the Google map
   database.md               → Migrations, planned schema changes, RLS note
@@ -139,6 +141,7 @@ docs/
   measurement.md            → What we measure and why: the outcome metric and the question each event answers
   photos.md                 → Where trail photos come from, licences, how to add one
   opendata.md / routes.md / closures.md → The data pipeline; how routes are traced; how closures are kept
+  release-notes.md          → How to add a release, its banner and its snapshots
   voice.md                  → How the app talks, and when it may name an agency
   discovery/                → Research, competitor and data findings (discovery agents write here)
   product/                  → One-pager and research scan from 25 Dec 2026 (dated, not kept current)
