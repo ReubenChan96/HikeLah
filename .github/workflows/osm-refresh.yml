@@ -1,0 +1,42 @@
+name: OpenStreetMap park paths
+
+# Downloads walking paths for the parks no data.gov.sg dataset maps, from
+# OpenStreetMap, and opens (or updates) one pull request. Run by hand from the
+# Actions tab, or on the first of each month. It never merges or deploys.
+
+on:
+  schedule:
+    - cron: '0 2 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: osm-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Download park paths
+        run: node scripts/osm/parks.mjs
+
+      - name: Open or update the pull request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: osm/refresh
+          delete-branch: true
+          commit-message: 'data: refresh OpenStreetMap park paths'
+          title: 'Refresh OpenStreetMap park paths'
+          body: 'Walking paths for Sungei Buloh, Kranji Marshes, Coney Island, Bidadari and Sentosa from OpenStreetMap (ODbL). See the run summary for counts. Check the lines before merging.'
+          add-paths: public/data/osm-park-paths.geojson
