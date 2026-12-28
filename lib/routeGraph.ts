@@ -88,12 +88,28 @@ export function routeNetwork(
   } as TrackCollection;
 }
 
-/** OpenStreetMap's lines: paths at a path's cost, streets at a street's. */
+// A metre under a roof (a covered walkway, an underpass) counts for this
+// much of an open one, so a route takes shelter that adds up to a quarter
+// more walking on that stretch, and no more.
+export const SHELTER_COST = 0.8;
+// Steps count this much more, so a route goes round them where a step-free
+// way is no more than this many times as long: prams and wheelchairs can't
+// use steps.
+export const STEPS_COST = 3;
+
+interface OsmProperties {
+  highway?: string;
+  covered?: boolean | null;
+  tunnel?: boolean | null;
+}
+
+/** OpenStreetMap's lines: paths at a path's cost, streets at a street's, cheaper under a roof and dearer up steps. */
 function osmLines(osm: LineCollection | null | undefined) {
   return (osm?.features ?? []).map(f => {
-    const highway = (f.properties as { highway?: string } | undefined)?.highway ?? '';
+    const { highway = '', covered, tunnel } = (f.properties ?? {}) as OsmProperties;
     const type = highway === 'primary' ? OSM_MAIN_ROAD : STREET_HIGHWAYS.has(highway) ? OSM_STREET : OSM_PATH;
-    return { type: 'Feature' as const, properties: { type, walk: true }, geometry: f.geometry };
+    const cost = (TYPE_COST[type] ?? 1) * (covered || tunnel ? SHELTER_COST : 1) * (highway === 'steps' ? STEPS_COST : 1);
+    return { type: 'Feature' as const, properties: { type, walk: true, cost }, geometry: f.geometry };
   });
 }
 
@@ -265,7 +281,8 @@ export function buildGraph(collection: TrackCollection, options: GraphOptions = 
   const segments: Segment[] = [];
   const seen = new Set<string>();
   for (const feature of collection.features) {
-    const factor = TYPE_COST[displayType(feature.properties)] ?? 1;
+    const own = (feature.properties as { cost?: unknown } | null)?.cost;
+    const factor = typeof own === 'number' ? own : (TYPE_COST[displayType(feature.properties)] ?? 1);
     for (const line of linesOf(feature.geometry)) {
       for (let i = 1; i < line.length; i++) {
         const a = nodeOf(line[i - 1]);

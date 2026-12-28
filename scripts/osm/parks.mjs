@@ -60,7 +60,12 @@ export function query({ area, bbox, link }) {
   return `[out:json][timeout:60];\narea["name"="${name}"]->.park;\nway(area.park)(${SINGAPORE.join(',')})${ways};\nout geom tags;`;
 }
 
-/** One park's ways as GeoJSON LineStrings, with the tags a walker cares about. */
+/**
+ * One park's ways as GeoJSON LineStrings, with the tags a walker cares about.
+ * @param {string} trail
+ * @param {any[]} elements
+ * @param {string | null} [link]
+ */
 export function toFeatures(trail, elements, link = null) {
   return elements
     .filter(e => e.type === 'way' && Array.isArray(e.geometry) && e.geometry.length > 1)
