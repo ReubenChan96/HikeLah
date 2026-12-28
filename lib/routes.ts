@@ -51,7 +51,21 @@ export interface RouteDefinition {
    * shown on the trail page: the paths and streets to follow, by their names
    * in the map data, and a line in our own words.
    */
-  crossings?: { from: string; to: string; via: string[]; note: string }[];
+  crossings?: {
+    from: string;
+    to: string;
+    via: string[];
+    note: string;
+    /** What a walker with a pram or in the rain wants to know, in our own words, from the map data's tags. */
+    shelter: string;
+    steps: string;
+    roads: string;
+  }[];
+}
+
+/** A crossing's heading, "The Lornie Trail to …", with a capital first letter. */
+export function crossingHeading({ from, to }: { from: string; to: string }) {
+  return `${from.charAt(0).toUpperCase()}${from.slice(1)} to ${to}`;
 }
 
 export const SHAPE_LABELS: Record<RouteDefinition['shape'], string> = {
@@ -453,13 +467,13 @@ export const ROUTES: RouteDefinition[] = [
       { name: 'Hindhede Drive', at: [103.777, 1.3455] },
       { name: 'Adam Road', at: [103.8139, 1.3247] },
       { at: [103.8176, 1.33144] },
-      { at: [103.81825, 1.33552] },
+      { at: [103.81832, 1.3355] },
       { at: [103.8305, 1.3408] },
       { name: 'Bishan-Ang Mo Kio Park', at: [103.83188, 1.36736] },
       { name: 'Ang Mo Kio Town Garden West', at: [103.8424, 1.37453] },
       { name: 'Luxus Hills Park', at: [103.87503, 1.37953] },
       { name: 'Sengkang Floating Wetland', at: [103.886, 1.399] },
-      { name: 'Punggol Waterway Park', at: [103.906, 1.4095] },
+      { name: 'Punggol Waterway Park', at: [103.90545, 1.41005] },
       { name: 'Coney Island Park (west entrance)', at: [103.9152, 1.4163] },
     ],
     reference: { km: 36, source: 'NParks, Coast-to-Coast Trail guide (Dec 2024, read 27 Dec 2026)' },
@@ -471,18 +485,27 @@ export const ROUTES: RouteDefinition[] = [
         to: 'the Lornie Trail',
         via: ['Adam Park Connector', 'Kheam Hock Park Connector', 'Coast-to-Coast Trail', 'Lornie Park Connector'],
         note: 'Up the Kheam Hock Park Connector, with steps, then the Coast-to-Coast path to Lornie.',
+        shelter: 'About 230 m under cover, on the Kheam Hock Park Connector.',
+        steps: 'About 40 m of steps on its covered bridge. The nearest step-free way is over twice as long.',
+        roads: 'No main road to cross on foot.',
       },
       {
         from: 'the Lornie Trail',
         to: 'Bishan-Ang Mo Kio Park',
         via: ['Lornie Park Connector', 'Upper Thomson Park Connector', 'Upper Thomson Road', 'Bright Hill Crescent'],
         note: 'North along the park connector beside Upper Thomson Road, then the quieter side road and Bright Hill Crescent into the park.',
+        shelter: 'About 300 m under cover, near Sin Ming Road and along Bright Hill Crescent.',
+        steps: 'No steps.',
+        roads: 'Cross Upper Thomson Road at the traffic lights and Sin Ming Avenue at the zebra crossing.',
       },
       {
         from: 'Punggol Waterway Park',
         to: 'Coney Island',
         via: ['Punggol Waterway Park', 'Campus Boulevard', 'Punggol Promenade Nature Walk', 'Coney Island Park Connector'],
         note: 'Through Punggol Digital District on Campus Boulevard to the promenade, then over the bridge to the island.',
+        shelter: 'No covered walkway on this stretch in the map data.',
+        steps: 'No steps.',
+        roads: 'Meets Punggol North Avenue and New Punggol Road. The map data shows no crossing there, so check on the ground.',
       },
     ],
   },  {
