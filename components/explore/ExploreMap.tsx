@@ -6,6 +6,7 @@ import { clearGround, MAP_STYLES } from '@/lib/mapStyle';
 import { BIKE_ONLY, trailLineOptions, YOU } from '@/lib/trailLines';
 import { drawTrail, mapTag, trailPin, youPin } from '@/lib/trailOverlay';
 import { knownLines, trailShape } from '@/lib/trailShape';
+import { haversineKm } from '@/lib/weather';
 import OsmCredit from '@/components/OsmCredit';
 import type { Bounds, LatLng } from '@/lib/geo';
 import { trailBounds, type TrailTrackCollection } from '@/lib/trailTracks';
@@ -27,8 +28,10 @@ const LAYER = { tracks: 2, routes: 3 };
 
 /** Close enough to tell two paths apart. */
 const WALK_ZOOM = 17;
-/** The closest the overview zooms, so there's still an area around the pins. */
-const OVERVIEW_ZOOM = 15;
+/** "Near me" always shows this much around the user, in degrees (about 800 m), so it never zooms right in. */
+const NEAR_AROUND = 0.007;
+/** Further than this from the nearest trail, the map shows the trails without the user: they're abroad. */
+const NEAR_WITHIN_KM = 50;
 
 export interface You extends LatLng {
   /** Metres. Null draws no circle. */
@@ -347,17 +350,22 @@ export default function ExploreMap({
     if (!map || !maps || selectedId !== null) return;
     const bounds = new maps.LatLngBounds();
     let count = 0;
+    let nearestKm = Infinity;
     for (const id of visibleIds) {
       const pin = pins[id];
       if (pin) {
         bounds.extend(pin);
         count++;
+        if (near) nearestKm = Math.min(nearestKm, haversineKm(near.lat, near.lng, pin.lat, pin.lng));
       }
     }
     if (count === 0) return;
-    if (near) bounds.extend(near);
+    if (near && nearestKm <= NEAR_WITHIN_KM) {
+      bounds.extend({ lat: near.lat - NEAR_AROUND, lng: near.lng - NEAR_AROUND });
+      bounds.extend({ lat: near.lat + NEAR_AROUND, lng: near.lng + NEAR_AROUND });
+    }
     map.fitBounds(bounds, { top: insets.top + 24, right: 32, bottom: insets.bottom + 24, left: 32 });
-    if (count === 1 || near) map.setZoom(Math.min(map.getZoom() ?? OVERVIEW_ZOOM, OVERVIEW_ZOOM));
+    if (count === 1 && !near) map.setZoom(Math.min(map.getZoom() ?? 15, 15));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map, visibleKey, selectedId, pinsReady, near]);
 

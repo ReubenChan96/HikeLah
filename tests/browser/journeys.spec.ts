@@ -168,5 +168,5 @@ test('a walk stays on our map: it finds you, survives a reload and ends when you
   // Two taps, each counted once, with the trail's name and no place.
   const started = events.filter(text => text.includes('trail_started'));
   expect(started).toHaveLength(2);
-  expect(started[0]).not.toMatch(/1\.35|103\.76/);
+  expect(started.join()).not.toMatch(/1\.35|103\.76|1\.43|103\.83/);
 });

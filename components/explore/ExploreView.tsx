@@ -69,6 +69,9 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
   const [locating, setLocating] = useState<Locating>('idle');
   // "Near me" is on: the map and list show only the few nearest trails.
   const [near, setNear] = useState(false);
+  // A button that removes itself hands the keyboard to the trail count.
+  const countRef = useRef<HTMLParagraphElement>(null);
+  const focusCount = useRef(false);
   const [showPaths, setShowPaths] = useState(false);
   const sheetAreaRef = useRef<HTMLDivElement>(null);
 
@@ -105,6 +108,14 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
   );
 
   useEffect(() => writeUrl(selectedId, filters), [selectedId, filters]);
+
+  const selectedIdRef = useRef(selectedId);
+  selectedIdRef.current = selectedId;
+  useEffect(() => {
+    if (!focusCount.current || !countRef.current) return;
+    focusCount.current = false;
+    countRef.current.focus({ preventScroll: true });
+  }, [near, selectedId]);
 
   // How much of the map the sheet covers, so the camera fits trails above it.
   // Worked out during render, so a selection and its sheet stop arrive together.
@@ -227,11 +238,13 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
   function showNearest(from: LatLng) {
     setUserLocation(from);
     setNear(true);
+    setLocating('idle');
     // Half way, so the map and the list both show them.
-    setSnap(s => (s === 'full' ? s : 'half'));
+    setSnap('half');
   }
 
   function toggleNear() {
+    if (locating === 'busy') return;
     if (near) {
       setNear(false);
       return;
@@ -243,8 +256,9 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
     setLocating('busy');
     navigator.geolocation.getCurrentPosition(
       position => {
-        showNearest({ lat: position.coords.latitude, lng: position.coords.longitude });
-        setLocating('idle');
+        // They opened a trail while the phone was looking, so leave them there.
+        if (selectedIdRef.current !== null) setLocating('idle');
+        else showNearest({ lat: position.coords.latitude, lng: position.coords.longitude });
       },
       () => setLocating('failed'),
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 },
@@ -255,7 +269,7 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
   // A walk's sheet is only a handle and the bar.
   const header = walking ? <></> : selected ? null : (
     <div className="flex items-center justify-between gap-2 px-4 pb-2">
-      <p className="text-lg font-bold text-ink">
+      <p ref={countRef} tabIndex={-1} className="text-lg font-bold text-ink outline-none">
         <span aria-live="polite">
           {near
             ? `${shown.length} nearest trail${shown.length === 1 ? '' : 's'}`
@@ -395,6 +409,7 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
           <button
             type="button"
             onClick={() => {
+              focusCount.current = true;
               end();
               clearSelection();
               showNearest({ lat: fix.lat, lng: fix.lng });
@@ -438,7 +453,7 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
               position={position}
               onEnd={() => {
                 // Back in the list, trails sort from where the walk left them.
-                if (fix) setUserLocation({ lat: fix.lat, lng: fix.lng });
+                if (fix && !faded) setUserLocation({ lat: fix.lat, lng: fix.lng });
                 end();
                 setEnded(true);
               }}
@@ -447,7 +462,7 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
             <TrailDirections trail={selected} route={selectedRoute} arrived={arrived} focusStart={ended} onStart={start} />
           ))
         }
-        contentKey={selected ? `trail-${selected.id}` : 'list'}
+        contentKey={selected ? `trail-${selected.id}` : near ? 'near' : 'list'}
         label={selected ? selected.name : 'Trails'}
       >
         {selected ? (
@@ -465,7 +480,10 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
                   <div className="px-4 pb-4 pt-1">
                     <button
                       type="button"
-                      onClick={() => setNear(false)}
+                      onClick={() => {
+                        focusCount.current = true;
+                        setNear(false);
+                      }}
                       className="min-h-11 w-full rounded-full bg-white px-4 text-sm font-semibold text-brand-dark ring-1 ring-brand-dark/15"
                     >
                       Show all {visible.length} trails
