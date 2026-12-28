@@ -49,19 +49,16 @@ advisory locks would need checking against transaction mode first.
 
 ## Keeping the free database awake
 
-Supabase pauses a free project that nobody uses for a while.
-`.github/workflows/keep-supabase-alive.yml` calls its REST API every Monday and
-Thursday to prevent that. It needs two repository secrets (Settings > Secrets
-and variables > Actions), both found in Supabase under Project Settings > API:
+Supabase pauses a free project that gets too few queries over seven days; its
+docs say a few requests a day are usually enough.
+`.github/workflows/keep-supabase-alive.yml` loads the live Explore page every
+six hours. That page reads the trail list from the database on every visit, so
+the job needs no keys. It fails if the page is down or comes back without trails.
 
-| Secret | Value |
-| --- | --- |
-| `SUPABASE_URL` | The project URL, `https://<project-ref>.supabase.co` |
-| `SUPABASE_ANON_KEY` | The public `anon` key, never the `service_role` key |
-
-Without them a run stops at "Missing secrets". GitHub also switches off
-scheduled workflows in a repository with no activity for 60 days; turn it back
-on in the Actions tab.
+If the project is paused anyway, open it in the Supabase dashboard and choose
+**Resume project** (possible for up to a year). GitHub also switches off
+scheduled workflows in a repository with no activity for 60 days; turn them
+back on in the Actions tab.
 
 ## Planned changes (not done yet)
 

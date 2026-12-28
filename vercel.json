@@ -1,11 +1,13 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
-  "regions": [
-    "sin1"
-  ],
+  "regions": ["sin1"],
   "git": {
     "deploymentEnabled": {
-      "osm/refresh": false
+      "**": false,
+      "main": true,
+      "**/preview-*": true,
+      "opendata/refresh": true
     }
   }
 }

@@ -9,7 +9,7 @@ HikeLah is a hiking trail discovery web app for Singapore. Built with Next.js 15
 - **Live URL:** https://hikelah.vercel.app
 - **GitHub:** https://github.com/ReubenChan96/HikeLah
 - **Vercel project ID:** `prj_O4eG5ULoThSyo7Fck9golV1QwyDU` (team: `team_RgrIWjJuw9a5qcAyY43PZoTT`)
-- **Deployment:** Push to `main` → Vercel auto-deploys
+- **Deployment:** Push to `main` → Vercel auto-deploys. Other branches get a preview only if named `claude/preview-<topic>` or `preview-<topic>` (`vercel.json`)
 - **Server region:** `sin1` (Singapore, `vercel.json`), next to the Supabase database in ap-southeast-1
 
 ## Commands
@@ -228,6 +228,6 @@ How work flows:
 3. **Build:** dispatch `frontend-dev` and `data-dev` in parallel when their files don't overlap; each works in its own worktree.
 4. **Test:** `test-engineer` adds or fixes tests until `npm run check` passes.
 5. **Review:** `code-reviewer` (and `ux-ia-advisor` for UI) review the branch; fix Blockers before opening the PR.
-6. **Ship:** open a pull request. Only the owner merges to `main`, because that deploys the live site.
+6. **Ship:** name the branch `claude/preview-<topic>` when a visitor would see the change, and `claude/<topic>` when not (README, "Making a change"). Test locally, then push once per finished PR: every push to a preview branch is a Vercel build. Open a pull request, with the preview link if it has one. Only the owner merges to `main`, because that deploys the live site.
 
 Rules every agent follows: work on a branch, never push to `main`, never change Vercel or Supabase settings, never touch the live database, never commit secrets.

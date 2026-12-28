@@ -49,11 +49,24 @@ Without a reachable database the home page still loads, and /explore shows the
 
 ## Making a change
 
-1. Branch from `main` and open a pull request.
-2. CI runs lint, typecheck, tests, a build and five journeys in a phone-size
-   browser, and keeps the screenshots (`docs/browser-tests.md`). Vercel builds
-   a preview (behind your Vercel login).
-3. Merge to `main`. Vercel deploys to production in a few minutes.
+1. Branch from `main`. The branch name decides whether Vercel builds a preview:
+
+   | Branch | Preview? | Use it for |
+   | --- | --- | --- |
+   | `claude/preview-<topic>` or `preview-<topic>` | Yes, behind your Vercel login | Anything a visitor would see or press |
+   | Any other name, such as `claude/<topic>` | No | Docs, tests, workflows, dependency updates |
+
+2. Test locally (`npm run check`, then `npm run build`), and push once, when the
+   pull request is finished. Put small related fixes in one pull request.
+3. Open the pull request. Whatever the branch is called, GitHub runs lint,
+   typecheck, tests, a build and five journeys in a phone-size browser, and
+   keeps the screenshots (`docs/browser-tests.md`).
+4. Merge to `main`. Vercel deploys to production in a few minutes.
+
+Every push to a preview branch and every merge to `main` is a Vercel build, and
+builds use up the plan's allowance. The branch rules are in `vercel.json`
+(`git.deploymentEnabled`). An Ignored Build Step is no substitute: the builds it
+skips still count as deployments.
 
 Database changes, trail descriptions included, go through Prisma migrations,
 never `prisma db push` (see `docs/database.md`). Read `docs/voice.md` before
@@ -77,13 +90,18 @@ changing any words a visitor sees; a test checks them.
 | Job | When | Where |
 | --- | --- | --- |
 | Open data check | Mondays 10 am SGT | `.github/workflows/opendata-refresh.yml` opens a PR when a dataset changes |
+| OpenStreetMap paths | The 1st of each month, 10 am SGT | `.github/workflows/osm-refresh.yml` opens a PR when a park's paths change (`docs/opendata.md`) |
 | Closure check | Mondays 9:30 am SGT | `.github/workflows/closure-check.yml` keeps one issue listing closure notices to look at (`docs/closures.md`) |
-| Keep Supabase awake | Mondays and Thursdays | `.github/workflows/keep-supabase-alive.yml`; needs two repository secrets (`docs/database.md`) |
+| Keep Supabase awake | Every six hours | `.github/workflows/keep-supabase-alive.yml` loads the live Explore page (`docs/database.md`) |
+| Security scans | Every pull request, and weekly | `.github/workflows/security.yml` (`docs/security.md`) |
+| Database backup | Mondays 2 am SGT | `.github/workflows/db-backup.yml`; needs one repository secret (`docs/database.md`) |
+| Package updates | Weekly, and monthly for the GitHub Actions | `.github/dependabot.yml` opens PRs |
 
 ## More
 
 - `CLAUDE.md`: architecture, conventions and the Claude Code agent team (`.claude/agents/`)
-- `docs/database.md`: migrations, keeping the database awake, Row Level Security
+- `docs/database.md`: migrations, keeping the database awake, backups, Row Level Security
+- `docs/security.md`: the automatic checks and the known gaps
 - `docs/opendata.md`, `docs/routes.md`, `docs/closures.md`, `docs/photos.md`: where the trail data and photos come from
 - `docs/voice.md`: how the app talks
 - `docs/discovery/` and `docs/product/`: research, and the first one-pager
