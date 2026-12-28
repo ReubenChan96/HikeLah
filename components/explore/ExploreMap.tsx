@@ -25,6 +25,8 @@ const TRAIL_WEIGHT = 5;
 // Higher draws on top, over the park paths (lib/pathLayer.ts) and under the chosen trail (lib/trailOverlay.ts).
 const LAYER = { tracks: 2, routes: 3 };
 
+/** How much to show around the pin of a trail we have no line for, in degrees (about 550 m). */
+const PIN_AROUND = 0.005;
 /** Close enough to tell two paths apart. */
 const WALK_ZOOM = 17;
 /** "Near me" always shows this much around the user, in degrees (about 800 m), so it never zooms right in. */
@@ -325,9 +327,12 @@ export default function ExploreMap({
         padding,
       );
     } else if (selectedPin) {
-      map.setZoom(15);
-      map.panTo(selectedPin);
-      map.panBy(0, (bottom - padding.top) / 2);
+      // One move, not a pan and a nudge: the map drops the nudge, and the pin hides behind the sheet.
+      const { lat, lng } = selectedPin;
+      map.fitBounds(
+        { south: lat - PIN_AROUND, west: lng - PIN_AROUND, north: lat + PIN_AROUND, east: lng + PIN_AROUND },
+        padding,
+      );
     }
     // Refit when the selection, its lines or the sheet's stop change.
     // eslint-disable-next-line react-hooks/exhaustive-deps

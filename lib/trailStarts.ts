@@ -266,7 +266,7 @@ export const TRAIL_STARTS: Record<string, TrailStart> = {
     then: 'the Sentosa Express at VivoCity',
   },
   'Kranji Marshes': {
-    name: 'Kranji Gate, Neo Tiew Lane 2',
+    name: 'Kranji Gate, Neo Tiew Lane\u00a02',
     at: at(103.71989, 1.42023),
     station: 'Kranji',
     then: 'a taxi',

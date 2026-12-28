@@ -71,7 +71,8 @@ export default function TrailMap({ start, trailName, apiKey, places = [] }: Trai
 
       const bounds = new maps.LatLngBounds(position);
       const fit = () => {
-        map.fitBounds(bounds, 48);
+        // Wider at the sides, so a station's name tag isn't cut off.
+        map.fitBounds(bounds, { top: 48, bottom: 48, left: 72, right: 72 });
         // Don't zoom in past street level when everything is close together.
         maps.event.addListenerOnce(map, 'idle', () => {
           if ((map.getZoom() ?? 15) > 16) map.setZoom(16);
