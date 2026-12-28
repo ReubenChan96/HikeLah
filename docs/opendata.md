@@ -178,9 +178,10 @@ Island, Bidadari or Sentosa's Imbiah area, so those come from OpenStreetMap.
   build on Vercel (`vercel.json`), so the job never deploys. It needs no secrets,
   and its actions are pinned to commits. Pull requests it opens don't start
   CI, so run the checks and look at the lines before merging.
-- **Shelter, steps and crossings (Dec 2026):** across the Coast to Coast gaps
-  the file keeps `covered`, `tunnel` and `crossing` (from `footway=crossing`),
-  and the route cost uses them (docs/routes.md). Singapore's covered walkways
+- **Shelter, steps and crossings (Dec 2026):** the file keeps `covered`,
+  `tunnel` and `crossing` (from `footway=crossing`) on every way. The route
+  cost uses `covered`, `tunnel` and `highway=steps` on every `network: 'osm'`
+  route (docs/routes.md); `crossing` is kept for the trail page's notes. Singapore's covered walkways
   in OpenStreetMap were added from LTA's Covered Linkway data, with LTA's
   go-ahead, by the OpenStreetMap community
   (https://wiki.openstreetmap.org/wiki/Add_sheltered_walkways_in_Singapore).

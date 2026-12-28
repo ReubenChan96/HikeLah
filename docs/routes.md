@@ -85,7 +85,8 @@ the tracks file, so a route doesn't depend on park names in the dataset.
   and steps count 3x, so it goes round them where the step-free way is no
   more than three times as long. Each crossing also says how much is under
   cover, where the steps are and how to cross main roads (`shelter`, `steps`,
-  `roads`), measured on the trace in Dec 2026. The route's `crossings` name
+  `roads`), measured on the trace in Dec 2026. That text is written by hand,
+  so check it against the trace after each OpenStreetMap refresh. The route's `crossings` name
   the way on the trail page. The guide
   also lists a tenth checkpoint, Rower's Bay Park, which isn't drawn. Part
   of the Ang Mo Kio Ave 6 connector is closed to the end of 2028 (see

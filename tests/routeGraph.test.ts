@@ -115,8 +115,9 @@ describe('routeNetwork', () => {
   };
 
   it('takes a covered walkway that adds a little walking, but not a lot', () => {
-    // The bend adds about 10% at 0.0023 degrees and about 50% at 0.0056.
+    // The bend adds about 10% at 0.0023 degrees, 20% at 0.0033 and 50% at 0.0056.
     expect(takesBend(0.0023, { covered: true })).toBe(true);
+    expect(takesBend(0.0033, { covered: true })).toBe(true);
     expect(takesBend(0.0056, { covered: true })).toBe(false);
     expect(takesBend(0.0023, {})).toBe(false);
   });
@@ -132,6 +133,19 @@ describe('routeNetwork', () => {
     const graph = buildGraph(routeNetwork(collection(), null, null, osm as never));
     const path = shortestPath(graph, snap(graph, [103.8, 1.3], 0).node, snap(graph, [103.81, 1.3], 0).node)!;
     expect(path.nodes.map(n => graph.nodes[n])).toContainEqual([103.805, 1.3056]);
+  });
+
+  it('still takes the steps when the step-free way is far longer', () => {
+    const osm = {
+      type: 'FeatureCollection',
+      features: [
+        { type: 'Feature', properties: { highway: 'steps' }, geometry: { type: 'LineString', coordinates: [[103.8, 1.3], [103.81, 1.3]] } },
+        { type: 'Feature', properties: { highway: 'footway' }, geometry: { type: 'LineString', coordinates: [[103.8, 1.3], [103.805, 1.316], [103.81, 1.3]] } },
+      ],
+    };
+    const graph = buildGraph(routeNetwork(collection(), null, null, osm as never));
+    const path = shortestPath(graph, snap(graph, [103.8, 1.3], 0).node, snap(graph, [103.81, 1.3], 0).node)!;
+    expect(path.nodes.map(n => graph.nodes[n])).not.toContainEqual([103.805, 1.316]);
   });
 });
 

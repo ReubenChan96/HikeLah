@@ -81,7 +81,7 @@ export function toFeatures(trail, elements, link = null) {
         bridge: e.tags?.bridge === 'yes' || e.tags?.bridge === 'boardwalk' || null,
         // For the gaps: a roof overhead, an underpass, and road crossings, so
         // a route can favour shelter and cross main roads where it's safe.
-        covered: e.tags?.covered && e.tags.covered !== 'no' ? true : null,
+        covered: ['yes', 'roof', 'arcade', 'colonnade'].includes(e.tags?.covered) || null,
         tunnel: e.tags?.tunnel === 'yes' || e.tags?.tunnel === 'building_passage' || null,
         crossing: e.tags?.footway === 'crossing' ? (e.tags?.crossing ?? 'unmarked') : null,
       },

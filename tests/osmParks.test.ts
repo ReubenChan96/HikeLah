@@ -24,7 +24,7 @@ describe('OpenStreetMap park paths', () => {
     const [covered, crossing, open] = toFeatures('Coast to Coast Trail', [
       { type: 'way', id: 1, tags: { highway: 'footway', covered: 'yes' }, geometry: line },
       { type: 'way', id: 2, tags: { highway: 'footway', footway: 'crossing', crossing: 'traffic_signals' }, geometry: line },
-      { type: 'way', id: 3, tags: { highway: 'footway', covered: 'no', tunnel: 'yes' }, geometry: line },
+      { type: 'way', id: 3, tags: { highway: 'footway', covered: 'partial', tunnel: 'yes' }, geometry: line },
     ], 'coast-to-coast');
     expect(covered.properties).toMatchObject({ covered: true, crossing: null, link: 'coast-to-coast' });
     expect(crossing.properties).toMatchObject({ covered: null, crossing: 'traffic_signals' });
