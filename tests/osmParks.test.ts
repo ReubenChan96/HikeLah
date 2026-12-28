@@ -22,7 +22,7 @@ describe('OpenStreetMap park paths', () => {
   it('asks for streets as well as paths only across a route gap', () => {
     expect(query({ bbox: [1, 2, 3, 4], link: 'x' })).toContain('residential');
     expect(query({ bbox: [1, 2, 3, 4] })).not.toContain('residential');
-    expect(query({ bbox: [1, 2, 3, 4], link: 'x' })).not.toMatch(/primary|trunk|motorway/);
+    expect(query({ bbox: [1, 2, 3, 4], link: 'x' })).not.toMatch(/trunk|motorway/);
     for (const gap of OSM_LINKS) expect(ROUTES.map(r => r.id)).toContain(gap.link);
   });
 

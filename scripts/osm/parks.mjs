@@ -39,8 +39,9 @@ export const OSM_LINKS = [
 // Ways people walk on. Roads and service lanes are left out.
 const WALKABLE = 'footway|path|pedestrian|track|steps|cycleway|bridleway';
 // For the gaps, streets a walker can use too: footpaths beside roads are often
-// mapped as part of the road. Expressways and major roads are left out.
-const LINK_WALKABLE = `${WALKABLE}|living_street|residential|service|unclassified|tertiary|secondary`;
+// mapped as part of the road, as on Thomson Road, which the Coast to Coast
+// guide walks along. Expressways and their ramps are left out.
+const LINK_WALKABLE = `${WALKABLE}|living_street|residential|service|unclassified|tertiary|secondary|primary`;
 const ENDPOINT = 'https://overpass-api.de/api/interpreter';
 export const OUTPUT = 'public/data/osm-park-paths.geojson';
 
