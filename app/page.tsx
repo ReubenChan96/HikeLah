@@ -91,7 +91,7 @@ export default async function HomePage() {
           </h1>
           <p className="mt-[22px] max-w-[430px] text-balance text-[19px] text-[#EDEBD9]">
             {facts.total > 0 ? `${facts.total} trails` : 'Trails'} across the island, with the toilets, shelters and
-            nearest MRT marked before you set off.
+            right MRT station marked before you set off.
           </p>
           <div className="mt-[34px] flex flex-wrap gap-3">
             <Link href="/explore" className={pillYellow}>Explore trails</Link>

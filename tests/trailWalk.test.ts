@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { RouteSummary } from '@/lib/buildRoutes';
 import { CLOSURES } from '@/lib/closures';
 import { ROUTES } from '@/lib/routes';
-import { formatKm, isAtStart, walkStops, walkSummary } from '@/lib/trailWalk';
+import { formatKm, isAtStart, walkAhead, walkStops, walkSummary } from '@/lib/trailWalk';
 
 const route = (shape: RouteSummary['shape'], stops: [string, number][], km: number): RouteSummary => ({
   id: 'r',
@@ -25,6 +25,27 @@ describe('walkSummary', () => {
     expect(walkSummary(oneWay)).toBe('5.6 km one way to Park.');
     expect(walkSummary(thereAndBack)).toBe('2.4 km there and back, turning at Tower.');
     expect(walkSummary(loop)).toBe('4 km loop from Jetty, back to where you start.');
+  });
+});
+
+describe('a one-way walk whose main start is part-way along', () => {
+  const midway = { ...oneWay, stops: oneWay.stops.map((s, i) => (i === 1 ? { ...s, start: true as const } : s)) };
+
+  it('names both ends beside the whole length', () => {
+    expect(walkSummary(midway)).toBe('5.6 km one way from Hill to Park.');
+  });
+
+  it('counts only what is left from the start', () => {
+    expect(walkAhead(midway)).toBe('4.8 km to Park');
+    expect(walkAhead(oneWay)).toBe('5.6 km to Park');
+  });
+});
+
+describe('walkAhead', () => {
+  it('says how far, or to follow the signs without a route', () => {
+    expect(walkAhead(thereAndBack)).toBe('2.4 km there and back');
+    expect(walkAhead(loop)).toBe('4 km loop');
+    expect(walkAhead(null)).toBe('Follow the trail signs on the ground');
   });
 });
 

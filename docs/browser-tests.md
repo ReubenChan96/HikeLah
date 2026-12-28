@@ -9,7 +9,7 @@ seven journeys. They live in `tests/browser/` and run on every pull request.
 | Start on the home page | a section is wider than the phone, or its links don't lead to the trails |
 | Follow the home page banner | the release notes don't open, or a snapshot pushes the page wider than the phone |
 | Find an easy walk in Explore | the list won't open, a filter lets the wrong trails through, or a trail won't open |
-| Read a trail page | distance, level, the MRT walk or the weather card is missing, or something is wider than the phone |
+| Read a trail page | distance, level, the start and its station, or the weather card is missing, or something is wider than the phone |
 | See what to spot | a card has no photo or credit, the cards don't sit in a row to swipe, or the page is wider than the phone. It doesn't wait for Wikimedia, so look at the photos in the three pictures |
 | Get to the map or directions | the trail doesn't open on Explore, or Directions sends people to the wrong start |
 | Walk a trail on our map | Start doesn't open the walk, the bar doesn't say how sure the position is, a reload loses the walk, End doesn't end it, or a place gets into a counted event |

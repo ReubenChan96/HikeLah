@@ -35,8 +35,11 @@ These are our own picks, so check them on the ground first:
 | Eastern Corridor | Whether Pasir Ris Town Park is a better start |
 | Western Adventure Loop | Whether the publisher's map marks a start |
 | Round Island | Pasir Ris Park stands in for Rower's Bay, 3 km from a station |
-| Kranji Marshes | No bus found, and the map pin isn't at the gate |
-| Sentosa | The map pin isn't at Imbiah Station |
+| Labrador Nature Park | Labrador Villa Road on foot, and which reserve paths the slope works close |
+| Coast to Coast | The way from Lakeside Exit C round to the gardens |
+| East Coast Park, Bedok Jetty and Area G | The way from Bayshore Exit 1 and Bedok South Exit 2 |
+| Kranji Marshes | No bus found. The point is the one on NParks' page |
+| Sentosa | Imbiah Station's point is from a travel site, and sits by OpenStreetMap's Imbiah paths |
 
 Bus 29 to Changi Village and bus 925 to Sungei Buloh are on NParks' pages, and the
 Sentosa Express from VivoCity Level 3 is on Sentosa's.

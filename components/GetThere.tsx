@@ -44,7 +44,7 @@ export default function GetThere({ trail, trailId, start, parking, closed }: Pro
           <div className="mt-4 flex flex-wrap gap-2">
             <DirectionsLink trail={trail} to="start" href={startUrl(start)} className={`${button} bg-brand-dark text-white hover:bg-brand-mid`}>
               <i className="fas fa-directions" aria-hidden="true" />
-              Directions
+              Directions{' '}
               <span className="sr-only">to the start in Google Maps (opens in a new tab)</span>
             </DirectionsLink>
             {!closed && (
@@ -64,9 +64,10 @@ export default function GetThere({ trail, trailId, start, parking, closed }: Pro
             </button>
           </div>
           {start.others && (
-            <details className="mt-4">
-              <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold text-brand-dark underline underline-offset-4">
-                Start somewhere else
+            <details className="group mt-4">
+              <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-semibold text-brand-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-dark [&::-webkit-details-marker]:hidden">
+                <span className="underline underline-offset-4">Start somewhere else</span>
+                <i className="fas fa-chevron-down text-xs group-open:rotate-180" aria-hidden="true" />
               </summary>
               <ul className="space-y-3">
                 {start.others.map(place => (

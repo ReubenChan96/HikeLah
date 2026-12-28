@@ -244,10 +244,11 @@ export const ROUTES: RouteDefinition[] = [
   {
     id: 'labrador-coast',
     trail: 'Labrador Nature Park',
-    name: 'Labrador Park MRT to the jetty',
+    name: 'Labrador Villa Road to the jetty',
     shape: 'out-and-back',
     stops: [
-      { name: 'Labrador Park MRT', at: [103.80283, 1.27216] },
+      // Not from the MRT: the creek boardwalk is closed until 31 Mar 2027.
+      { name: 'Labrador Villa Road', at: [103.80353, 1.2655] },
       { name: 'Labrador jetty', at: [103.80512, 1.26234] },
     ],
   },

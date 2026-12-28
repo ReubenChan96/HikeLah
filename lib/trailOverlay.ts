@@ -57,6 +57,11 @@ export function outwardSide(lat: number, bounds: Bounds | null): TagSide {
   return bounds && lat < (bounds.south + bounds.north) / 2 ? 'below' : 'above';
 }
 
+/** Which side of `point` its tag goes, so it doesn't cover the tag of `other`. */
+export function sideAwayFrom(point: LatLng, other: LatLng): TagSide {
+  return point.lat < other.lat ? 'below' : 'above';
+}
+
 /** A name tag beside a point on the map. Styled in app/globals.css (.map-tag). */
 export function mapTag(
   maps: typeof google.maps,
@@ -84,10 +89,10 @@ export function mapTag(
 }
 
 /**
- * Draws the trail and returns a function that takes it off the map. With
- * `exits`, MRT exits are tagged around it, so a loop's one tag goes inside.
+ * Draws the trail and returns a function that takes it off the map. `exit` is
+ * the station exit tagged on the same map, which the Start tag keeps clear of.
  */
-export function drawTrail(maps: typeof google.maps, map: google.maps.Map, shape: TrailShape, exits = false): () => void {
+export function drawTrail(maps: typeof google.maps, map: google.maps.Map, shape: TrailShape, exit?: LatLng): () => void {
   const drawn: (google.maps.Polyline | google.maps.Marker)[] = [];
   const add = (line: Position[], options: google.maps.PolylineOptions) =>
     drawn.push(new maps.Polyline({ clickable: false, ...options, path: line.map(([lng, lat]) => ({ lat, lng })), map }));
@@ -106,13 +111,11 @@ export function drawTrail(maps: typeof google.maps, map: google.maps.Map, shape:
     add(gap, suggestedLinkStyle());
   }
   // Only where you start and where you finish or turn back: the panel lists the stops between.
-  const oneTag = shape.stops.filter(stop => stop.tag).length === 1;
   for (const stop of shape.stops) {
     if (!stop.tag) continue;
     const position = { lat: stop.at[1], lng: stop.at[0] };
     const start = stop.tag === 'Start';
-    const outward = outwardSide(position.lat, bounds);
-    const inward = outward === 'above' ? 'below' : 'above';
+    const side = start && exit ? sideAwayFrom(position, exit) : outwardSide(position.lat, bounds);
     drawn.push(
       new maps.Marker({
         position,
@@ -128,7 +131,7 @@ export function drawTrail(maps: typeof google.maps, map: google.maps.Map, shape:
           strokeWeight: 5,
         },
       }),
-      mapTag(maps, map, position, stop.tag, start ? 'start' : 'finish', exits && oneTag ? inward : outward),
+      mapTag(maps, map, position, stop.tag, start ? 'start' : 'finish', side),
     );
   }
   return () => drawn.forEach(item => item.setMap(null));

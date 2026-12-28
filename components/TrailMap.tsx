@@ -10,7 +10,7 @@ import { stationLabel } from '@/lib/stations';
 import { clearGround, MAP_STYLES } from '@/lib/mapStyle';
 import { drawPaths } from '@/lib/pathLayer';
 import { EDGE_COLOUR, PLACE_COLOUR, SUGGESTED_LINK, suggestedLinkStyle } from '@/lib/trailLines';
-import { drawTrail, mapTag, outwardSide, trailPin } from '@/lib/trailOverlay';
+import { drawTrail, mapTag, sideAwayFrom, trailPin } from '@/lib/trailOverlay';
 import { shapeBounds, trailShape, type TrailShape } from '@/lib/trailShape';
 import type { TrailStart } from '@/lib/trailStarts';
 import type { TrailTrackCollection } from '@/lib/trailTracks';
@@ -121,14 +121,14 @@ export default function TrailMap({ start, trailName, apiKey, places = [] }: Trai
       loadShape(trailName).then(result => {
         setLoaded(result);
         const box = result && result !== 'missing' ? shapeBounds(result) : null;
-        if (exit) mapTag(maps, map, exit, stationLabel(station), 'mrt', outwardSide(exit.lat, box));
+        if (exit) mapTag(maps, map, exit, stationLabel(station), 'mrt', sideAwayFrom(exit, start.at));
         if (!result || result === 'missing') return;
         if (!box) return;
         clearGround(map);
         drawPaths(maps, map, 'nearby');
         // A route has its own start stop, so the pin would only sit on top of it.
         if (result.isRoute) pin.setMap(null);
-        drawTrail(maps, map, result, Boolean(exit));
+        drawTrail(maps, map, result, exit);
         bounds.union(box);
         fit();
       });

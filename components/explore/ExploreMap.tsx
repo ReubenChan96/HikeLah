@@ -249,15 +249,15 @@ export default function ExploreMap({
   useEffect(() => {
     onLinesRef.current(selectedName && settled ? knownLines(selectedName, tracks, routes) : null);
   }, [selectedName, settled, tracks, routes]);
+  const start = selected?.start ?? null;
   useEffect(() => {
     const maps = mapsRef.current;
     if (!map || !maps || !chosen) return;
-    const undo = [clearGround(map), drawPaths(maps, map, 'nearby'), drawTrail(maps, map, chosen)];
+    const undo = [clearGround(map), drawPaths(maps, map, 'nearby'), drawTrail(maps, map, chosen, start?.exit)];
     return () => undo.forEach(fn => fn());
-  }, [map, chosen]);
+  }, [map, chosen, start]);
 
   // Google's own names go once a trail is open, so tag the station for its start.
-  const start = selected?.start ?? null;
   useEffect(() => {
     const maps = mapsRef.current;
     if (!map || !maps || !chosen || !showStations || !start?.exit) return;

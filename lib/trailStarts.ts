@@ -36,8 +36,6 @@ export interface TrailStart extends Place {
   note?: string;
   /** Minutes on foot from the exit, when we know better than walkMinutes(). */
   minutes?: number;
-  /** What Google calls the place, only where our point isn't exact. */
-  search?: string;
   /** Other good places to start a long trail, at most three. */
   others?: Place[];
 }
@@ -89,7 +87,6 @@ export const TRAIL_STARTS: Record<string, TrailStart> = {
     ...PASIR_RIS,
     others: [
       { name: 'the Singapore River', at: at(103.84401, 1.29007), station: 'Fort Canning', exit: exit('Exit A', 103.84417, 1.29241) },
-      { name: 'the Labrador end', at: at(103.80163, 1.26666), ...LABRADOR_PARK },
     ],
   },
   'Rail Corridor': {
@@ -150,8 +147,10 @@ export const TRAIL_STARTS: Record<string, TrailStart> = {
   'Coast to Coast Trail': {
     name: 'Jurong Lake Gardens',
     at: at(103.72632, 1.33685),
-    station: 'Chinese Garden',
-    exit: exit('Exit A', 103.73222, 1.34244),
+    // Not Chinese Garden, which is across the lake.
+    station: 'Lakeside',
+    exit: exit('Exit C', 103.72171, 1.3443),
+    minutes: 17,
     others: [
       { name: 'Adam Road', at: at(103.8139, 1.3247), station: 'Botanic Gardens', exit: exit('Exit A', 103.81498, 1.32253) },
       {
@@ -198,6 +197,7 @@ export const TRAIL_STARTS: Record<string, TrailStart> = {
     at: at(103.77668, 1.34839),
     station: 'Beauty World',
     exit: exit('Exit A', 103.77598, 1.3417),
+    minutes: 17,
   },
   'Marang Trail and Faber Walk, Mt Faber Park': MARANG_TRAIL,
   'Mount Faber to Labrador': {
@@ -220,7 +220,13 @@ export const TRAIL_STARTS: Record<string, TrailStart> = {
     note: 'Uphill on Pepys Road.',
     others: [{ name: 'the Vigilante Drive car park', at: at(103.7895, 1.287), ...KENT_RIDGE }],
   },
-  'Labrador Nature Park': { name: 'Labrador Park MRT', at: at(103.80283, 1.27216), ...LABRADOR_PARK },
+  'Labrador Nature Park': {
+    // Not the MRT end, where the creek boardwalk is closed until 31 Mar 2027.
+    name: 'the nature reserve on Labrador Villa Road',
+    at: at(103.80353, 1.2655),
+    ...LABRADOR_PARK,
+    note: 'Walk down Labrador Villa Road: the creek boardwalk is closed.',
+  },
   'East Coast Park': {
     name: 'Area A, near Rhu Cross',
     at: at(103.8768, 1.2946),
@@ -251,21 +257,20 @@ export const TRAIL_STARTS: Record<string, TrailStart> = {
     name: 'the Visitor Centre, Kranji Way',
     at: at(103.7357, 1.4398),
     station: 'Kranji',
-    then: 'bus 925, or 925M on Sundays and public holidays',
+    then: 'bus 925 (925M on Sundays and holidays)',
   },
   'Sentosa Nature Trails': {
     name: 'Imbiah Station on Sentosa',
-    at: at(103.8286, 1.2481),
+    at: at(103.8194, 1.2539),
     station: 'HarbourFront',
-    then: 'the Sentosa Express from VivoCity Level 3',
-    search: 'Imbiah Station, Sentosa, Singapore',
+    then: 'the Sentosa Express at VivoCity',
   },
   'Kranji Marshes': {
     name: 'Kranji Gate, Neo Tiew Lane 2',
-    at: at(103.7368, 1.4339),
+    at: at(103.71989, 1.42023),
     station: 'Kranji',
-    then: 'a taxi, because we don\u2019t know of a bus that stops close by',
-    search: 'Kranji Marshes, Singapore',
+    then: 'a taxi',
+    note: 'We don\u2019t know of a bus that stops close by.',
   },
 };
 
@@ -275,8 +280,8 @@ export function trailStart(trail: string): TrailStart | null {
 }
 
 /** Google Maps, from wherever the phone is to the start. It works out the trains. */
-export function startUrl(start: Pick<TrailStart, 'at' | 'search'>): string {
-  return directionsUrl(start.search ?? start.at);
+export function startUrl(start: { at: LatLng }): string {
+  return directionsUrl(start.at);
 }
 
 /** Streets wind, so a walk is about this much longer than the straight line. */

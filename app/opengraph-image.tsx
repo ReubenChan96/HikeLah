@@ -36,7 +36,7 @@ export default async function OpenGraphImage() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div style={{ fontSize: 64, lineHeight: 1.05, color: BRAND.sun }}>Easy Singapore trails for families</div>
           <div style={{ fontSize: 34, lineHeight: 1.3, opacity: 0.85 }}>
-            Toilets, shelters and the nearest MRT, marked before you go.
+            Toilets, shelters and the right MRT station, marked before you go.
           </div>
         </div>
       </div>

@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { CLOSURES } from '@/lib/closures';
 import { directionsUrl } from '@/lib/directions';
 import type { LatLng } from '@/lib/geo';
 import { mapRoutes } from '@/lib/routes';
@@ -55,7 +54,6 @@ describe('trail starts', () => {
       for (const f of read(file).features) collect(f.geometry.coordinates);
     }
     for (const { trail, place } of places) {
-      if ('search' in place && place.search) continue; // no exact point yet
       const metres = Math.min(...points.map(p => metresApart(p, place.at)));
       expect(metres, `${trail}: ${place.name}`).toBeLessThan(150);
     }
@@ -69,10 +67,18 @@ describe('trail starts', () => {
     }
   });
 
-  it('are never the place a closure notice names', () => {
+  // Notices give no coordinates, so these are placed by hand from
+  // lib/closures.ts. Add a spot when a notice closes somewhere people start.
+  it('stay clear of closed places', () => {
+    const closed = [
+      { what: 'Punggol Point Park', lng: 103.9117, lat: 1.4212, metres: 250 },
+      { what: 'Berlayar Creek boardwalk', lng: 103.803, lat: 1.2705, metres: 170 },
+      { what: 'Forest Walk, Telok Blangah Hill', lng: 103.8075, lat: 1.2785, metres: 150 },
+    ];
     for (const { trail, place } of places) {
-      const shut = CLOSURES.filter(c => c.trails.includes(trail) && c.kind === 'closed' && c.what.startsWith(place.name));
-      expect(shut, `${trail}: ${place.name}`).toEqual([]);
+      for (const spot of closed) {
+        expect(metresApart(place.at, spot), `${trail}: ${place.name} is at ${spot.what}`).toBeGreaterThan(spot.metres);
+      }
     }
   });
 
@@ -107,10 +113,6 @@ describe('Google Maps links', () => {
     expect(query(url).get('destination')).toBe('1.41611,103.91415');
     expect(query(url).has('origin')).toBe(false);
     expect(query(url).has('travelmode')).toBe(false);
-  });
-
-  it('use a name where our point is not exact', () => {
-    expect(query(startUrl(trailStart('Kranji Marshes')!)).get('destination')).toBe('Kranji Marshes, Singapore');
   });
 
   it('can ask for a walk', () => {
