@@ -1,5 +1,5 @@
 import { boundsOf, type Bounds, type Position } from '@/lib/geo';
-import { routesByTrail, type RouteCollection, type RouteSummary } from '@/lib/buildRoutes';
+import { routesByTrail, startIndex, type RouteCollection, type RouteSummary } from '@/lib/buildRoutes';
 import { BIKE_ONLY } from '@/lib/trailLines';
 import type { TrailTrackCollection } from '@/lib/trailTracks';
 import { haversineKm } from '@/lib/weather';
@@ -23,9 +23,10 @@ export interface ShapeStop {
   tag: 'Start' | 'Finish' | 'Turn back' | null;
 }
 
-function stopTag(shape: RouteSummary['shape'], index: number, count: number): ShapeStop['tag'] {
-  if (index === 0) return 'Start';
-  if (index < count - 1 || shape === 'loop') return null;
+function stopTag(shape: RouteSummary['shape'], index: number, count: number, start: number): ShapeStop['tag'] {
+  if (index === start) return 'Start';
+  // A trail you start partway along can be walked to either end.
+  if ((index > 0 && index < count - 1) || shape === 'loop') return null;
   return shape === 'out-and-back' ? 'Turn back' : 'Finish';
 }
 
@@ -51,7 +52,7 @@ export function trailShape(
       lines: [],
       gaps: [],
       osm: route.osm,
-      stops: route.stops.map(({ name, at }, i) => ({ name, at, tag: stopTag(route.shape, i, route.stops.length) })),
+      stops: route.stops.map(({ name, at }, i) => ({ name, at, tag: stopTag(route.shape, i, route.stops.length, startIndex(route)) })),
     };
     for (const { properties, geometry } of routes.features) {
       if (properties.trail !== trail || properties.id !== route.id) continue;

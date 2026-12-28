@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FEEDING_SOURCE, NATURE_NOTES, natureNote } from '@/lib/natureNotes';
-import { TRAIL_STARTS } from '@/lib/trailNavigation';
+import { TRAIL_STARTS } from '@/lib/trailStarts';
 
 describe('nature notes', () => {
   const entries = Object.entries(NATURE_NOTES);

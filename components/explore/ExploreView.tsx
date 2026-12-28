@@ -5,7 +5,6 @@ import type { Bounds, LatLng, Position } from '@/lib/geo';
 import { FILTER_GROUPS, filterTrails } from '@/lib/filters';
 import { OSM_CREDIT, openDataCredit } from '@/lib/openDataSources';
 import { formatDistanceAway, nearestTrails, sortByDistance, type ExploreTrail } from '@/lib/explore';
-import { trailPin } from '@/lib/trailNavigation';
 import { haversineKm } from '@/lib/weather';
 import { LIST_STOPS, MAP_STRIP_PX, shownHeight, TRAIL_STOPS, WALK_STOPS, type SheetSnap } from '@/lib/sheet';
 import { distanceToTrailKm } from '@/lib/nearbyAttractions';
@@ -87,7 +86,7 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
   const visible = useMemo(() => filterTrails(trails, filters), [trails, filters]);
   const pins = useMemo(() => {
     const result: Record<number, LatLng | null> = {};
-    for (const t of trails) result[t.id] = trailPin(t.name, t.storedPoint);
+    for (const t of trails) result[t.id] = t.start?.at ?? null;
     return result;
   }, [trails]);
 
@@ -204,9 +203,7 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
   // Only once both files are in, so a slow or failed load doesn't read as a missing route.
   const linesLoaded = Object.keys(trailLines).length > 0 && Object.keys(routes.byTrail).length > 0;
   const missingLine = Boolean(selected && linesLoaded && !framing[selected.name]);
-  const routeStart = selectedRoute?.stops[0]?.at;
-  const startPoint = routeStart ? { lat: routeStart[1], lng: routeStart[0] } : selected ? pins[selected.id] : null;
-  const arrived = isAtStart(here ?? userLocation, startPoint);
+  const arrived = isAtStart(here ?? userLocation, selected?.start?.at ?? null);
 
   // How far the walker is from the trail: from its lines, or its pin when it has none.
   const awayKm = fix && selected && lines ? distanceToTrailKm(fix, { lines, pin: pins[selected.id] }) : null;
@@ -453,7 +450,11 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
               position={position}
               onEnd={() => {
                 // Back in the list, trails sort from where the walk left them.
-                if (fix && !faded) setUserLocation({ lat: fix.lat, lng: fix.lng });
+                if (fix && !faded) {
+                  const at = { lat: fix.lat, lng: fix.lng };
+                  setUserLocation(at);
+                  setHere(at); // or the bar still says they're where they opened the trail
+                }
                 end();
                 setEnded(true);
               }}

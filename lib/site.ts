@@ -4,7 +4,7 @@
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://hikelah.vercel.app').replace(/\/$/, '');
 export const SITE_NAME = 'Hikelah!';
 export const SITE_DESCRIPTION =
-  'Find easy Singapore walks the whole family can finish, with toilets, shelters and the nearest MRT marked before you go.';
+  'Find easy Singapore walks the whole family can finish, with toilets, shelters and the right MRT station marked before you go.';
 
 /** Absolute URL for a path on this site ("/trails/3" → "https://…/trails/3"). */
 export function absoluteUrl(path: string): string {

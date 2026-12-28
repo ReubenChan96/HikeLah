@@ -18,11 +18,9 @@ Checked against the code on 27 Dec 2026. Live at https://hikelah.vercel.app.
 - **Navigation:** four items, Home, Explore, Useful Links, About.
 - **Explore is one page:** list and map together, with a bottom sheet on phones and a side panel on desktop. `/map` redirects there. The list doubles as the text alternative to the map.
 - **Filters:** always-visible chips for difficulty, region, type and terrain. Choices in one group widen the results; different groups narrow them. The address keeps the filters and the chosen trail, so Back returns to the same view.
-- **Getting there:** directions hand off to Google Maps. Links Hikelah suggests are dotted, so nobody takes one for a mapped path.
+- **Getting there:** each trail has one main start with one station and exit (`lib/trailStarts.ts`), in one "Get there" section. Other starts wait behind a tap. Directions hand off to Google Maps. Links Hikelah suggests are dotted, so nobody takes one for a mapped path.
 - **Gaps in the data:** list what we find and never say "none", because the facilities data misses some places.
 
 ## Open questions
 
-- Trail pages show the MRT twice: "Get there" at the top, and an older "Getting There" box with nearest MRT and carpark further down.
-- "Get there" and "Getting There" are nearly the same heading.
 - Facilities a trail lacks are shown struck through in light grey, which is hard to read outdoors.

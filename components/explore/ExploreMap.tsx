@@ -11,7 +11,7 @@ import OsmCredit from '@/components/OsmCredit';
 import type { Bounds, LatLng } from '@/lib/geo';
 import { trailBounds, type TrailTrackCollection } from '@/lib/trailTracks';
 import { drawPaths } from '@/lib/pathLayer';
-import type { TrailStation } from '@/app/api/trail-stations/route';
+import { stationLabel } from '@/lib/stations';
 import type { ExploreTrail } from '@/lib/explore';
 import { boundsOf, type Position } from '@/lib/geo';
 import { routesByTrail, type RouteCollection, type RouteSummary } from '@/lib/buildRoutes';
@@ -19,13 +19,14 @@ import { routesByTrail, type RouteCollection, type RouteSummary } from '@/lib/bu
 const SINGAPORE_CENTRE = { lat: 1.3521, lng: 103.8198 };
 const TRAIL_TRACKS_URL = '/api/trail-tracks';
 const ROUTES_URL = '/api/routes';
-const STATIONS_URL = '/api/trail-stations';
 
 // Trails you could choose. The chosen one is wider, with a white edge (lib/trailOverlay.ts).
 const TRAIL_WEIGHT = 5;
 // Higher draws on top, over the park paths (lib/pathLayer.ts) and under the chosen trail (lib/trailOverlay.ts).
 const LAYER = { tracks: 2, routes: 3 };
 
+/** How much to show around the pin of a trail we have no line for, in degrees (about 550 m). */
+const PIN_AROUND = 0.005;
 /** Close enough to tell two paths apart. */
 const WALK_ZOOM = 17;
 /** "Near me" always shows this much around the user, in degrees (about 800 m), so it never zooms right in. */
@@ -64,7 +65,7 @@ interface ExploreMapProps {
   camera: WalkCamera | null;
   /** Someone dragged the map. */
   onDrag: () => void;
-  /** Tag the nearest MRT stations around an open trail. Off while the map is only a strip on a phone. */
+  /** Tag the station for an open trail's start. Off while the map is only a strip on a phone. */
   showStations: boolean;
   /** Every NParks path, under our trails. Off until someone asks for it. */
   showPaths: boolean;
@@ -258,29 +259,21 @@ export default function ExploreMap({
   useEffect(() => {
     onLinesRef.current(selectedName && settled ? knownLines(selectedName, tracks, routes) : null);
   }, [selectedName, settled, tracks, routes]);
+  const start = selected?.start ?? null;
   useEffect(() => {
     const maps = mapsRef.current;
     if (!map || !maps || !chosen) return;
-    const undo = [clearGround(map), drawPaths(maps, map, 'nearby'), drawTrail(maps, map, chosen)];
+    const undo = [clearGround(map), drawPaths(maps, map, 'nearby'), drawTrail(maps, map, chosen, start?.exit)];
     return () => undo.forEach(fn => fn());
-  }, [map, chosen]);
+  }, [map, chosen, start]);
 
-  // Google's own names go once a trail is open, so tag its nearest stations.
-  const [stations, setStations] = useState<Record<string, TrailStation[]> | null>(null);
-  const wantStations = chosen !== null && showStations;
-  useEffect(() => {
-    if (!wantStations || stations) return;
-    fetch(STATIONS_URL)
-      .then(response => (response.ok ? response.json() : Promise.reject(new Error(`HTTP ${response.status}`))))
-      .then(setStations)
-      .catch(err => console.error('MRT stations failed to load', err));
-  }, [wantStations, stations]);
+  // Google's own names go once a trail is open, so tag the station for its start.
   useEffect(() => {
     const maps = mapsRef.current;
-    if (!map || !maps || !wantStations || !selectedName) return;
-    const tags = (stations?.[selectedName] ?? []).map(s => mapTag(maps, map, { lat: s.lat, lng: s.lng }, s.station, 'mrt', 'on'));
-    return () => tags.forEach(tag => tag.setMap(null));
-  }, [map, wantStations, selectedName, stations]);
+    if (!map || !maps || !chosen || !showStations || !start?.exit) return;
+    const tag = mapTag(maps, map, start.exit, stationLabel(start.station), 'mrt', 'on');
+    return () => tag.setMap(null);
+  }, [map, chosen, showStations, start]);
 
   // One pin per trail.
   useEffect(() => {
@@ -334,9 +327,12 @@ export default function ExploreMap({
         padding,
       );
     } else if (selectedPin) {
-      map.setZoom(15);
-      map.panTo(selectedPin);
-      map.panBy(0, (bottom - padding.top) / 2);
+      // One move, not a pan and a nudge: the map drops the nudge, and the pin hides behind the sheet.
+      const { lat, lng } = selectedPin;
+      map.fitBounds(
+        { south: lat - PIN_AROUND, west: lng - PIN_AROUND, north: lat + PIN_AROUND, east: lng + PIN_AROUND },
+        padding,
+      );
     }
     // Refit when the selection, its lines or the sheet's stop change.
     // eslint-disable-next-line react-hooks/exhaustive-deps

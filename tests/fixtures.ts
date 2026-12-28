@@ -20,7 +20,6 @@ export function makeTrail(overrides: Partial<Trail> = {}): Trail {
     estimatedHours: null,
     elevationGainM: null,
     terrainType: null,
-    nearestMRT: null,
     parkingAvail: null,
     dogFriendly: null,
     wheelchairAccess: null,
@@ -29,8 +28,6 @@ export function makeTrail(overrides: Partial<Trail> = {}): Trail {
     isActive: true,
     closureReason: null,
     closureUntil: null,
-    lat: null,
-    lng: null,
     ...overrides,
   };
 }

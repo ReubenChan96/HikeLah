@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import DirectionsLink from '@/components/DirectionsLink';
 import NoLineNote from '@/components/NoLineNote';
 import LineIcon, { type IconName } from '@/components/LineIcon';
 import TrackTrailOpened from '@/components/TrackTrailOpened';
@@ -42,7 +41,6 @@ export default function TrailPreview({ trail, away, route, missingLine, onBack }
     { label: 'Time', value: trail.duration },
     { label: 'Level', value: trail.level && LEVELS[trail.level].label },
   ].filter(s => s.value);
-  const googleRoute = trail.navigation?.route ?? null;
 
   return (
     <article className="text-[17px] leading-[25px] text-ink">
@@ -97,36 +95,16 @@ export default function TrailPreview({ trail, away, route, missingLine, onBack }
         <Closures trail={trail} />
         {missingLine && <NoLineNote className="mt-5 text-[15px] text-[#56614A]" />}
 
-        {(route || googleRoute) && (
+        {route && (
           <section aria-labelledby="walk-heading" className="mt-[30px]">
             <h3 id="walk-heading" className={heading}>The walk</h3>
-            {route && (
-              <>
-                <p className="mt-1 font-semibold">{route.name}</p>
-                <p>{walkSummary(route, walkKm)}</p>
-                <ol className="mt-[18px]">
-                  {walkStops(route, trail.closures, walkKm).map((stop, i, all) => (
-                    <Stop key={`${i}-${stop.name}`} stop={stop} last={i === all.length - 1} />
-                  ))}
-                </ol>
-              </>
-            )}
-            {googleRoute && (
-              <>
-                <DirectionsLink
-                  trail={trail.name}
-                  to="route"
-                  href={googleRoute.url}
-                  className="mt-3 inline-flex min-h-11 items-center font-semibold text-brand-dark underline underline-offset-[6px]"
-                >
-                  {googleRoute.label} in Google Maps
-                  <span className="sr-only"> (opens in a new tab)</span>
-                </DirectionsLink>
-                <p className="text-sm text-[#56614A]">
-                  Google picks the paths between the stops, so follow the trail signs on the ground.
-                </p>
-              </>
-            )}
+            <p className="mt-1 font-semibold">{route.name}</p>
+            <p>{walkSummary(route, walkKm)}</p>
+            <ol className="mt-[18px]">
+              {walkStops(route, trail.closures, walkKm).map((stop, i, all) => (
+                <Stop key={`${i}-${stop.name}`} stop={stop} last={i === all.length - 1} />
+              ))}
+            </ol>
           </section>
         )}
 

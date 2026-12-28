@@ -59,7 +59,7 @@ export default function Footer() {
             />
           </Link>
           <p className="mt-[22px]">
-            Trails across Singapore, with the toilets, shelters and nearest MRT marked before you set off.
+            Trails across Singapore, with the toilets, shelters and right MRT station marked before you set off.
           </p>
         </div>
         <div className="grid min-w-0 flex-[3_1_560px] grid-cols-[repeat(auto-fit,minmax(145px,1fr))] gap-x-7 gap-y-9">

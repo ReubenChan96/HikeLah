@@ -17,7 +17,6 @@ export interface Trail {
   estimatedHours: number | null;
   elevationGainM: number | null;
   terrainType: string | null;
-  nearestMRT: string | null;
   parkingAvail: string | null;
   dogFriendly: boolean | null;
   wheelchairAccess: boolean | null;
@@ -26,8 +25,6 @@ export interface Trail {
   isActive: boolean;
   closureReason: string | null;
   closureUntil: Date | null;
-  lat: number | null;
-  lng: number | null;
 }
 
 // Who took a photo and under which licence. Required for any photo we didn't take.

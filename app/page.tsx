@@ -54,7 +54,7 @@ function answers(f: TrailFacts): { q: string; a: string; icon: IconName }[] {
     {
       icon: 'train',
       q: 'How do I get there?',
-      a: `${of(f.withMRT)} trails list the nearest MRT station, so you can leave the car at home.`,
+      a: `${of(f.withStation)} trails tell you where to start and which station to take, so you can leave the car at home.`,
     },
     {
       icon: 'barrier',
@@ -91,7 +91,7 @@ export default async function HomePage() {
           </h1>
           <p className="mt-[22px] max-w-[430px] text-balance text-[19px] text-[#EDEBD9]">
             {facts.total > 0 ? `${facts.total} trails` : 'Trails'} across the island, with the toilets, shelters and
-            nearest MRT marked before you set off.
+            right MRT station marked before you set off.
           </p>
           <div className="mt-[34px] flex flex-wrap gap-3">
             <Link href="/explore" className={pillYellow}>Explore trails</Link>

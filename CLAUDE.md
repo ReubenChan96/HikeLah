@@ -78,14 +78,14 @@ components/                 → React components ('use client' where interactivi
   StartWalkLink.tsx         → Start, from the trail page: opens the walk on Explore
   LineIcon.tsx              → Hikelah's line icons
   explore/TrailListItem.tsx / TrailPhoto.tsx → A row in the list; a photo or a leaf tile
-  NavigateButtons.tsx       → Directions / route / send links into Google Maps (explore + trail page)
+  GetThere.tsx              → Trail page: the one place to start, its station and exit, and one button there (docs/starts.md)
   TrailMap.tsx              → Trail page map: the trail's line, its stops and nearby attractions
   MapKey.tsx                → What each map line and pin means, drawn from lib/trailLines.ts
   WeatherWidget.tsx         → "Should you hike today?" card: calls /api/weather, shows verdict, readings, forecast
   PhotoCredit.tsx           → Author, date and licence under a trail photo (docs/photos.md)
   NearbyAttractions.tsx     → Trail page: nearest STB attractions, numbered like the TrailMap pins
   TrailClosures.tsx         → Trail page: closure box, from the database and lib/closures.ts (docs/closures.md)
-  FromTheMrt.tsx            → Trail page: nearest stations, which exit, and the walk to the trail
+  StationTag.tsx            → A station's codes on their line colours, with its name
   NatureNotes.tsx           → Trail page: animals and plants to look out for, with photos
   NParksFacilities.tsx / HeritageTrees.tsx → Trail page: toilets, water, shelters, playgrounds and heritage trees near the paths
   FamilyTrailCard.tsx       → Home page: a featured trail's tall photo card
@@ -101,7 +101,8 @@ lib/
   familyTrails.ts           → Home page picks: easy, open, short, with toilets and a photo
   useShare.ts               → The share sheet or a copied link, counted
   explore.ts                → Builds ExploreTrail (what the list and map need) from a Trail + metadata
-  trailNavigation.ts        → Google Maps URLs: start place per trail, curated routes, pin placement
+  trailStarts.ts            → Where each trail starts and the station and exit for it: the only place that says so (docs/starts.md)
+  directions.ts             → Google Maps directions links
   trailTracks.ts            → Links NParks track lines to our trails by park name; simplifies them
   routes.ts                 → Linked routes: the walks people do, as stops (docs/routes.md)
   walks.ts                  → Trails with several walks: each one's level, distance, time and tips
@@ -120,7 +121,7 @@ lib/
   gmaps.ts / useGoogleMap.ts → Typed one-time Google Maps loader and map hook
   natureNotes.ts / spotPhotos.ts → "What you might spot": a line and a credited photo for each animal and plant (docs/photos.md)
   trailMetadata.ts          → Typed import of trail-metadata.json
-  mrtAccess.ts / mrtSource.ts → Station exits near a trail and where the walk joins it (pure / server-only file read)
+  stations.ts               → Station codes and train line colours
   placesAlong.ts / placesSource.ts → Facilities and heritage trees along a trail (pure / server-only file read)
   pathNetwork.ts / pathSource.ts → Light overview and tiles of all paths (pure / server-only file read)
   openDataSources.ts        → Map data credit on /explore, from opendata-sources.json
@@ -148,6 +149,7 @@ docs/
   photos.md                 → Where trail photos come from, licences, how to add one
   opendata.md / routes.md / closures.md → The data pipeline; how routes are traced; how closures are kept
   release-notes.md          → How to add a release, its banner and its snapshots
+  starts.md                 → How each trail's start was chosen, and which ones still need checking on the ground
   voice.md                  → How the app talks, and when it may name an agency
   discovery/                → Research, competitor and data findings (discovery agents write here)
   product/                  → One-pager and research scan from 25 Dec 2026 (dated, not kept current)
@@ -158,7 +160,7 @@ public/
     merged-NParks-tracks.geojson  → NParks Tracks, read on the server only (built by scripts/opendata.mjs)
     park-connector-loops.geojson  → PCN loop routes (built by scripts/opendata.mjs; not shown in the UI yet)
     attractions.geojson           → STB tourist attractions, cleaned (built by scripts/opendata.mjs; scripts/opendata/attractionFixes.mjs)
-    mrt-exits.geojson             → LTA station exits (built by scripts/opendata.mjs)
+    mrt-exits.geojson             → LTA station exits (built by scripts/opendata.mjs); tests check lib/trailStarts.ts against them
     park-facilities.geojson, heritage-trees.geojson → NParks facilities and trees (built by scripts/opendata.mjs)
     opendata-sources.json         → Which data.gov.sg versions the files were built from; feeds the data credits
     trail-metadata.json           → Display-only fields (images, links, pills; distance and time live in the database) keyed by trail name
@@ -169,9 +171,9 @@ prisma/
 
 ### Data Flow
 
-- **Explore page:** `app/explore/page.tsx` (server component) calls `prisma.trail.findMany()`, merges with `trail-metadata.json` via `buildExploreTrail()`, passes `ExploreTrail[]` to `<ExploreView>`. Filtering, selection and "Near me" (only the `NEAREST_COUNT` nearest trails, on the map and in the list) are client-side. The map fetches `/api/trail-tracks` (our trails' lines), `/api/routes` (linked routes) and `/api/paths/overview` (every path, light), then `/api/paths/tiles/[tile]` once you zoom in. With a trail open it also fetches `/api/trail-stations` (its nearest MRT stations). The app never sends the 1.6 MB NParks file itself to the browser.
-- **Trail detail:** `app/trails/[id]/page.tsx` fetches one trail by ID, merges metadata, passes `GOOGLE_MAPS_API_KEY` down to `<TrailMap>`. MRT exits, facilities, heritage trees and attractions are read on the server from `public/data/`, so a new data file must also be listed in `outputFileTracingIncludes` in `next.config.ts`. `<WeatherWidget>` calls `/api/weather`, which calls NEA's APIs on data.gov.sg server-side (`lib/neaClient.ts`). The browser never calls data.gov.sg, so the optional API key stays on the server.
-- **Google Maps hand-off:** `lib/trailNavigation.ts` builds Maps URLs (no key, no cost). Directions go to a named start place per trail (`TRAIL_STARTS`); a few trails have a curated multi-stop route (`TRAIL_ROUTES`, max 3 waypoints because that's what Google Maps follows on phones). New trail? Add its start there, and its NParks park names to `TRAIL_TRACK_PARKS` in `lib/trailTracks.ts`.
+- **Explore page:** `app/explore/page.tsx` (server component) calls `prisma.trail.findMany()`, merges with `trail-metadata.json` via `buildExploreTrail()`, passes `ExploreTrail[]` to `<ExploreView>`. Filtering, selection and "Near me" (only the `NEAREST_COUNT` nearest trails, on the map and in the list) are client-side. The map fetches `/api/trail-tracks` (our trails' lines), `/api/routes` (linked routes) and `/api/paths/overview` (every path, light), then `/api/paths/tiles/[tile]` once you zoom in. The app never sends the 1.6 MB NParks file itself to the browser.
+- **Trail detail:** `app/trails/[id]/page.tsx` fetches one trail by ID, merges metadata, passes `GOOGLE_MAPS_API_KEY` down to `<TrailMap>`. Facilities, heritage trees and attractions are read on the server from `public/data/`, so a new data file must also be listed in `outputFileTracingIncludes` in `next.config.ts`. `<WeatherWidget>` calls `/api/weather`, which calls NEA's APIs on data.gov.sg server-side (`lib/neaClient.ts`). The browser never calls data.gov.sg, so the optional API key stays on the server.
+- **Getting there:** `lib/trailStarts.ts` holds one start per trail, with its station and exit. The trail page, Explore, the home page and both maps read it, and a trail's pin is its start. `lib/directions.ts` builds the Google Maps link (no key, no cost). New trail? Add its start there, and its NParks park names to `TRAIL_TRACK_PARKS` in `lib/trailTracks.ts`.
 
 ### Words visitors read
 

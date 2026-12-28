@@ -6,7 +6,7 @@ import { buildRoute, networkFor } from '@/lib/buildRoutes';
 import { FAMILY_MAX_KM } from '@/lib/familyTrails';
 import { buildGraph, routeNetwork } from '@/lib/routeGraph';
 import { mapRoutes, ROUTES } from '@/lib/routes';
-import { TRAIL_STARTS } from '@/lib/trailNavigation';
+import { TRAIL_STARTS } from '@/lib/trailStarts';
 import type { TrackCollection } from '@/lib/trailTracks';
 import { WALKS, walksOf, walksSummary, walkStops } from '@/lib/walks';
 import { makeTrail } from './fixtures';

@@ -1,4 +1,5 @@
 import type { ExploreTrail } from '@/lib/explore';
+import StationTag from '@/components/StationTag';
 import TrailPhoto from './TrailPhoto';
 import { LEVELS } from '@/lib/levels';
 import { LEVEL_STYLES } from '@/components/levelStyles';
@@ -35,11 +36,10 @@ export default function TrailListItem({
             {away && <span className="ph-no-capture font-medium text-brand-dark">{away}</span>}
           </span>
           {trail.walks && <span className="mt-0.5 block truncate text-xs font-medium text-brand-dark">{trail.walks}</span>}
-          {(trail.note || trail.nearestMRT) && (
-            <span className="mt-0.5 block truncate text-xs text-gray-500">
+          {(trail.note || trail.start) && (
+            <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-gray-600">
+              {trail.start && <StationTag station={trail.start.station} className="!font-medium" />}
               {trail.note && <span className={trail.closed || /closed/i.test(trail.note) ? 'text-red-700' : ''}>{trail.note}</span>}
-              {trail.note && trail.nearestMRT && ' · '}
-              {trail.nearestMRT}
             </span>
           )}
         </span>

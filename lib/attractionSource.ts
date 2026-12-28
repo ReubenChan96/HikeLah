@@ -47,7 +47,7 @@ function loadTrailLines(): Promise<Map<string, Position[][]>> {
   return trailLines;
 }
 
-/** The same, without paths NParks closes to walkers: where a walker can join a trail (lib/mrtSource.ts). */
+/** The same, without paths NParks closes to walkers: where a walker can go (lib/placesSource.ts). */
 export function loadWalkableTrailLines(): Promise<Map<string, Position[][]>> {
   walkableLines ??= linesByTrail(type => type !== BIKE_ONLY);
   return walkableLines;

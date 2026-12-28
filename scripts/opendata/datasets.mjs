@@ -43,7 +43,7 @@ export const DATASETS = [
     name: 'LTA MRT Station Exit',
     page: 'https://data.gov.sg/datasets/d_b39d3a0871985372d7e1637193335da5/view',
     // Publisher: Land Transport Authority (LTA). Points. Fields used:
-    // STATION_NA, EXIT_CODE. Feeds "From the MRT" on trail pages.
+    // STATION_NA, EXIT_CODE. Checks the exits in lib/trailStarts.ts.
     minFeatures: 300,
     points: true,
   },

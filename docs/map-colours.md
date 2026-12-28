@@ -22,14 +22,17 @@ them, so a new colour that breaks one fails CI.
    map shows trails and their pins. Park, street, area and MRT names are the only
    labels Google adds, and the path network stays off until someone taps "Park paths".
    Open a trail and the ground goes plain (`clearGround`): water, the paths nearby
-   and the nearest MRT stations. Streets come back at zoom 16. Below zoom 14 the
+   and the station for its start. Streets come back at zoom 16. Below zoom 14 the
    nearby paths would be a web over the trail, so only town names show.
    On a phone the MRT tags wait until the panel is down, and Start and Finish
    tags sit on the side facing away from the trail.
    A trail we have no line for keeps the full map, or its pin would float.
 6. **No hairlines.** No line is thinner than 3 px at any zoom (`MIN_LINE_WEIGHT`),
    except the 2 px line inside a nearby path's 10 px band.
-7. **A pin says what it is.** A trail's pin is a teardrop with a hiker in it. A
+7. **Train line colours stay off the map.** Red, green, blue and brown already mean
+   something here, so the map shows a station's code. The colours are on the page and
+   in the panel (`components/StationTag.tsx`), always with the code and name.
+8. **A pin says what it is.** A trail's pin is a teardrop with a hiker in it. A
    plain dot is only ever a stop on the chosen trail, an MRT exit or you, and
    yours is the only blue one.
 
@@ -41,7 +44,7 @@ them, so a new colour that breaks one fails CI.
 | Trail pin, tap to open it | dark green teardrop with a yellow hiker and a white edge |
 | Start, Finish, Turn back | name tags, dark for the start and cream for the end; the stop itself is yellow at the start and white at the end |
 | Suggested walk by Hikelah, not a mapped path | dark green dots `#24380A` with white edges |
-| MRT exit | dark green dot with a white name tag and a train |
+| MRT exit | dark green dot with a white tag: a train, the station's code and its name |
 | Nearby path, around an open trail | green line `#64823A` in a soft band `#CFE0AE` |
 | Walking path | olive line `#5E6B2E` |
 | Cycling path, shared with walkers | blue line `#2B6CA3` |

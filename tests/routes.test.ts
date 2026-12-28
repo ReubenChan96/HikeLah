@@ -5,7 +5,7 @@ import { buildGraph, routeNetwork } from '@/lib/routeGraph';
 import { buildRoute, networkFor } from '@/lib/buildRoutes';
 import { ROUTES, crossingHeading, mapRoutes } from '@/lib/routes';
 import { routeLengths } from '@/lib/trailLength';
-import { TRAIL_STARTS } from '@/lib/trailNavigation';
+import { TRAIL_STARTS } from '@/lib/trailStarts';
 import type { TrackCollection } from '@/lib/trailTracks';
 
 // Traces every route on the real NParks Tracks file, so a data refresh that

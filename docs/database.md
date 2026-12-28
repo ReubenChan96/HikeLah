@@ -62,6 +62,8 @@ back on in the Actions tab.
 
 ## Planned changes (not done yet)
 
+- Drop `nearestMRT`, `lat` and `lng`: nothing reads them since `lib/trailStarts.ts`
+  took over. Drop them a release after that one is live, so a rollback still works.
 - **One region field.** Replace the five `north`/`south`/`east`/`west`/
   `central` booleans with a `regions` enum array. All code reads regions
   through `lib/regions.ts`, so only that module and the Prisma schema change.

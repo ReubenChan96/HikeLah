@@ -1,4 +1,4 @@
-import type { RouteSummary } from '@/lib/buildRoutes';
+import { startIndex, type RouteSummary } from '@/lib/buildRoutes';
 import type { LatLng } from '@/lib/geo';
 import { haversineKm } from '@/lib/weather';
 
@@ -8,7 +8,7 @@ import { haversineKm } from '@/lib/weather';
 
 export interface WalkStop {
   name: string;
-  /** "Start", how far along the walk it is, or empty when the trace is off. */
+  /** "Start", how far from the start it is, or empty when the trace is off. */
   distance: string;
   /** Where the walk starts, ends or turns back. */
   end: boolean;
@@ -34,18 +34,32 @@ export function walkSummary(route: RouteSummary, showKm = true): string {
   const say = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
   if (route.shape === 'loop') return say(first ? `${km}loop from ${first}, back to where you start.` : `${km}loop.`);
   if (route.shape === 'out-and-back') return say(last ? `${km}there and back, turning at ${last}.` : `${km}there and back.`);
-  return say(last ? `${km}one way to ${last}.` : `${km}one way.`);
+  if (!last) return say(`${km}one way.`);
+  // The length is end to end, so say which end when our start is part-way along.
+  return say(startIndex(route) > 0 ? `${km}one way from ${first} to ${last}.` : `${km}one way to ${last}.`);
+}
+
+/** How far is left once you're at the start: "5.6 km to Kent Ridge Park". Without showKm, only where to. */
+export function walkAhead(route: RouteSummary | null, showKm = true): string {
+  if (!route) return 'Follow the trail signs on the ground';
+  const last = route.stops[route.stops.length - 1];
+  if (route.shape === 'one-way' && last) {
+    return showKm ? `${formatKm(last.km - route.stops[startIndex(route)].km)} to ${last.name}` : `On to ${last.name}`;
+  }
+  if (route.shape === 'loop') return showKm ? `${formatKm(route.km)} loop` : 'A loop, back to here';
+  return showKm ? `${formatKm(route.km)} there and back` : 'There and back';
 }
 
 /** The walk's stops in order. A loop ends with its first stop again. */
 export function walkStops(route: RouteSummary, closures: { what: string }[] = [], showKm = true): WalkStop[] {
   const lastIndex = route.stops.length - 1;
+  const start = startIndex(route);
   const stops = route.stops.map((stop, i): WalkStop => {
     const turn = route.shape === 'out-and-back' && i === lastIndex && i > 0;
     return {
       name: stop.name,
-      distance: i === 0 ? 'Start' : showKm ? formatKm(stop.km) : '',
-      end: i === 0 || (i === lastIndex && route.shape !== 'loop'),
+      distance: i === start ? 'Start' : showKm ? formatKm(Math.abs(stop.km - route.stops[start].km)) : '',
+      end: i === 0 || i === start || (i === lastIndex && route.shape !== 'loop'),
       closed: closures.some(c => c.what.includes(stop.name)),
       note: turn ? 'Turn back here' : null,
     };

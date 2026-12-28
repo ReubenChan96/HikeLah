@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
-import { OSM_CREDIT, openDataCredit } from '@/lib/openDataSources';
+import { OSM_CREDIT, datasetUpdatedMonth, openDataCredit } from '@/lib/openDataSources';
 import CountingChoice from '@/components/CountingChoice';
 
 
@@ -17,7 +17,7 @@ const sources = [
   },
   {
     name: 'MRT exits',
-    what: 'Station exits come from LTA, through data.gov.sg. Hikelah works out the walk from there.',
+    what: 'Station exits come from LTA, through data.gov.sg. Hikelah picks where each trail starts, and walking times are our own estimates.',
   },
   {
     name: 'Weather',
@@ -130,7 +130,8 @@ export default function AboutMePage() {
           <a href="https://data.gov.sg/open-data-licence" className="underline hover:text-brand-dark">
             Singapore Open Data Licence
           </a>
-          . Map lines contain information from {openDataCredit()}, and paths in some small parks are{' '}
+          . Map lines contain information from {openDataCredit()}, station exits from LTA MRT Station Exit, last updated{' '}
+          {datasetUpdatedMonth('exits')}, and paths in some small parks are{' '}
           <a href={OSM_CREDIT.url} className="underline hover:text-brand-dark">
             {OSM_CREDIT.text}
           </a>{' '}
