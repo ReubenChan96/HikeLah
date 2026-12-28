@@ -84,6 +84,7 @@ components/                 → React components ('use client' where interactivi
   NearbyAttractions.tsx     → Trail page: nearest STB attractions, numbered like the TrailMap pins
   TrailClosures.tsx         → Trail page: closure box, from the database and lib/closures.ts (docs/closures.md)
   FromTheMrt.tsx            → Trail page: nearest stations, which exit, and the walk to the trail
+  NatureNotes.tsx           → Trail page: animals and plants to look out for, with photos
   NParksFacilities.tsx / HeritageTrees.tsx → Trail page: toilets, water, shelters, playgrounds and heritage trees near the paths
   FamilyTrailCard.tsx       → Home page: a featured trail's tall photo card
   home/HeroPhoto.tsx / home/FirstVisitIntro.tsx → Home page: the photo with its drawn trail; the once-only opening
@@ -113,6 +114,7 @@ lib/
   neaClient.ts              → Server-only fetch of those APIs (x-api-key, 5 min cache, partial failure) → WeatherReport
   hikeAdvice.ts             → The go / caution / wait rules behind "Should you hike today?"
   gmaps.ts / useGoogleMap.ts → Typed one-time Google Maps loader and map hook
+  natureNotes.ts / spotPhotos.ts → "What you might spot": a line and a credited photo for each animal and plant (docs/photos.md)
   trailMetadata.ts          → Typed import of trail-metadata.json
   mrtAccess.ts / mrtSource.ts → Station exits near a trail and where the walk joins it (pure / server-only file read)
   placesAlong.ts / placesSource.ts → Facilities and heritage trees along a trail (pure / server-only file read)
@@ -131,7 +133,7 @@ scripts/
   closures.mjs              → weekly closure check: read the pages, compare, keep one GitHub issue
   closures/                 → pure comparison (check.mjs), page reader, issue sync (tested)
 tests/                      → Vitest unit tests for lib/ (fixtures in tests/fixtures.ts)
-  browser/                  → Playwright: five journeys at phone size (docs/browser-tests.md)
+  browser/                  → Playwright: six journeys at phone size (docs/browser-tests.md)
 docs/
   browser-tests.md          → What the browser tests cover, and that they can't see the Google map
   database.md               → Migrations, planned schema changes, RLS note
