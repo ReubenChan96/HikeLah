@@ -1,4 +1,4 @@
-import type { RouteSummary } from '@/lib/buildRoutes';
+import { startIndex, type RouteSummary } from '@/lib/buildRoutes';
 import type { LatLng } from '@/lib/geo';
 import { haversineKm } from '@/lib/weather';
 
@@ -8,7 +8,7 @@ import { haversineKm } from '@/lib/weather';
 
 export interface WalkStop {
   name: string;
-  /** "Start", how far along the walk it is, or empty when the trace is off. */
+  /** "Start", how far from the start it is, or empty when the trace is off. */
   distance: string;
   /** Where the walk starts, ends or turns back. */
   end: boolean;
@@ -40,12 +40,13 @@ export function walkSummary(route: RouteSummary, showKm = true): string {
 /** The walk's stops in order. A loop ends with its first stop again. */
 export function walkStops(route: RouteSummary, closures: { what: string }[] = [], showKm = true): WalkStop[] {
   const lastIndex = route.stops.length - 1;
+  const start = startIndex(route);
   const stops = route.stops.map((stop, i): WalkStop => {
     const turn = route.shape === 'out-and-back' && i === lastIndex && i > 0;
     return {
       name: stop.name,
-      distance: i === 0 ? 'Start' : showKm ? formatKm(stop.km) : '',
-      end: i === 0 || (i === lastIndex && route.shape !== 'loop'),
+      distance: i === start ? 'Start' : showKm ? formatKm(Math.abs(stop.km - route.stops[start].km)) : '',
+      end: i === 0 || i === start || (i === lastIndex && route.shape !== 'loop'),
       closed: closures.some(c => c.what.includes(stop.name)),
       note: turn ? 'Turn back here' : null,
     };

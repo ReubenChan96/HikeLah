@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { OSM_LINKS, OSM_PARKS, buildCollection, fetchPark, query, toFeatures } from '../scripts/osm/parks.mjs';
 import { ROUTES } from '@/lib/routes';
-import { TRAIL_STARTS } from '@/lib/trailNavigation';
+import { TRAIL_STARTS } from '@/lib/trailStarts';
 
 describe('OpenStreetMap park paths', () => {
   it('only covers trails we know', () => {

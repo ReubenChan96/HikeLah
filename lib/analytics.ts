@@ -10,7 +10,7 @@ export interface AnalyticsEvents {
   /** Someone sees one trail's details, on its page or in the Explore panel. */
   trail_opened: { trail: string };
   /** Someone hands the trip to Google Maps: to the start, along the route, or from an MRT exit. */
-  directions_opened: { trail: string; to: 'start' | 'route' | 'mrt' };
+  directions_opened: { trail: string; to: 'start' | 'other_start' };
   /** Someone taps Start, wherever they are. Never add whether they were at the trail. */
   trail_started: { trail: string };
   /** A started walk is open on screen ten minutes later. A time, never a place. */

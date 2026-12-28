@@ -60,7 +60,13 @@ test('a trail page answers how long, how hard and how to get there', async ({ pa
   await openTrailPage(page, RIDGE_WALK);
   await expect(page.getByText('8.2 km', { exact: true })).toBeVisible();
   await expect(page.getByText('Intermediate', { exact: true }).first()).toBeVisible();
-  await expect(page.getByRole('link', { name: /walk there from harbourfront mrt/i })).toBeVisible();
+  // One start, one station, one way there. The other start waits behind a tap.
+  const getThere = page.getByRole('region', { name: 'Get there' });
+  await expect(getThere.getByText('Start at the foot of the Marang Trail')).toBeVisible();
+  await expect(getThere.getByText('Exit D, about 1 min walk')).toBeVisible();
+  await expect(getThere.getByRole('link', { name: /directions/i })).toHaveCount(1);
+  await getThere.getByText('Start somewhere else').tap();
+  await expect(getThere.getByRole('link', { name: /directions to labrador park/i })).toBeInViewport();
   await expect(page.getByText(SAMPLE_WEATHER.advice.headline)).toBeVisible();
 
   // Nothing sticks out past the edge of the phone.
@@ -105,7 +111,7 @@ test('from a trail page you can reach its place on the map and directions to the
   const newTab = context.waitForEvent('page');
   await page.getByRole('link', { name: /^(get )?directions/i }).tap();
   await expect(await newTab).toHaveURL(
-    url => url.pathname === '/maps/dir/' && url.searchParams.get('destination') === 'HarbourFront MRT Station, Singapore',
+    url => url.pathname === '/maps/dir/' && url.searchParams.get('destination') === '1.266,103.8213',
   );
 });
 

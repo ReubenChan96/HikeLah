@@ -40,8 +40,8 @@ describe('isLiveSite', () => {
 
 describe('track', () => {
   it('sends a named event when PostHog is running', () => {
-    track('directions_opened', { trail: 'Rail Corridor', to: 'mrt' });
-    expect(posthog.capture).toHaveBeenCalledWith('directions_opened', { trail: 'Rail Corridor', to: 'mrt' });
+    track('directions_opened', { trail: 'Rail Corridor', to: 'other_start' });
+    expect(posthog.capture).toHaveBeenCalledWith('directions_opened', { trail: 'Rail Corridor', to: 'other_start' });
   });
 
   it('only prints it when PostHog is off, as on a preview', () => {

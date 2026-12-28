@@ -17,11 +17,11 @@ const ALLOWED: Record<string, string[]> = {
   'app/about-me/page.tsx': [
     'come from NParks, through data.gov.sg',
     'come from LTA, through data.gov.sg',
+    'station exits from LTA MRT Station Exit', // the credit the licence asks for
     'come from NEA, through data.gov.sg',
     'come from the Singapore Tourism Board, through data.gov.sg',
     'product manager at GovTech', // Reuben's own job
   ],
-  'components/FromTheMrt.tsx': ['Contains information from LTA MRT Station Exit'],
   'components/NearbyAttractions.tsx': ['Contains information from Tourist Attractions by the Singapore Tourism Board'],
   'components/NParksFacilities.tsx': ['Contains information from NParks Park Facilities'],
   'components/HeritageTrees.tsx': ['Contains information from NParks Heritage Trees'],

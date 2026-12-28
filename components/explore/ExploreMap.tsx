@@ -10,7 +10,7 @@ import OsmCredit from '@/components/OsmCredit';
 import type { Bounds, LatLng } from '@/lib/geo';
 import { trailBounds, type TrailTrackCollection } from '@/lib/trailTracks';
 import { drawPaths } from '@/lib/pathLayer';
-import type { TrailStation } from '@/app/api/trail-stations/route';
+import { stationLabel } from '@/lib/stations';
 import type { ExploreTrail } from '@/lib/explore';
 import { boundsOf, type Position } from '@/lib/geo';
 import { routesByTrail, type RouteCollection, type RouteSummary } from '@/lib/buildRoutes';
@@ -18,7 +18,6 @@ import { routesByTrail, type RouteCollection, type RouteSummary } from '@/lib/bu
 const SINGAPORE_CENTRE = { lat: 1.3521, lng: 103.8198 };
 const TRAIL_TRACKS_URL = '/api/trail-tracks';
 const ROUTES_URL = '/api/routes';
-const STATIONS_URL = '/api/trail-stations';
 
 // Trails you could choose. The chosen one is wider, with a white edge (lib/trailOverlay.ts).
 const TRAIL_WEIGHT = 5;
@@ -57,7 +56,7 @@ interface ExploreMapProps {
   camera: WalkCamera | null;
   /** Someone dragged the map. */
   onDrag: () => void;
-  /** Tag the nearest MRT stations around an open trail. Off while the map is only a strip on a phone. */
+  /** Tag the station for an open trail's start. Off while the map is only a strip on a phone. */
   showStations: boolean;
   /** Every NParks path, under our trails. Off until someone asks for it. */
   showPaths: boolean;
@@ -257,22 +256,14 @@ export default function ExploreMap({
     return () => undo.forEach(fn => fn());
   }, [map, chosen]);
 
-  // Google's own names go once a trail is open, so tag its nearest stations.
-  const [stations, setStations] = useState<Record<string, TrailStation[]> | null>(null);
-  const wantStations = chosen !== null && showStations;
-  useEffect(() => {
-    if (!wantStations || stations) return;
-    fetch(STATIONS_URL)
-      .then(response => (response.ok ? response.json() : Promise.reject(new Error(`HTTP ${response.status}`))))
-      .then(setStations)
-      .catch(err => console.error('MRT stations failed to load', err));
-  }, [wantStations, stations]);
+  // Google's own names go once a trail is open, so tag the station for its start.
+  const start = selected?.start ?? null;
   useEffect(() => {
     const maps = mapsRef.current;
-    if (!map || !maps || !wantStations || !selectedName) return;
-    const tags = (stations?.[selectedName] ?? []).map(s => mapTag(maps, map, { lat: s.lat, lng: s.lng }, s.station, 'mrt', 'on'));
-    return () => tags.forEach(tag => tag.setMap(null));
-  }, [map, wantStations, selectedName, stations]);
+    if (!map || !maps || !chosen || !showStations || !start?.exit) return;
+    const tag = mapTag(maps, map, start.exit, stationLabel(start.station), 'mrt', 'on');
+    return () => tag.setMap(null);
+  }, [map, chosen, showStations, start]);
 
   // One pin per trail.
   useEffect(() => {

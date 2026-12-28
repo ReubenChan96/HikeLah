@@ -19,7 +19,6 @@ const nextConfig: NextConfig = {
     '/trails/*': [
       './public/data/attractions.geojson',
       './public/data/merged-NParks-tracks.geojson',
-      './public/data/mrt-exits.geojson',
       './public/data/park-facilities.geojson',
       './public/data/heritage-trees.geojson',
     ],

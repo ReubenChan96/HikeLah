@@ -33,7 +33,7 @@ Each event is here because it answers a question. They're typed in
 | Event | Carries | Question it answers | What we'd do with the answer |
 | --- | --- | --- | --- |
 | `trail_opened` | trail | Which trails do people consider? | Improve and add trails like the popular ones |
-| `directions_opened` | trail; `to`: start, route or mrt | Which trails do people set off for, and how? | Fix trails that are opened a lot but never lead here |
+| `directions_opened` | trail; `to`: start or other_start | Which trails do people set off for, and how? | Fix trails that are opened a lot but never lead here |
 | `trail_started` | trail | How many people take a walk with us, and on which trails? | The outcome metric. Look at trails people get directions to but never start |
 | `walk_still_open` | trail | Do they keep it open on the walk? | If few do, work on the walking screen before anything new |
 | `trail_shared` | trail; `how` | Do people plan walks with someone else? | Decide whether sharing deserves more work |

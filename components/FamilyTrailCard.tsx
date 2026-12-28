@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import type { FamilyTrail } from '@/lib/familyTrails';
 import LineIcon from './LineIcon';
+import StationTag from './StationTag';
 
 /** A tall photo card on the home page. The row it sits in (.home-trio, app/home.css) widens the one you point at. */
 export default function FamilyTrailCard({ trail }: { trail: FamilyTrail }) {
@@ -35,7 +36,7 @@ export default function FamilyTrailCard({ trail }: { trail: FamilyTrail }) {
             </li>
           ))}
         </ul>
-        {trail.nearestMRT && <p>Near {trail.nearestMRT}</p>}
+        {trail.station && <p><StationTag station={trail.station} /></p>}
       </div>
     </Link>
   );

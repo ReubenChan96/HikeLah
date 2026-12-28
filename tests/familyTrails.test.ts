@@ -84,7 +84,7 @@ describe('pickFamilyTrails', () => {
   const trails = [
     makeTrail({ ...easyWalk, id: 1, name: 'Long shaded', lengthKm: 6, shelters: true }),
     makeTrail({ ...easyWalk, id: 2, name: 'Short open', lengthKm: 1, shelters: false }),
-    makeTrail({ ...easyWalk, id: 3, name: 'Short shaded', lengthKm: 2, shelters: true, nearestMRT: 'Bukit Gombak MRT' }),
+    makeTrail({ ...easyWalk, id: 3, name: 'Short shaded', lengthKm: 2, shelters: true }),
     makeTrail({ id: 4, name: 'All day', difficulty: 'Advanced', lengthKm: 20 }),
   ];
   const metaByName = Object.fromEntries(trails.map(t => [t.name, meta({ imageUrl: `/img/${t.id}.jpeg` })]));
@@ -116,7 +116,6 @@ describe('pickFamilyTrails', () => {
     expect(first).toMatchObject({
       name: 'Short shaded',
       imageUrl: '/img/3.jpeg',
-      nearestMRT: 'Bukit Gombak MRT',
       toilets: true,
       shelters: true,
       stepFree: false,
@@ -127,8 +126,8 @@ describe('pickFamilyTrails', () => {
 describe('countTrailFacts', () => {
   it('counts what parents ask about', () => {
     const facts = countTrailFacts([
-      makeTrail({ toilets: true, wheelchairAccess: true, nearestMRT: 'Punggol MRT' }),
-      makeTrail({ dogFriendly: true, nearestMRT: '  ' }),
+      makeTrail({ name: 'Bidadari Park Connector', toilets: true, wheelchairAccess: true }),
+      makeTrail({ dogFriendly: true }),
       makeTrail({ toilets: true, closureReason: 'Works' }),
     ], new Date('2026-12-26T04:00:00Z'));
     expect(facts).toEqual({
@@ -136,7 +135,7 @@ describe('countTrailFacts', () => {
       withToilets: 2,
       stepFree: 1,
       dogFriendly: 1,
-      withMRT: 1,
+      withStation: 1,
       withClosures: 1,
     });
   });

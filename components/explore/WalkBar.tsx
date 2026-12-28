@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import DirectionsLink from '@/components/DirectionsLink';
 import { POSITION_NEWS, positionWords, type PositionState } from '@/lib/walk';
 import type { ExploreTrail } from '@/lib/explore';
+import { startUrl } from '@/lib/trailStarts';
 import { barButton } from './TrailDirections';
 
 interface WalkBarProps {
@@ -24,8 +25,8 @@ export default function WalkBar({ trail, position, onEnd }: WalkBarProps) {
         <p className="sr-only" aria-live="polite">{POSITION_NEWS[position.kind]}</p>
       </div>
       <div className="flex flex-none gap-2">
-        {position.kind === 'far' && trail.navigation && (
-          <DirectionsLink trail={trail.name} to="start" href={trail.navigation.directionsUrl} className={barButton.main}>
+        {position.kind === 'far' && trail.start && (
+          <DirectionsLink trail={trail.name} to="start" href={startUrl(trail.start)} className={barButton.main}>
             Directions
             <span className="sr-only"> (opens Google Maps in a new tab)</span>
           </DirectionsLink>

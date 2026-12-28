@@ -3,6 +3,8 @@ import { levelOf } from '@/lib/levels';
 import type { Trail, TrailMeta } from '@/types/trail';
 import { trailImage } from '@/lib/buildTrailData';
 import { trailLengthKm } from '@/lib/trailLength';
+import type { StationName } from '@/lib/stations';
+import { trailStart } from '@/lib/trailStarts';
 
 // What the home page shows parents. Everything here is derived from the
 // trails table and trail-metadata.json, so the page never claims more than
@@ -14,7 +16,7 @@ export interface FamilyTrail {
   imageUrl: string;
   lengthKm: number | null;
   duration: string | null;
-  nearestMRT: string | null;
+  station: StationName | null;
   toilets: boolean;
   shelters: boolean;
   stepFree: boolean;
@@ -25,7 +27,7 @@ export interface TrailFacts {
   withToilets: number;
   stepFree: number;
   dogFriendly: number;
-  withMRT: number;
+  withStation: number;
   withClosures: number;
 }
 
@@ -89,7 +91,7 @@ export function pickFamilyTrails(
       imageUrl: metaByName[t.name].imageUrl,
       lengthKm: trailLengthKm(t),
       duration: formatDuration(t.estimatedHours),
-      nearestMRT: t.nearestMRT,
+      station: trailStart(t.name)?.station ?? null,
       toilets: t.toilets === true,
       shelters: t.shelters === true,
       stepFree: t.wheelchairAccess === true,
@@ -103,7 +105,7 @@ export function countTrailFacts(trails: Trail[], now: Date = new Date()): TrailF
     withToilets: count(t => t.toilets === true),
     stepFree: count(t => t.wheelchairAccess === true),
     dogFriendly: count(t => t.dogFriendly === true),
-    withMRT: count(t => Boolean(t.nearestMRT?.trim())),
+    withStation: count(t => trailStart(t.name) !== null),
     withClosures: count(t => hasClosure(t, now)),
   };
 }

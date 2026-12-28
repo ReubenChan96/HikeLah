@@ -12,6 +12,8 @@ export interface BuiltStop {
   at: Position;
   /** Distance along the route, km. */
   km: number;
+  /** The trail's main start, when that isn't the first stop. */
+  start?: true;
 }
 
 export interface BuiltRoute {
@@ -35,6 +37,11 @@ export interface BuiltRoute {
 
 /** What the explore page needs to show a route beside its trail. */
 export type RouteSummary = Omit<BuiltRoute, 'coordinates' | 'gaps'>;
+
+/** Which stop is the trail's main start: the first, unless another says so. */
+export function startIndex(route: Pick<RouteSummary, 'stops'>): number {
+  return Math.max(0, route.stops.findIndex(stop => stop.start));
+}
 
 type RouteFeature =
   | { type: 'Feature'; properties: { kind: 'route'; trail: string; id: string }; geometry: { type: 'LineString'; coordinates: Position[] } }
@@ -108,7 +115,9 @@ export function buildRoute(graph: Graph, route: RouteDefinition): BuiltRoute {
 
   const stops: BuiltStop[] = [];
   route.stops.forEach((stop, i) => {
-    if (stop.name) stops.push({ name: stop.name, at: graph.nodes[snaps[i].node], km: round(stopMetres[i] / 1000) });
+    if (!stop.name) return;
+    const built: BuiltStop = { name: stop.name, at: graph.nodes[snaps[i].node], km: round(stopMetres[i] / 1000) };
+    stops.push(stop.start ? { ...built, start: true } : built);
   });
   return {
     id: route.id,

@@ -1,5 +1,5 @@
 import { formatAttractionDistance, placeSearchUrl, type NearbyAttraction } from '@/lib/nearbyAttractions';
-import { directionsUrl } from '@/lib/trailNavigation';
+import { directionsUrl } from '@/lib/directions';
 
 interface Props {
   attractions: NearbyAttraction[];
@@ -44,7 +44,7 @@ export default function NearbyAttractions({ attractions, fromLines, updated }: P
               {a.summary && <p className="mt-1 text-sm text-gray-600">{a.summary}</p>}
               <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
                 <a
-                  href={directionsUrl({ lat: a.lat, lng: a.lng }, 'walking')}
+                  href={directionsUrl({ lat: a.lat, lng: a.lng }, true)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="font-semibold text-brand-dark underline underline-offset-4"

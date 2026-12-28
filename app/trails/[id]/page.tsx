@@ -12,7 +12,6 @@ import PhotoCredit from '@/components/PhotoCredit';
 import { trailAmenities } from '@/lib/facilities';
 import { primaryRegion } from '@/lib/regions';
 import TrailMap from '@/components/TrailMap';
-import NavigateButtons from '@/components/NavigateButtons';
 import { trailImage } from '@/lib/buildTrailData';
 import { formatDuration } from '@/lib/familyTrails';
 import { trailLengthKm } from '@/lib/trailLength';
@@ -24,7 +23,8 @@ import TrailCaution from '@/components/TrailCaution';
 import TrailWalks from '@/components/TrailWalks';
 import RouteCrossings from '@/components/RouteCrossings';
 import ComePrepared from '@/components/ComePrepared';
-import { trailNavigation, trailPin } from '@/lib/trailNavigation';
+import { trailStart } from '@/lib/trailStarts';
+import GetThere from '@/components/GetThere';
 import WeatherWidget from '@/components/WeatherWidget';
 import NearbyAttractions from '@/components/NearbyAttractions';
 import { attractionsNearTrail } from '@/lib/attractionSource';
@@ -33,8 +33,6 @@ import NParksFacilities from '@/components/NParksFacilities';
 import HeritageTrees from '@/components/HeritageTrees';
 import NatureNotes from '@/components/NatureNotes';
 import { natureNote } from '@/lib/natureNotes';
-import { mrtNearTrail } from '@/lib/mrtSource';
-import FromTheMrt from '@/components/FromTheMrt';
 import TrackTrailOpened from '@/components/TrackTrailOpened';
 import { datasetUpdatedMonth } from '@/lib/openDataSources';
 import { linkSource } from '@/lib/usefulLinks';
@@ -82,13 +80,9 @@ export default async function TrailPage({ params }: Props) {
 
   const meta = trailMetadata[trail.name] ?? {};
   const heroImage = trailImage(meta);
-  const storedPoint = trail.lat !== null && trail.lng !== null ? { lat: trail.lat, lng: trail.lng } : null;
-  // Some rows hold the island's centre or a point off the trail; trailPin fixes those.
-  const mapPoint = trailPin(trail.name, storedPoint);
-  const navigation = trailNavigation(trail.name, mapPoint);
-  const [nearby, mrt, along] = await Promise.all([
-    attractionsNearTrail(trail.name, mapPoint), mrtNearTrail(trail.name, mapPoint), placesAlongTrail(trail.name),
-  ]);
+  const start = trailStart(trail.name);
+  const mapPoint = start?.at ?? null;
+  const [nearby, along] = await Promise.all([attractionsNearTrail(trail.name, mapPoint), placesAlongTrail(trail.name)]);
   const amenities = trailAmenities(trail, along?.counts ?? null);
   const regionKey = primaryRegion(trail);
 
@@ -188,22 +182,8 @@ export default async function TrailPage({ params }: Props) {
 
       {(level === 'advanced' || advancedWalk) && <ComePrepared walk={advancedWalk} />}
 
-      {/* Getting there: hands off to Google Maps on the phone */}
       <div className="container mx-auto px-4 mb-6">
-        <section className="bg-white border border-gray-200 rounded-xl p-4 sm:p-6" aria-labelledby="get-there">
-          <div className="flex flex-wrap items-baseline justify-between gap-2 mb-3">
-            <h2 id="get-there" className="text-xl font-bold text-brand-dark">Get there</h2>
-            <Link href={`/explore?trail=${trail.id}`} className="text-sm font-semibold text-brand-dark underline underline-offset-4">
-              See it on the trail map
-            </Link>
-          </div>
-          {navigation ? (
-            <NavigateButtons name={trail.name} navigation={navigation} startId={closure === 'whole' ? undefined : trail.id} />
-          ) : (
-            <p className="text-sm text-gray-600">We don&apos;t have a start point for this trail yet.</p>
-          )}
-          <FromTheMrt trail={trail.name} stations={mrt} updated={datasetUpdatedMonth('exits')} />
-        </section>
+        <GetThere trail={trail.name} trailId={trail.id} start={start} parking={trail.parkingAvail} closed={closure === 'whole'} />
       </div>
 
       {/* Main layout */}
@@ -258,27 +238,6 @@ export default async function TrailPage({ params }: Props) {
                   <i className="fas fa-level-up-alt mr-1" aria-hidden="true" />Elevation gain: <strong>{trail.elevationGainM}m</strong>
                 </p>
               )}
-            </section>
-
-            {/* Getting there */}
-            <section className="bg-white border border-gray-200 rounded-xl p-6">
-              <h2 className="text-xl font-bold text-brand-dark border-b-2 border-brand-pale pb-2 mb-4">Getting There</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="flex items-center gap-3 bg-gray-50 rounded-xl p-4">
-                  <i className="fas fa-train text-2xl text-brand-light flex-shrink-0" aria-hidden="true" />
-                  <div>
-                    <div className="text-xs uppercase tracking-wider text-gray-500">Nearest MRT</div>
-                    <div className="font-semibold text-[#2D3748]">{trail.nearestMRT ?? 'Not recorded yet'}</div>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3 bg-gray-50 rounded-xl p-4">
-                  <i className="fas fa-parking text-2xl text-brand-light flex-shrink-0" aria-hidden="true" />
-                  <div>
-                    <div className="text-xs uppercase tracking-wider text-gray-500">Carpark</div>
-                    <div className="font-semibold text-[#2D3748]">{trail.parkingAvail ?? 'Not recorded yet'}</div>
-                  </div>
-                </div>
-              </div>
             </section>
 
             {/* Facilities */}
@@ -351,25 +310,15 @@ export default async function TrailPage({ params }: Props) {
           {/* Right column */}
           <div className="lg:w-5/12 space-y-5">
             {/* Map */}
-            {mapPoint && apiKey && (
+            {start && apiKey && (
               <section className="bg-white border border-gray-200 rounded-xl p-6">
                 <h2 className="text-xl font-bold text-brand-dark border-b-2 border-brand-pale pb-2 mb-4">Trail Location</h2>
                 <TrailMap
-                  lat={mapPoint.lat}
-                  lng={mapPoint.lng}
+                  start={start}
                   trailName={trail.name}
                   apiKey={apiKey}
                   places={nearby.attractions.map(a => ({ name: a.name, lat: a.lat, lng: a.lng }))}
-                  mrt={mrt.map(m => ({
-                    label: `${m.station}${m.exit ? `, ${m.exit}` : ''}`,
-                    exit: { lat: m.lat, lng: m.lng },
-                    join: m.join,
-                  }))}
                 />
-                <p className="text-gray-600 text-xs mt-2">
-                  <i className="fas fa-map-marker-alt mr-1" aria-hidden="true" />
-                  {mapPoint.lat.toFixed(5)}, {mapPoint.lng.toFixed(5)}
-                </p>
               </section>
             )}
 

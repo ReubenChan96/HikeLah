@@ -64,16 +64,6 @@ export function facilitiesFrom(collection: PointCollection | null): Facility[] {
   return out;
 }
 
-/** Park entrances from the built facilities file (kind 'entrance'), for lib/mrtAccess.ts. */
-export function entrancesFrom(collection: PointCollection | null): LatLng[] {
-  const out: LatLng[] = [];
-  for (const f of collection?.features ?? []) {
-    const at = f.properties?.kind === 'entrance' ? pointOf(f) : null;
-    if (at) out.push(at);
-  }
-  return out;
-}
-
 /** The built heritage trees file as plain objects. Skips rows without a name and a point. */
 export function treesFrom(collection: PointCollection | null): HeritageTree[] {
   const out: HeritageTree[] = [];

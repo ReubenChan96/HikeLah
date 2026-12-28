@@ -505,7 +505,7 @@ export const FACILITY_KINDS = [
   { kind: 'water', match: /\bDRINKING|\bWATER POINT|\bWATER COOLER/ },
   { kind: 'shelter', match: /\bSHELTER|\bPAVILION|\bGAZEBO/ },
   { kind: 'playground', match: /\bPLAYGROUND/ },
-  // Park entrances: where "From the MRT" walks lead (lib/mrtAccess.ts).
+  // Park entrances: not shown, but they help pick where a trail starts (docs/starts.md).
   { kind: 'entrance', match: /\bACCESS POINT/ },
 ];
 
@@ -620,7 +620,7 @@ export function facilityClassesMarkdown(classes) {
   return [
     '### NParks facility classes',
     '',
-    'HikeLah shows toilets, drinking water, shelters and playgrounds, and uses access points as park entrances (`FACILITY_KINDS` in scripts/opendata/transform.mjs). Add a class there if it belongs.',
+    'HikeLah shows toilets, drinking water, shelters and playgrounds, and keeps access points, for picking starts (`FACILITY_KINDS` in scripts/opendata/transform.mjs). Add a class there if it belongs.',
     '',
     '| Class | Count | Shown as |',
     '| --- | --- | --- |',

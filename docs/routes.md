@@ -54,6 +54,12 @@ A trail can have more than one route. The map draws the first (`mapRoutes()` in
 and tips for "Pick your walk" on the trail's page. A walk whose paths aren't in
 the dataset lists its landmarks instead, like the Cave Path at Bukit Timah.
 
+## Where a walk starts
+
+A route begins at the trail's start in `lib/trailStarts.ts` (docs/starts.md). If the
+start is partway along, like Round Island's, mark that stop `start: true`: the map
+then tags both ends "Finish" and counts distances from the start.
+
 ## Adding or fixing a route
 
 1. Add an entry to `ROUTES` in `lib/routes.ts`: the trail's name as in the

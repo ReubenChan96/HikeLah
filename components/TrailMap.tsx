@@ -6,12 +6,13 @@ import NoLineNote from '@/components/NoLineNote';
 import OsmCredit from '@/components/OsmCredit';
 import { useGoogleMap } from '@/lib/useGoogleMap';
 import type { RouteCollection } from '@/lib/buildRoutes';
-import type { LatLng } from '@/lib/geo';
+import { stationLabel } from '@/lib/stations';
 import { clearGround, MAP_STYLES } from '@/lib/mapStyle';
 import { drawPaths } from '@/lib/pathLayer';
 import { EDGE_COLOUR, PLACE_COLOUR, SUGGESTED_LINK, suggestedLinkStyle } from '@/lib/trailLines';
 import { drawTrail, mapTag, outwardSide, trailPin } from '@/lib/trailOverlay';
 import { shapeBounds, trailShape, type TrailShape } from '@/lib/trailShape';
+import type { TrailStart } from '@/lib/trailStarts';
 import type { TrailTrackCollection } from '@/lib/trailTracks';
 
 /** A numbered pin on the map, matching the "Nearby attractions" list. */
@@ -21,20 +22,11 @@ export interface MapPlace {
   lng: number;
 }
 
-/** An MRT exit and where it meets the trail, drawn as a dotted HikeLah line. */
-export interface MapMrtLink {
-  label: string;
-  exit: LatLng;
-  join: LatLng;
-}
-
 interface TrailMapProps {
-  lat: number;
-  lng: number;
+  start: TrailStart;
   trailName: string;
   apiKey: string;
   places?: MapPlace[];
-  mrt?: MapMrtLink[];
 }
 
 async function fetchJson<T>(url: string): Promise<T | null> {
@@ -56,13 +48,14 @@ async function loadShape(trailName: string): Promise<TrailShape | 'missing' | nu
   return trailShape(trailName, tracks, routes) ?? (tracks && routes ? 'missing' : null);
 }
 
-export default function TrailMap({ lat, lng, trailName, apiKey, places = [], mrt = [] }: TrailMapProps) {
+export default function TrailMap({ start, trailName, apiKey, places = [] }: TrailMapProps) {
+  const { exit, station } = start;
   const [loaded, setLoaded] = useState<TrailShape | 'missing' | null>(null);
   const shape = loaded === 'missing' ? null : loaded;
   const mapRef = useGoogleMap(
     apiKey,
     (maps, container) => {
-      const position = { lat, lng };
+      const position = start.at;
       const map = new maps.Map(container, {
         center: position,
         zoom: 15,
@@ -85,28 +78,13 @@ export default function TrailMap({ lat, lng, trailName, apiKey, places = [], mrt
         });
       };
 
-      for (const link of mrt) {
-        bounds.extend(link.exit);
-        new maps.Polyline({ ...suggestedLinkStyle(), path: [link.exit, link.join], map });
-        // Where the walk meets the trail.
+      if (exit) {
+        bounds.extend(exit);
+        new maps.Polyline({ ...suggestedLinkStyle(), path: [exit, start.at], map });
         new maps.Marker({
-          position: link.join,
+          position: exit,
           map,
-          title: `Join the trail here (from ${link.label})`,
-          icon: {
-            path: maps.SymbolPath.CIRCLE,
-            scale: 5,
-            fillColor: EDGE_COLOUR,
-            fillOpacity: 1,
-            strokeColor: SUGGESTED_LINK.colour,
-            strokeWeight: 3,
-          },
-          zIndex: 8,
-        });
-        new maps.Marker({
-          position: link.exit,
-          map,
-          title: link.label,
+          title: `${stationLabel(station)}, ${exit.label}`,
           icon: {
             path: maps.SymbolPath.CIRCLE,
             scale: 6,
@@ -138,24 +116,24 @@ export default function TrailMap({ lat, lng, trailName, apiKey, places = [], mrt
         });
       });
 
-      if (places.length > 0 || mrt.length > 0) fit();
+      if (places.length > 0 || exit) fit();
 
       loadShape(trailName).then(result => {
         setLoaded(result);
         const box = result && result !== 'missing' ? shapeBounds(result) : null;
-        for (const link of mrt) mapTag(maps, map, link.exit, link.label, 'mrt', outwardSide(link.exit.lat, box));
+        if (exit) mapTag(maps, map, exit, stationLabel(station), 'mrt', outwardSide(exit.lat, box));
         if (!result || result === 'missing') return;
         if (!box) return;
         clearGround(map);
         drawPaths(maps, map, 'nearby');
         // A route has its own start stop, so the pin would only sit on top of it.
         if (result.isRoute) pin.setMap(null);
-        drawTrail(maps, map, result, mrt.length > 0);
+        drawTrail(maps, map, result, Boolean(exit));
         bounds.union(box);
         fit();
       });
     },
-    [lat, lng, trailName, places.map(p => `${p.lat},${p.lng}`).join('|'), mrt.map(m => `${m.exit.lat},${m.exit.lng}`).join('|')],
+    [start, trailName, places.map(p => `${p.lat},${p.lng}`).join('|')],
   );
 
   return (
@@ -166,8 +144,8 @@ export default function TrailMap({ lat, lng, trailName, apiKey, places = [], mrt
       <MapKey
         trail={shape !== null}
         nearby={shape !== null}
-        links={mrt.length > 0 || (shape?.gaps.length ?? 0) > 0}
-        exits={mrt.length > 0}
+        links={Boolean(exit) || (shape?.gaps.length ?? 0) > 0}
+        exits={Boolean(exit)}
         places={places.length > 0}
         className="mt-2 flex flex-wrap gap-x-4 gap-y-1"
       />

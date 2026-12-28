@@ -57,9 +57,6 @@ export function outwardSide(lat: number, bounds: Bounds | null): TagSide {
   return bounds && lat < (bounds.south + bounds.north) / 2 ? 'below' : 'above';
 }
 
-/** "Bedok Reservoir MRT Station, Exit B" is "Bedok Reservoir" on the map: the tag has a train on it, and the page lists the exits. */
-export const shortStation = (name: string) => name.replace(/ (MRT|LRT)( Station)?/g, '').replace(/, Exit .*$/, '');
-
 /** A name tag beside a point on the map. Styled in app/globals.css (.map-tag). */
 export function mapTag(
   maps: typeof google.maps,
@@ -75,7 +72,7 @@ export function mapTag(
     clickable: false,
     zIndex: look === 'mrt' ? 15 : 16,
     label: {
-      text: look === 'mrt' ? shortStation(text) : text,
+      text,
       className: `map-tag map-tag-${look}`,
       color: TAG_TEXT[look],
       fontSize: '14px',

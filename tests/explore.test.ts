@@ -19,7 +19,7 @@ describe('trailFacilities', () => {
 describe('buildExploreTrail', () => {
   it('shows the database figures', () => {
     const trail = buildExploreTrail(
-      makeTrail({ id: 4, name: 'Kent Ridge Park', difficulty: 'Moderate', lengthKm: 3, estimatedHours: 1.5, lat: 1.28, lng: 103.79 }),
+      makeTrail({ id: 4, name: 'Kent Ridge Park', difficulty: 'Moderate', lengthKm: 3, estimatedHours: 1.5 }),
       meta,
       new Date('2026-12-26T04:00:00Z'),
     );
@@ -30,8 +30,7 @@ describe('buildExploreTrail', () => {
     expect(trail.image).toBeNull();
     expect(trail.note).toBe('Recommended by Hikelah');
     expect(trail.hasTracks).toBe(true);
-    expect(trail.storedPoint).toEqual({ lat: 1.28, lng: 103.79 });
-    expect(trail.navigation?.directionsUrl).toContain('Kent+Ridge+Park');
+    expect(trail.start?.station).toBe('Pasir Panjang');
   });
 
   it('leaves out figures the database lacks', () => {
@@ -40,7 +39,7 @@ describe('buildExploreTrail', () => {
     expect(trail.distance).toBeNull();
     expect(trail.duration).toBeNull();
     expect(trail.hasTracks).toBe(false);
-    expect(trail.navigation).toBeNull();
+    expect(trail.start).toBeNull();
   });
 
   it('labels a trail with a section closed today, and drops the label when it ends', () => {

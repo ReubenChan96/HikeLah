@@ -26,6 +26,8 @@ export interface RouteStop {
    * mapped paths at each end, and say why in a comment.
    */
   link?: 'suggested';
+  /** The trail's main start (lib/trailStarts.ts), when that isn't the first stop. */
+  start?: true;
 }
 
 export interface RouteDefinition {
@@ -107,12 +109,12 @@ export const ROUTES: RouteDefinition[] = [
   {
     id: 'kent-ridge-chandu',
     trail: 'Kent Ridge Park',
-    name: 'Canopy Walk to Bukit Chandu and back',
+    name: 'Bukit Chandu to the Canopy Walk and back',
     shape: 'out-and-back',
     stops: [
-      { name: 'Kent Ridge Park car park', at: [103.7895, 1.287] },
-      { name: 'Canopy Walk', at: [103.7915, 1.2842] },
       { name: 'Reflections at Bukit Chandu', at: [103.7925, 1.2805] },
+      { name: 'Canopy Walk', at: [103.7915, 1.2842] },
+      { name: 'Kent Ridge Park car park', at: [103.7895, 1.287] },
     ],
   },
   {
@@ -301,10 +303,11 @@ export const ROUTES: RouteDefinition[] = [
   {
     id: 'punggol-promenade',
     trail: 'Punggol Promenade Nature Walk',
-    name: 'Punggol Point to the Riverside Walk',
+    name: 'Coney Island bridge to the Riverside Walk',
     shape: 'one-way',
+    // Not from Punggol Point: its park is closed until 31 Dec 2027 (lib/closures.ts).
     stops: [
-      { name: 'Punggol Point', at: [103.9117, 1.4212] },
+      { name: 'Coney Island bridge', at: [103.91415, 1.41611] },
       { name: 'Nature Walk end', at: [103.92565, 1.40052] },
     ],
   },
@@ -338,7 +341,7 @@ export const ROUTES: RouteDefinition[] = [
     name: 'Bukit Timah Railway Station to Kranji',
     shape: 'one-way',
     stops: [
-      { name: 'Former Bukit Timah Railway Station', at: [103.77905, 1.34067] },
+      { name: 'Old Bukit Timah Railway Station', at: [103.78104, 1.33403] },
       { name: 'Hillview', at: [103.7665, 1.3654] },
       { at: [103.75243, 1.39865] },
       { name: 'Kranji end', at: [103.76162, 1.42597] },
@@ -381,7 +384,7 @@ export const ROUTES: RouteDefinition[] = [
     name: 'Old railway station to Mandai Road',
     shape: 'one-way',
     stops: [
-      { name: 'Former Bukit Timah Railway Station', at: [103.77905, 1.34067] },
+      { name: 'Old Bukit Timah Railway Station', at: [103.78104, 1.33403] },
       { name: 'Hillview', at: [103.7665, 1.36] },
       { name: 'Dairy Farm Nature Park', at: [103.7705, 1.3635] },
       { at: [103.7775, 1.364] },
@@ -522,7 +525,7 @@ export const ROUTES: RouteDefinition[] = [
       { name: 'Sengkang Riverside Park', at: [103.88397, 1.39624] },
       { name: 'Punggol Point', at: [103.91369, 1.41876] },
       { name: 'Lorong Halus', at: [103.92978, 1.3885] },
-      { name: 'Pasir Ris Park', at: [103.95229, 1.37705] },
+      { name: 'Pasir Ris Park', at: [103.95229, 1.37705], start: true },
       { name: 'Changi Beach Park', at: [103.98962, 1.39201] },
       { at: [103.99847, 1.38906] },
       // The beach path's pieces here aren't joined up in the data.

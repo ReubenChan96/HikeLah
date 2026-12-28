@@ -8,7 +8,7 @@ import { levelOf, type Level } from '@/lib/levels';
 import { walksSummary } from '@/lib/walks';
 import { haversineKm } from '@/lib/weather';
 import { TRAIL_TRACK_PARKS } from '@/lib/trailTracks';
-import { trailNavigation, trailPin, type TrailNavigation } from '@/lib/trailNavigation';
+import { trailStart, type TrailStart } from '@/lib/trailStarts';
 
 export interface TrailClosure {
   what: string;
@@ -36,16 +36,14 @@ export interface ExploreTrail {
   /** The published length in km, to check a traced route against. */
   lengthKm: number | null;
   duration: string | null;
-  nearestMRT: string | null;
   pills: string[];
   facilities: string[];
   description: string;
   /** Space-separated filter classes, as lib/filters expects. */
   cardClasses: string;
-  /** Location from the database, before the map checks it against the lines. */
-  storedPoint: LatLng | null;
   hasTracks: boolean;
-  navigation: TrailNavigation | null;
+  /** Where to start and how to get there. The trail's pin is here too. */
+  start: TrailStart | null;
 }
 
 export function trailFacilities(trail: Trail): string[] {
@@ -71,7 +69,6 @@ function trailClosures(trail: Trail, now: Date): TrailClosure[] {
 const CLOSURE_NOTE: Record<ClosureLevel, string> = { none: '', part: 'Section closed', whole: 'Closed' };
 
 export function buildExploreTrail(trail: Trail, meta: TrailMeta | undefined, now: Date = new Date()): ExploreTrail {
-  const storedPoint = trail.lat !== null && trail.lng !== null ? { lat: trail.lat, lng: trail.lng } : null;
   const closure = closureLevel(trail, now);
   const shownKm = trailLengthKm(trail);
   return {
@@ -87,14 +84,12 @@ export function buildExploreTrail(trail: Trail, meta: TrailMeta | undefined, now
     distance: shownKm !== null ? `${shownKm} km` : null,
     lengthKm: trail.lengthKm,
     duration: formatDuration(trail.estimatedHours),
-    nearestMRT: trail.nearestMRT?.trim() || null,
     pills: buildPills(trail, meta),
     facilities: trailFacilities(trail),
     description: trail.description ?? '',
     cardClasses: buildCardClasses(trail),
-    storedPoint,
     hasTracks: Object.hasOwn(TRAIL_TRACK_PARKS, trail.name),
-    navigation: trailNavigation(trail.name, trailPin(trail.name, storedPoint)),
+    start: trailStart(trail.name),
   };
 }
 

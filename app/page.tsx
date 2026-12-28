@@ -54,7 +54,7 @@ function answers(f: TrailFacts): { q: string; a: string; icon: IconName }[] {
     {
       icon: 'train',
       q: 'How do I get there?',
-      a: `${of(f.withMRT)} trails list the nearest MRT station, so you can leave the car at home.`,
+      a: `${of(f.withStation)} trails tell you where to start and which station to take, so you can leave the car at home.`,
     },
     {
       icon: 'barrier',
