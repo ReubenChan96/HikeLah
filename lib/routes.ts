@@ -470,7 +470,7 @@ export const ROUTES: RouteDefinition[] = [
         from: 'Adam Road',
         to: 'the Lornie Trail',
         via: ['Adam Park Connector', 'Kheam Hock Park Connector', 'Coast-to-Coast Trail', 'Lornie Park Connector'],
-        note: 'Up the Kheam Hock Park Connector, with steps, then the signed Coast-to-Coast path to Lornie.',
+        note: 'Up the Kheam Hock Park Connector, with steps, then the Coast-to-Coast path to Lornie.',
       },
       {
         from: 'the Lornie Trail',
