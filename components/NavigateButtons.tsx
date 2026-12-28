@@ -3,11 +3,19 @@
 import type { TrailNavigation } from '@/lib/trailNavigation';
 import { useShare } from '@/lib/useShare';
 import DirectionsLink from './DirectionsLink';
+import StartWalkLink from './StartWalkLink';
 
 // Opens the trail in Google Maps. On a phone the links open the Google Maps
 // app, where people get turn-by-turn directions. "Send" hands the link to the
 // phone's share sheet (WhatsApp, Messages) or copies it on a computer.
-export default function NavigateButtons({ name, navigation }: { name: string; navigation: TrailNavigation }) {
+interface Props {
+  name: string;
+  navigation: TrailNavigation;
+  /** Left out when the trail is closed. */
+  startId?: number;
+}
+
+export default function NavigateButtons({ name, navigation, startId }: Props) {
   const { share, copied } = useShare(name);
 
   const base =
@@ -26,6 +34,13 @@ export default function NavigateButtons({ name, navigation }: { name: string; na
           Directions
           <span className="sr-only">to {name} in Google Maps (opens in a new tab)</span>
         </DirectionsLink>
+        {startId !== undefined && (
+          <StartWalkLink trail={name} trailId={startId} className={`${base} bg-sun text-brand-deep hover:bg-sun-light`}>
+            <i className="fas fa-hiking" aria-hidden="true" />
+            Start{' '}
+            <span className="sr-only">walking {name} on our map</span>
+          </StartWalkLink>
+        )}
         {navigation.route && (
           <DirectionsLink
             trail={name}

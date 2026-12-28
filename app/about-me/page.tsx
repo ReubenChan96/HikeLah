@@ -151,17 +151,22 @@ export default function AboutMePage() {
         <div className="mt-4 max-w-2xl space-y-4 leading-relaxed text-ink/85">
           <p>
             I count visits and taps to see which trails help people and what to fix. That covers the pages you open,
-            the trails and filters you pick, when you tap for directions or send a trail to someone, and any errors you
-            run into.
+            the trails and filters you pick, when you tap for directions, start a walk or send a trail to someone, whether a
+            walk is still open ten minutes later, and any errors you run into.
           </p>
           <p>
             Your browser keeps a random ID, so a second visit isn&apos;t counted as a new person. I don&apos;t know
             your name, and I don&apos;t record your screen.
           </p>
           <p>
-            If you tap Near me, your location is used to sort the trails and show you on the map. Once you&apos;ve
+            If you tap Near me, your location is used to find the trails nearest you and show you on the map. Once you&apos;ve
             allowed that, it&apos;s also checked when you open a trail, to see if you&apos;re at the start. It isn&apos;t
             saved or sent with these counts.
+          </p>
+          <p>
+            If you tap Start, the map follows you while it&apos;s on your screen. Your location stays on your phone:
+            Hikelah never saves it or sends it anywhere. The map is Google&apos;s, so Google can see which part of it
+            you&apos;re looking at.
           </p>
           <p>
             The counts go to PostHog, an analytics service in the United States. Like any site you visit, it sees your

@@ -77,4 +77,24 @@ describe('what the About page promises', () => {
     const row = readFileSync(path.resolve(__dirname, '../components/explore/TrailListItem.tsx'), 'utf8');
     expect(row).toMatch(/\{away && <span className="ph-no-capture /);
   });
+
+  it('keeps words that come from a location out of recorded taps', () => {
+    for (const bar of ['WalkBar', 'TrailDirections']) {
+      const source = readFileSync(path.resolve(__dirname, `../components/explore/${bar}.tsx`), 'utf8');
+      expect(source).toMatch(/return \(\s*<div className="ph-no-capture /);
+    }
+  });
+
+  it("keeps whether the map is on someone out of recorded taps", () => {
+    const source = readFileSync(path.resolve(__dirname, '../components/explore/ExploreView.tsx'), 'utf8');
+    expect(source).toMatch(/aria-label="Keep the map on me"[^>]*className=\{`ph-no-capture /);
+  });
+
+  it('counts a walk by its trail and nothing else', () => {
+    const source = readFileSync(path.resolve(__dirname, '../lib/useWalk.ts'), 'utf8');
+    expect(source.match(/track\('[^']+', \{[^}]*\}\)/g)).toEqual([
+      "track('trail_started', { trail })",
+      "track('walk_still_open', { trail: current.trail })",
+    ]);
+  });
 });

@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { homeBanner, RELEASES } from '@/lib/releaseNotes';
 import { openTrailList, openTrailPage, picture, SAMPLE_WEATHER, sidewaysScroll } from './phone';
 
-// Six journeys a parent makes on a phone. The Google map needs a key that
+// Eight journeys a parent makes on a phone. The Google map needs a key that
 // these tests don't have, so nothing here checks lines, pins or the map's
 // look: see "What they can't see" in docs/browser-tests.md.
 
@@ -56,6 +56,20 @@ test('someone looking for an easy walk can find one in Explore', async ({ page }
   await picture(page, '2-explore-trail-open-NO-GOOGLE-MAP');
 });
 
+test('Near me puts the closest trail first', async ({ page, context }) => {
+  await context.grantPermissions(['geolocation']);
+  await context.setGeolocation({ latitude: 1.3501, longitude: 103.7641, accuracy: 40 });
+  await openTrailList(page);
+  const nearMe = page.getByRole('button', { name: 'Near me', exact: true });
+
+  await nearMe.tap();
+  await expect(page.getByText(/^\d nearest trails$/)).toBeInViewport();
+  await expect(page.getByRole('region', { name: 'Trails' }).getByRole('listitem').first()).toContainText(EASY_WALK);
+
+  await nearMe.tap();
+  await expect(page.getByText(/^\d+ trails$/)).toBeInViewport();
+});
+
 test('a trail page answers how long, how hard and how to get there', async ({ page }) => {
   await openTrailPage(page, RIDGE_WALK);
   await expect(page.getByText('8.2 km', { exact: true })).toBeVisible();
@@ -107,4 +121,52 @@ test('from a trail page you can reach its place on the map and directions to the
   await expect(await newTab).toHaveURL(
     url => url.pathname === '/maps/dir/' && url.searchParams.get('destination') === 'HarbourFront MRT Station, Singapore',
   );
+});
+
+test('a walk stays on our map: it finds you, survives a reload and ends when you say', async ({ page, context }) => {
+  const events: string[] = [];
+  page.on('console', message => {
+    if (message.text().includes('[analytics, not sent]')) events.push(message.text());
+  });
+  // Beside the trail's pin (tests/browser/seed.sql).
+  await context.grantPermissions(['geolocation']);
+  await context.setGeolocation({ latitude: 1.3501, longitude: 103.7641, accuracy: 8 });
+  await openTrailPage(page, EASY_WALK);
+
+  await page.getByRole('link', { name: /^start/i }).tap();
+  await expect(page).toHaveURL(/\/explore\?trail=\d+$/);
+  await expect(page.getByText('Within about 10 m')).toBeInViewport();
+  await expect(page.getByRole('link', { name: /directions/i })).toBeHidden();
+  await picture(page, '7-walk-NO-GOOGLE-MAP');
+
+  await context.setGeolocation({ latitude: 1.3503, longitude: 103.7643, accuracy: 44 });
+  await expect(page.getByText('Rough guess, within about 45 m')).toBeInViewport();
+
+  await page.reload();
+  await expect(page.getByText('Rough guess, within about 45 m')).toBeInViewport();
+
+  // At home, it says how far the trail is and offers the way there.
+  await context.setGeolocation({ latitude: 1.4304, longitude: 103.8354, accuracy: 12 });
+  await expect(page.getByText(/^\d+ km from the trail on our map$/)).toBeInViewport();
+  await expect(page.getByRole('link', { name: /^directions/i })).toBeInViewport();
+  expect(await sidewaysScroll(page)).toBe(0);
+  await picture(page, '8-walk-from-home-NO-GOOGLE-MAP');
+
+  // From there, one tap swaps the walk for the trails nearby.
+  await page.getByRole('button', { name: 'Trails near me' }).tap();
+  await expect(page.getByText(/^\d nearest trails$/)).toBeInViewport();
+  await expect(page.getByRole('button', { name: 'Near me', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await picture(page, '9-near-me-NO-GOOGLE-MAP');
+
+  await page.getByRole('button', { name: EASY_WALK }).tap();
+  await page.getByRole('button', { name: /^start/i }).tap();
+  await page.getByRole('button', { name: /^end/i }).tap();
+  await expect(page.getByRole('button', { name: /^start/i })).toBeInViewport();
+  await page.reload();
+  await expect(page.getByRole('button', { name: /^start/i })).toBeInViewport();
+
+  // Two taps, each counted once, with the trail's name and no place.
+  const started = events.filter(text => text.includes('trail_started'));
+  expect(started).toHaveLength(2);
+  expect(started.join()).not.toMatch(/1\.35|103\.76|1\.43|103\.83/);
 });

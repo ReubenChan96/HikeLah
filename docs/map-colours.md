@@ -30,7 +30,8 @@ them, so a new colour that breaks one fails CI.
 6. **No hairlines.** No line is thinner than 3 px at any zoom (`MIN_LINE_WEIGHT`),
    except the 2 px line inside a nearby path's 10 px band.
 7. **A pin says what it is.** A trail's pin is a teardrop with a hiker in it. A
-   plain dot is only ever a stop on the chosen trail, an MRT exit or you.
+   plain dot is only ever a stop on the chosen trail, an MRT exit or you, and
+   yours is the only blue one.
 
 ## What means what
 
@@ -47,7 +48,7 @@ them, so a new colour that breaks one fails CI.
 | Steps | olive line with ticks across it |
 | Bikes only | grey dashes `#5F6368` |
 | Nearby attraction | white signpost, dark ring and number |
-| You | blue dot, white edge |
+| You | plain blue dot `#1746C8` in a cream ring `#FFF9EC`, with no icon or words. On a walk, a pale blue circle shows how sure the phone is, and the dot fades when it may be wrong. The cycling line is blue too, but it's a line, and the ring keeps the two apart |
 
 ## Why it changed (December 2026)
 

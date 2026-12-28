@@ -73,7 +73,9 @@ components/                 → React components ('use client' where interactivi
   explore/ExploreMap.tsx    → Google Map: trail pins, trail lines, selected-trail highlight, park paths (off until asked for)
   explore/BottomSheet.tsx   → Draggable sheet with peek/half/full stops on phones
   explore/TrailPreview.tsx  → Selected trail's panel: photo, figures, closures, the walk stop by stop, facilities
-  explore/TrailDirections.tsx → The panel's bottom bar: directions to the start, or "Start walking" once you're there
+  explore/TrailDirections.tsx → The panel's bottom bar: directions to the start, and Start
+  explore/WalkBar.tsx       → The same bar during a walk: how sure the pin is, and End
+  StartWalkLink.tsx         → Start, from the trail page: opens the walk on Explore
   LineIcon.tsx              → Hikelah's line icons
   explore/TrailListItem.tsx / TrailPhoto.tsx → A row in the list; a photo or a leaf tile
   NavigateButtons.tsx       → Directions / route / send links into Google Maps (explore + trail page)
@@ -108,6 +110,8 @@ lib/
   trailLines.ts / mapStyle.ts → Every map colour and pattern; the base map (docs/map-colours.md)
   trailWalk.ts              → A linked route in words: summary, stops with distances, closures by stop
   trailShape.ts / trailOverlay.ts → What to draw for a chosen trail, and how, on both maps
+  walk.ts / useWalk.ts      → A walk under way: what the bar says about the position; starting, resuming, counting
+  useLivePosition.ts / useKeepScreenOn.ts → Follows the phone while a walk is on screen; the screen switch
   geo.ts / sheet.ts         → Line simplification and bounds; bottom sheet stops
   weather.ts / weatherQuery.ts → Weather icon, distance, time formatting; checks /api/weather's query
   nea.ts                    → Parsers for NEA's data.gov.sg real-time APIs (station readings, 2-hour, 24-hour)
@@ -133,7 +137,7 @@ scripts/
   closures.mjs              → weekly closure check: read the pages, compare, keep one GitHub issue
   closures/                 → pure comparison (check.mjs), page reader, issue sync (tested)
 tests/                      → Vitest unit tests for lib/ (fixtures in tests/fixtures.ts)
-  browser/                  → Playwright: six journeys at phone size (docs/browser-tests.md)
+  browser/                  → Playwright: seven journeys at phone size (docs/browser-tests.md)
 docs/
   browser-tests.md          → What the browser tests cover, and that they can't see the Google map
   database.md               → Migrations, planned schema changes, RLS note
@@ -165,7 +169,7 @@ prisma/
 
 ### Data Flow
 
-- **Explore page:** `app/explore/page.tsx` (server component) calls `prisma.trail.findMany()`, merges with `trail-metadata.json` via `buildExploreTrail()`, passes `ExploreTrail[]` to `<ExploreView>`. Filtering, selection and "near me" sorting are client-side. The map fetches `/api/trail-tracks` (our trails' lines), `/api/routes` (linked routes) and `/api/paths/overview` (every path, light), then `/api/paths/tiles/[tile]` once you zoom in. With a trail open it also fetches `/api/trail-stations` (its nearest MRT stations). The app never sends the 1.6 MB NParks file itself to the browser.
+- **Explore page:** `app/explore/page.tsx` (server component) calls `prisma.trail.findMany()`, merges with `trail-metadata.json` via `buildExploreTrail()`, passes `ExploreTrail[]` to `<ExploreView>`. Filtering, selection and "Near me" (only the `NEAREST_COUNT` nearest trails, on the map and in the list) are client-side. The map fetches `/api/trail-tracks` (our trails' lines), `/api/routes` (linked routes) and `/api/paths/overview` (every path, light), then `/api/paths/tiles/[tile]` once you zoom in. With a trail open it also fetches `/api/trail-stations` (its nearest MRT stations). The app never sends the 1.6 MB NParks file itself to the browser.
 - **Trail detail:** `app/trails/[id]/page.tsx` fetches one trail by ID, merges metadata, passes `GOOGLE_MAPS_API_KEY` down to `<TrailMap>`. MRT exits, facilities, heritage trees and attractions are read on the server from `public/data/`, so a new data file must also be listed in `outputFileTracingIncludes` in `next.config.ts`. `<WeatherWidget>` calls `/api/weather`, which calls NEA's APIs on data.gov.sg server-side (`lib/neaClient.ts`). The browser never calls data.gov.sg, so the optional API key stays on the server.
 - **Google Maps hand-off:** `lib/trailNavigation.ts` builds Maps URLs (no key, no cost). Directions go to a named start place per trail (`TRAIL_STARTS`); a few trails have a curated multi-stop route (`TRAIL_ROUTES`, max 3 waypoints because that's what Google Maps follows on phones). New trail? Add its start there, and its NParks park names to `TRAIL_TRACK_PARKS` in `lib/trailTracks.ts`.
 

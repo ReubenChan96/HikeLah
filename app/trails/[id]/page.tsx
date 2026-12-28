@@ -198,7 +198,7 @@ export default async function TrailPage({ params }: Props) {
             </Link>
           </div>
           {navigation ? (
-            <NavigateButtons name={trail.name} navigation={navigation} />
+            <NavigateButtons name={trail.name} navigation={navigation} startId={closure === 'whole' ? undefined : trail.id} />
           ) : (
             <p className="text-sm text-gray-600">We don&apos;t have a start point for this trail yet.</p>
           )}

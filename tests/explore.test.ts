@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildExploreTrail, formatDistanceAway, panelLengths, sortByDistance, trailFacilities } from '@/lib/explore';
+import { buildExploreTrail, formatDistanceAway, NEAREST_COUNT, nearestTrails, panelLengths, sortByDistance, trailFacilities } from '@/lib/explore';
 import type { TrailMeta } from '@/types/trail';
 import { makeTrail } from './fixtures';
 
@@ -70,6 +70,22 @@ describe('sortByDistance', () => {
     const trails = [{ id: 1 }, { id: 2 }, { id: 3 }];
     const pins = { 1: { lat: 1.4, lng: 103.9 }, 2: { lat: 1.3, lng: 103.8 }, 3: null };
     expect(sortByDistance(trails, pins, { lat: 1.29, lng: 103.8 }).map(t => t.id)).toEqual([2, 1, 3]);
+  });
+});
+
+describe('nearestTrails', () => {
+  const trails = Array.from({ length: 9 }, (_, i) => ({ id: i }));
+  // Each a bit further north, and one with no pin.
+  const pins = Object.fromEntries(trails.map(({ id }) => [id, id === 1 ? null : { lat: 1.3 + id / 100, lng: 103.8 }]));
+
+  it('keeps only the few nearest, nearest first', () => {
+    const ids = nearestTrails(trails, pins, { lat: 1.39, lng: 103.8 }).map(t => t.id);
+    expect(ids).toEqual([8, 7, 6, 5, 4]);
+    expect(ids).toHaveLength(NEAREST_COUNT);
+  });
+
+  it('leaves out a trail with no pin, even when there are few', () => {
+    expect(nearestTrails(trails.slice(0, 3), pins, { lat: 1.3, lng: 103.8 }).map(t => t.id)).toEqual([0, 2]);
   });
 });
 
