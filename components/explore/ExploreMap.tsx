@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useGoogleMap } from '@/lib/useGoogleMap';
 import { clearGround, MAP_STYLES } from '@/lib/mapStyle';
 import { BIKE_ONLY, trailLineOptions, YOU } from '@/lib/trailLines';
-import { drawTrail, mapTag, trailPin, youPin } from '@/lib/trailOverlay';
+import { drawTrail, mapTag, trailPin } from '@/lib/trailOverlay';
 import { knownLines, trailShape } from '@/lib/trailShape';
 import { haversineKm } from '@/lib/weather';
 import OsmCredit from '@/components/OsmCredit';
@@ -379,15 +379,22 @@ export default function ExploreMap({
       map,
       title: 'You are here',
       zIndex: 20,
-      ...youPin(maps),
+      icon: {
+        path: maps.SymbolPath.CIRCLE,
+        scale: 9,
+        fillColor: YOU.colour,
+        fillOpacity: 1,
+        strokeColor: YOU.ring,
+        strokeWeight: 4,
+      },
     });
     const circle = new maps.Circle({
       map,
       clickable: false,
       zIndex: 19,
       fillColor: YOU.colour,
-      fillOpacity: 0.25,
-      strokeColor: YOU.ring,
+      fillOpacity: 0.14,
+      strokeColor: YOU.colour,
       strokeOpacity: 0.5,
       strokeWeight: 1,
     });

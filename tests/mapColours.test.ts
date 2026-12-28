@@ -64,9 +64,12 @@ describe('lines and pins against the base map', () => {
     for (const colour of [PLACE_COLOUR, SUGGESTED_LINK.colour]) {
       expect(contrast(colour, EDGE_COLOUR)).toBeGreaterThanOrEqual(4.5);
     }
-    // Your pin's edge is its dark ring, which also draws the walker on it.
-    expect(contrast(YOU.ring, YOU.colour)).toBeGreaterThanOrEqual(4.5);
-    for (const [, fill] of fills) expect(contrast(YOU.ring, fill)).toBeGreaterThanOrEqual(3);
+    expect(contrast(YOU.colour, YOU.ring)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it.each([...fills, ...Object.entries(TRAIL_BASE)])('your dot stands out from %s, water included', (_, fill) => {
+    expect(contrast(YOU.colour, fill)).toBeGreaterThanOrEqual(3);
+    expect(worst(YOU.colour, fill)).toBeGreaterThanOrEqual(20);
   });
 });
 
@@ -128,6 +131,12 @@ describe('telling things apart without full colour vision', () => {
       for (const b of lines.slice(i + 1)) {
         if (a.pattern === b.pattern) expect(worst(a.colour, b.colour), `${a.label} / ${b.label}`).toBeGreaterThanOrEqual(15);
       }
+    }
+  });
+
+  it('your dot never looks like part of the trail, a stop or a nearby path', () => {
+    for (const colour of [TRAIL_LINE.colour, TRAIL_LINE.stitch, SUGGESTED_LINK.colour, NEARBY_PATH.colour, EDGE_COLOUR]) {
+      expect(worst(YOU.colour, colour)).toBeGreaterThanOrEqual(15);
     }
   });
 

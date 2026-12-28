@@ -61,12 +61,7 @@ function TrailPinSwatch() {
 function YouSwatch() {
   return (
     <span className="inline-flex w-[30px] flex-none justify-center" aria-hidden="true">
-      <span
-        className="inline-flex h-5 w-5 items-center justify-center rounded-full border-2 text-[10px]"
-        style={{ backgroundColor: YOU.colour, borderColor: YOU.ring, color: YOU.ring }}
-      >
-        <i className="fas fa-walking" />
-      </span>
+      <span className="h-3.5 w-3.5 rounded-full" style={{ backgroundColor: YOU.colour }} />
     </span>
   );
 }
