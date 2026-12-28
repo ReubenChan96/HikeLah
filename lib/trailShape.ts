@@ -12,6 +12,8 @@ export interface TrailShape {
   gaps: Position[][];
   /** A route's named stops, in walking order. */
   stops: ShapeStop[];
+  /** Drawn partly from OpenStreetMap, so the map must say "© OpenStreetMap contributors". */
+  osm: boolean;
 }
 
 export interface ShapeStop {
@@ -48,6 +50,7 @@ export function trailShape(
       isRoute: true,
       lines: [],
       gaps: [],
+      osm: route.osm,
       stops: route.stops.map(({ name, at }, i) => ({ name, at, tag: stopTag(route.shape, i, route.stops.length) })),
     };
     for (const { properties, geometry } of routes.features) {
@@ -63,7 +66,7 @@ export function trailShape(
   const lines = (tracks?.features ?? [])
     .filter(f => f.properties.trails.includes(trail) && f.properties.type !== BIKE_ONLY)
     .flatMap(f => f.geometry.coordinates);
-  return lines.length > 0 ? { isRoute: false, lines, gaps: [], stops: [] } : null;
+  return lines.length > 0 ? { isRoute: false, lines, gaps: [], stops: [], osm: false } : null;
 }
 
 export function shapeBounds(shape: TrailShape): Bounds | null {

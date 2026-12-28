@@ -34,6 +34,13 @@ a footpath and a cycling path beside a road costs 1.4x, so a route keeps to
 parks and connectors and uses the road only between them. Walks inside a park
 leave `network` out: the extra lines would pull their stops onto roads.
 
+Small parks no open government dataset maps (Bidadari, Coney Island, Sungei Buloh) set
+`network: 'osm'`: the connector network plus OpenStreetMap's paths from
+`public/data/osm-park-paths.geojson` (docs/opendata.md). Their summary has
+`osm: true`, and the trail page map and the explore map then show
+"© OpenStreetMap contributors". Check the park's own page for closures first:
+OpenStreetMap doesn't know about them.
+
 Where no open dataset maps a stretch at all, like the 2024 connector along
 Tampines Ave 9, the stop after it is marked `link: 'suggested'`. That leg is
 drawn as a straight gap, the dotted Hikelah suggested-link style, and counts

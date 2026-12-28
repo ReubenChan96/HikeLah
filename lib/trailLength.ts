@@ -21,5 +21,6 @@ export function routeLengthTrusted(publishedKm: number | null, routeKm: number):
 export function trailLengthKm(trail: { name: string; lengthKm: number | null }): number | null {
   const routeKm = routeLengths[trail.name];
   if (routeKm === undefined) return trail.lengthKm;
-  return routeLengthTrusted(trail.lengthKm, routeKm) ? routeKm : trail.lengthKm;
+  // One decimal, like the published lengths: 36.8 km, not 36.84 km.
+  return routeLengthTrusted(trail.lengthKm, routeKm) ? Math.round(routeKm * 10) / 10 : trail.lengthKm;
 }

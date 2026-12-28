@@ -7,7 +7,12 @@ describe('trailLengthKm', () => {
   });
 
   it('shows the traced length when it is within 10%, like Coast to Coast', () => {
-    expect(trailLengthKm({ name: 'Coast to Coast Trail', lengthKm: 36 })).toBe(routeLengths['Coast to Coast Trail']);
+    expect(trailLengthKm({ name: 'Coast to Coast Trail', lengthKm: 36 })).toBe(Math.round(routeLengths['Coast to Coast Trail'] * 10) / 10);
+  });
+
+  it('rounds a traced length to one decimal', () => {
+    expect(trailLengthKm({ name: 'Round Island Park Connector', lengthKm: 75 })).toBe(75);
+    expect(String(trailLengthKm({ name: 'Coast to Coast Trail', lengthKm: 36 }))).toMatch(/^\d+(\.\d)?$/);
   });
 
   it('keeps the published length when the trace is far off, like Bedok Reservoir', () => {

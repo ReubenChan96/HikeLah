@@ -12,6 +12,7 @@ const route = (shape: RouteSummary['shape'], stops: [string, number][], km: numb
   km,
   bridgedMetres: 0,
   maxSnapMetres: 0,
+  osm: false,
   stops: stops.map(([name, at]) => ({ name, km: at, at: [103.8, 1.3] })),
 });
 

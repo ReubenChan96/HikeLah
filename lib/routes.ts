@@ -41,9 +41,11 @@ export interface RouteDefinition {
    * Leave out for a walk inside parks: it's traced on the NParks Tracks
    * paths only. 'connectors' also uses the park connector lines and LTA's
    * cycling paths beside roads, for long routes from park to park (they'd
-   * otherwise jump the gaps in straight lines).
+   * otherwise jump the gaps in straight lines). 'osm' is 'connectors' plus
+   * OpenStreetMap's paths, for the small parks no open government dataset
+   * maps; the map and trail page then credit OpenStreetMap.
    */
-  network?: 'connectors';
+  network?: 'connectors' | 'osm';
 }
 
 export const SHAPE_LABELS: Record<RouteDefinition['shape'], string> = {
@@ -492,6 +494,53 @@ export const ROUTES: RouteDefinition[] = [
   },
 
 
+  {
+    id: 'bidadari-lake',
+    trail: 'Bidadari Park Connector',
+    name: 'Upper Serangoon Road to the lake',
+    shape: 'one-way',
+    network: 'osm',
+    // No open government dataset maps Bidadari's paths yet (the park opened
+    // in 2024), so this is traced on OpenStreetMap's: along the park
+    // connector from the Woodleigh end, then round the lake.
+    stops: [
+      { name: 'Upper Serangoon Road side', at: [103.8728, 1.33953] },
+      { at: [103.874, 1.3388] },
+      { at: [103.8728, 1.338] },
+      { name: 'Lakeside', at: [103.8733, 1.3392] },
+    ],
+  },
+  {
+    id: 'coney-island-connector',
+    trail: 'Coney Island Park',
+    name: 'West entrance to East entrance',
+    shape: 'one-way',
+    network: 'osm',
+    // Traced on OpenStreetMap's paths along the park connector on the
+    // Serangoon Reservoir side. That's the way round NParks gives on its
+    // 14 Dec 2026 notice while part of the main track is closed (to 31 Mar
+    // 2027); the mangrove boardwalk, closed to 28 Feb 2027, is off this line.
+    stops: [
+      { name: 'West entrance', at: [103.9152, 1.4163] },
+      { name: 'East entrance', at: [103.9301, 1.3994] },
+    ],
+  },
+  {
+    id: 'sungei-buloh-coastal',
+    trail: 'Sungei Buloh Wetland Reserve',
+    name: 'Coastal Trail, Visitor Centre to Wetland Centre',
+    shape: 'one-way',
+    network: 'osm',
+    // The wheelchair-accessible Coastal Trail on the NParks park map, traced
+    // on OpenStreetMap's paths. It passes the turn to Eagle Point but doesn't
+    // take it: that boardwalk is closed to 28 Feb 2027 (NParks notice).
+    stops: [
+      { name: 'Visitor Centre', at: [103.7357, 1.4398] },
+      { at: [103.7368, 1.4418] },
+      { at: [103.7345, 1.4446] },
+      { name: 'Wetland Centre', at: [103.73, 1.4459] },
+    ],
+  },
 ];
 
 /** One route per trail for the map: drawing every walk at once would be a tangle. */

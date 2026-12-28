@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import MapKey from '@/components/MapKey';
 import NoLineNote from '@/components/NoLineNote';
+import OsmCredit from '@/components/OsmCredit';
 import { useGoogleMap } from '@/lib/useGoogleMap';
 import type { RouteCollection } from '@/lib/buildRoutes';
 import type { LatLng } from '@/lib/geo';
@@ -161,6 +162,7 @@ export default function TrailMap({ lat, lng, trailName, apiKey, places = [], mrt
     <div>
       <div ref={mapRef} className="w-full h-[300px] lg:h-[360px] rounded-xl overflow-hidden" />
       {loaded === 'missing' && <NoLineNote className="mt-2 text-sm text-ink" />}
+      {shape?.osm && <OsmCredit className="mt-2 text-xs text-ink/70" />}
       <MapKey
         trail={shape !== null}
         nearby={shape !== null}

@@ -16,7 +16,7 @@ const tracks: TrailTrackCollection = {
   ],
 };
 
-const summary = { name: 'Walk', shape: 'one-way' as const, km: 1, bridgedMetres: 0, maxSnapMetres: 0 };
+const summary = { name: 'Walk', shape: 'one-way' as const, km: 1, bridgedMetres: 0, maxSnapMetres: 0, osm: false };
 const routes: RouteCollection = {
   type: 'FeatureCollection',
   features: [
@@ -40,6 +40,12 @@ describe('trailShape', () => {
     expect(shape.isRoute).toBe(true);
     expect(shape.lines).toEqual([line([103.8, 1.3], [103.82, 1.32])]);
     expect(shape.stops.map(s => s.name)).toEqual(['Start', 'End']);
+    expect(shape.osm).toBe(false);
+  });
+
+  it('carries the OpenStreetMap flag, so the map shows its credit', () => {
+    const osmRoutes = { ...routes, routes: routes.routes.map(r => ({ ...r, osm: r.id === 'a1' })) };
+    expect(trailShape('A', tracks, osmRoutes)!.osm).toBe(true);
   });
 
   it('says where the walk starts, finishes or turns back', () => {

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
-import { openDataCredit } from '@/lib/openDataSources';
+import { OSM_CREDIT, openDataCredit } from '@/lib/openDataSources';
 import CountingChoice from '@/components/CountingChoice';
 
 
@@ -130,7 +130,11 @@ export default function AboutMePage() {
           <a href="https://data.gov.sg/open-data-licence" className="underline hover:text-brand-dark">
             Singapore Open Data Licence
           </a>
-          . Map lines contain information from {openDataCredit()}. Hikelah isn&apos;t run or endorsed by any
+          . Map lines contain information from {openDataCredit()}, and paths in some small parks are{' '}
+          <a href={OSM_CREDIT.url} className="underline hover:text-brand-dark">
+            {OSM_CREDIT.text}
+          </a>{' '}
+          under the Open Database Licence. Hikelah isn&apos;t run or endorsed by any
           of these organisations. Trail details are a guide, so{' '}
           <Link href="/useful-links#before-you-go" className="underline hover:text-brand-dark">
             check for closures
