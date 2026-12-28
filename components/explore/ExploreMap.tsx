@@ -182,6 +182,14 @@ export default function ExploreMap({
     }));
   }, [routeLayer, trails, visibleIds, selected]);
 
+  // OpenStreetMap's licence asks for its credit wherever a line traced on its
+  // paths shows: the chosen trail, or any trail in the filters when none is chosen.
+  const osmShowing = useMemo(() => {
+    if (selected) return false;
+    const visibleNames = new Set(trails.filter(t => visibleIds.has(t.id)).map(t => t.name));
+    return (routes?.routes ?? []).some(r => r.osm && visibleNames.has(r.trail));
+  }, [routes, trails, visibleIds, selected]);
+
   // The same for trails without a linked route, which show their park's paths.
   // Bike-only paths never look like part of a walk, so only "Park paths" shows them.
   const routeTrails = useMemo(() => new Set(Object.keys(routes ? routesByTrail(routes.routes) : {})), [routes]);
@@ -348,7 +356,13 @@ export default function ExploreMap({
   return (
     <div className="relative h-full w-full">
       <div ref={containerRef} className="h-full w-full" aria-label="Map of trails" role="region" />
-      {chosen?.osm && <OsmCredit className="absolute bottom-7 left-2 rounded bg-white/90 px-1.5 py-0.5 text-[11px] text-ink" />}
+      {(chosen?.osm || osmShowing) && (
+        // Top left, under the search bar: on phones the sheet covers the bottom.
+        <OsmCredit
+          className="absolute left-2 rounded bg-white/90 px-1.5 py-0.5 text-[11px] text-ink"
+          style={{ top: insets.top + 8 }}
+        />
+      )}
     </div>
   );
 }
