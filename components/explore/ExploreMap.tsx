@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useGoogleMap } from '@/lib/useGoogleMap';
 import { clearGround, MAP_STYLES } from '@/lib/mapStyle';
-import { BIKE_ONLY, EDGE_COLOUR, trailLineOptions, YOU_COLOUR } from '@/lib/trailLines';
-import { drawTrail, mapTag, trailPin } from '@/lib/trailOverlay';
+import { BIKE_ONLY, trailLineOptions, YOU } from '@/lib/trailLines';
+import { drawTrail, mapTag, trailPin, youPin } from '@/lib/trailOverlay';
 import { knownLines, trailShape } from '@/lib/trailShape';
 import OsmCredit from '@/components/OsmCredit';
 import type { Bounds, LatLng } from '@/lib/geo';
@@ -27,6 +27,8 @@ const LAYER = { tracks: 2, routes: 3 };
 
 /** Close enough to tell two paths apart. */
 const WALK_ZOOM = 17;
+/** The closest the overview zooms, so there's still an area around the pins. */
+const OVERVIEW_ZOOM = 15;
 
 export interface You extends LatLng {
   /** Metres. Null draws no circle. */
@@ -51,7 +53,9 @@ interface ExploreMapProps {
   trailLines: Record<string, Bounds>;
   /** Space the bottom sheet and floating buttons cover, so fitted views stay visible. */
   insets: MapInsets;
-  /** Where the user is, once they ask: a dot, and a circle for how sure the phone is. */
+  /** The user's position while only the trails near them show, so the map frames both. */
+  near: LatLng | null;
+  /** Where the user is, once they ask: a pin, and a circle for how sure the phone is. */
   you: You | null;
   /** What the camera does on a walk: show the whole trail, follow the user, or stay where they dragged it. Null when no walk is on. */
   camera: WalkCamera | null;
@@ -82,6 +86,7 @@ export default function ExploreMap({
   selected,
   trailLines,
   insets,
+  near,
   you,
   camera,
   onDrag,
@@ -334,7 +339,7 @@ export default function ExploreMap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map, selectedId, selectedBounds, selectedPin?.lat, selectedPin?.lng, insets.top, insets.bottom, walkerHasCamera]);
 
-  // With nothing selected, show every visible pin.
+  // With nothing selected, show every visible pin, and the user when they asked what's near.
   const visibleKey = [...visibleIds].sort((a, b) => a - b).join(',');
   const pinsReady = Object.keys(trailLines).length > 0;
   useEffect(() => {
@@ -350,10 +355,11 @@ export default function ExploreMap({
       }
     }
     if (count === 0) return;
+    if (near) bounds.extend(near);
     map.fitBounds(bounds, { top: insets.top + 24, right: 32, bottom: insets.bottom + 24, left: 32 });
-    if (count === 1) map.setZoom(Math.min(map.getZoom() ?? 15, 15));
+    if (count === 1 || near) map.setZoom(Math.min(map.getZoom() ?? OVERVIEW_ZOOM, OVERVIEW_ZOOM));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [map, visibleKey, selectedId, pinsReady]);
+  }, [map, visibleKey, selectedId, pinsReady, near]);
 
   // Where the user is, once they ask. Made once, then moved, so it doesn't blink on a walk.
   const hasYou = you !== null;
@@ -365,22 +371,15 @@ export default function ExploreMap({
       map,
       title: 'You are here',
       zIndex: 20,
-      icon: {
-        path: maps.SymbolPath.CIRCLE,
-        scale: 7,
-        fillColor: YOU_COLOUR,
-        fillOpacity: 1,
-        strokeColor: EDGE_COLOUR,
-        strokeWeight: 3,
-      },
+      ...youPin(maps),
     });
     const circle = new maps.Circle({
       map,
       clickable: false,
       zIndex: 19,
-      fillColor: YOU_COLOUR,
-      fillOpacity: 0.12,
-      strokeColor: YOU_COLOUR,
+      fillColor: YOU.colour,
+      fillOpacity: 0.25,
+      strokeColor: YOU.ring,
       strokeOpacity: 0.5,
       strokeWeight: 1,
     });

@@ -111,6 +111,18 @@ export function sortByDistance<T extends { id: number }>(
   return [...trails].sort((a, b) => distance(a) - distance(b));
 }
 
+/** How many trails "Near me" shows: about what fits on a phone's map and list at once. */
+export const NEAREST_COUNT = 5;
+
+/** The few trails nearest to `from`, nearest first. Trails with no location are left out. */
+export function nearestTrails<T extends { id: number }>(
+  trails: T[],
+  pins: Record<number, LatLng | null>,
+  from: LatLng,
+): T[] {
+  return sortByDistance(trails.filter(t => pins[t.id]), pins, from).slice(0, NEAREST_COUNT);
+}
+
 /** "800 m" under a kilometre, "2.4 km" up to 10 km, then whole kilometres. */
 export function formatDistanceAway(km: number): string {
   if (km < 1) return `${Math.max(100, Math.round((km * 1000) / 100) * 100)} m`;

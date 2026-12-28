@@ -105,13 +105,13 @@ function radius(metres: number): string {
 export function positionWords(state: PositionState): string {
   switch (state.kind) {
     case 'off':
-      return "Location is off for this site. Allow it in your browser's settings";
+      return 'Location is off. Allow it in your browser';
     case 'finding':
       return 'Finding you';
     case 'stale':
       return `Last seen ${state.minutes} min ago`;
     case 'far':
-      return `You're ${formatDistanceAway(state.km)} from the trail on our map`;
+      return `${formatDistanceAway(state.km)} from the trail on our map`;
     case 'rough':
       return `Rough guess, within about ${radius(state.metres)}`;
     case 'sure':

@@ -11,7 +11,7 @@ import {
   TRAIL_LINE,
   TRAIL_LINE_STYLES,
   trailLineOptions,
-  YOU_COLOUR,
+  YOU,
 } from '@/lib/trailLines';
 import { contrast, difference, VISION } from './colour';
 
@@ -61,9 +61,12 @@ describe('lines and pins against the base map', () => {
   });
 
   it('gives every pin an edge that shows', () => {
-    for (const colour of [YOU_COLOUR, PLACE_COLOUR, SUGGESTED_LINK.colour]) {
+    for (const colour of [PLACE_COLOUR, SUGGESTED_LINK.colour]) {
       expect(contrast(colour, EDGE_COLOUR)).toBeGreaterThanOrEqual(4.5);
     }
+    // Your pin's edge is its dark ring, which also draws the walker on it.
+    expect(contrast(YOU.ring, YOU.colour)).toBeGreaterThanOrEqual(4.5);
+    for (const [, fill] of fills) expect(contrast(YOU.ring, fill)).toBeGreaterThanOrEqual(3);
   });
 });
 
@@ -128,8 +131,7 @@ describe('telling things apart without full colour vision', () => {
     }
   });
 
-  it('your location, a trail stop and a numbered signpost differ clearly', () => {
-    expect(worst(YOU_COLOUR, TRAIL_LINE.stitch)).toBeGreaterThanOrEqual(15);
+  it('a trail stop and a numbered signpost differ clearly', () => {
     expect(worst(EDGE_COLOUR, TRAIL_LINE.stitch)).toBeGreaterThanOrEqual(15);
   });
 

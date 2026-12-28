@@ -1,4 +1,4 @@
-import { EDGE_COLOUR, SUGGESTED_LINK, suggestedLinkStyle, TRAIL_LINE, trailLineOptions } from '@/lib/trailLines';
+import { EDGE_COLOUR, SUGGESTED_LINK, suggestedLinkStyle, TRAIL_LINE, trailLineOptions, YOU } from '@/lib/trailLines';
 import { shapeBounds, type TrailShape } from '@/lib/trailShape';
 import type { Bounds, LatLng, Position } from '@/lib/geo';
 
@@ -13,6 +13,8 @@ const LAYER = { edge: 10, line: 11, gap: 12 };
 export const PIN_PATH = 'M0 0C-2-6-10-10-10-18A10 10 0 1 1 10-18C10-10 2-6 0 0Z';
 const PIN_HEAD = -18;
 const HIKER = '\uf6ec';
+const WALKER = '\uf554';
+const ICON_FONT = { fontFamily: '"Font Awesome 5 Free"', fontWeight: '900' };
 
 /** How a trail's pin looks: green with a yellow hiker, so it reads as a walk and not just a dot. */
 export function trailPin(
@@ -31,12 +33,26 @@ export function trailPin(
       labelOrigin: new maps.Point(0, PIN_HEAD),
     },
     label: {
+      ...ICON_FONT,
       text: HIKER,
       color: TRAIL_LINE.stitch,
-      fontFamily: '"Font Awesome 5 Free"',
       fontSize: `${Math.round(12 * scale)}px`,
-      fontWeight: '900',
     },
+  };
+}
+
+/** Where the user is. Centred on the spot, not a teardrop, so it doesn't hide the path ahead. */
+export function youPin(maps: typeof google.maps): { icon: google.maps.Symbol; label: google.maps.MarkerLabel } {
+  return {
+    icon: {
+      path: maps.SymbolPath.CIRCLE,
+      scale: 13,
+      fillColor: YOU.colour,
+      fillOpacity: 1,
+      strokeColor: YOU.ring,
+      strokeWeight: 3,
+    },
+    label: { ...ICON_FONT, text: WALKER, color: YOU.ring, fontSize: '15px' },
   };
 }
 

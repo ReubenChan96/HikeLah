@@ -1,4 +1,4 @@
-import { EDGE_COLOUR, MIN_LINE_WEIGHT, NEARBY_PATH, PLACE_COLOUR, SUGGESTED_LINK, TRAIL_LINE, TRAIL_LINE_STYLES, type LinePattern } from '@/lib/trailLines';
+import { EDGE_COLOUR, MIN_LINE_WEIGHT, NEARBY_PATH, PLACE_COLOUR, SUGGESTED_LINK, TRAIL_LINE, TRAIL_LINE_STYLES, YOU, type LinePattern } from '@/lib/trailLines';
 import { PIN_PATH } from '@/lib/trailOverlay';
 
 type Swatch = LinePattern | 'dots';
@@ -58,7 +58,22 @@ function TrailPinSwatch() {
   );
 }
 
+function YouSwatch() {
+  return (
+    <span className="inline-flex w-[30px] flex-none justify-center" aria-hidden="true">
+      <span
+        className="inline-flex h-5 w-5 items-center justify-center rounded-full border-2 text-[10px]"
+        style={{ backgroundColor: YOU.colour, borderColor: YOU.ring, color: YOU.ring }}
+      >
+        <i className="fas fa-walking" />
+      </span>
+    </span>
+  );
+}
+
 interface MapKeyProps {
+  /** Where the user is shows on this map. */
+  you?: boolean;
   /** Every trail has a pin on this map, to tap. */
   pins?: boolean;
   /** The trail's own line is on this map (we have no lines for a few trails). */
@@ -78,6 +93,7 @@ interface MapKeyProps {
 
 /** What each line and pin on the map means, drawn from the same styles as the map. */
 export default function MapKey({
+  you = false,
   pins = false,
   trail = true,
   nearby = false,
@@ -90,6 +106,12 @@ export default function MapKey({
   const row = 'flex items-center gap-2';
   return (
     <ul className={`text-xs text-ink ${className}`} aria-label="Map key">
+      {you && (
+        <li className={row}>
+          <YouSwatch />
+          {YOU.label}
+        </li>
+      )}
       {pins && (
         <li className={row}>
           <TrailPinSwatch />

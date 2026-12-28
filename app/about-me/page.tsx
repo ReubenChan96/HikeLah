@@ -159,7 +159,7 @@ export default function AboutMePage() {
             your name, and I don&apos;t record your screen.
           </p>
           <p>
-            If you tap Near me, your location is used to sort the trails and show you on the map. Once you&apos;ve
+            If you tap Near me, your location is used to find the trails nearest you and show you on the map. Once you&apos;ve
             allowed that, it&apos;s also checked when you open a trail, to see if you&apos;re at the start. It isn&apos;t
             saved or sent with these counts.
           </p>
