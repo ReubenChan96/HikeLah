@@ -27,8 +27,9 @@ export const OSM_PARKS = [
 // around each one, so the route can be traced on them instead of drawn as a
 // straight line. link: the route's id in lib/routes.ts.
 export const OSM_LINKS = [
-  // Adam Park Connector up to the Lornie Trail.
-  { trail: 'Coast to Coast Trail', link: 'coast-to-coast', bbox: [1.329, 103.815, 1.338, 103.821] },
+  // Adam Park Connector up to the Lornie Trail, wide enough to find a way
+  // round the Kheam Hock steps along Adam and Lornie Roads.
+  { trail: 'Coast to Coast Trail', link: 'coast-to-coast', bbox: [1.329, 103.812, 1.34, 103.821] },
   // The Lornie Trail's east end up Thomson Road to the Upper Thomson connector.
   { trail: 'Coast to Coast Trail', link: 'coast-to-coast', bbox: [1.3395, 103.8255, 1.369, 103.84] },
   // Punggol Waterway to the Coney Island bridge.
@@ -73,6 +74,11 @@ export function toFeatures(trail, elements, link = null) {
         highway: e.tags?.highway ?? null,
         name: e.tags?.name ?? null,
         bridge: e.tags?.bridge === 'yes' || e.tags?.bridge === 'boardwalk' || null,
+        // For the gaps: a roof overhead, an underpass, and road crossings, so
+        // a route can favour shelter and cross main roads where it's safe.
+        covered: e.tags?.covered && e.tags.covered !== 'no' ? true : null,
+        tunnel: e.tags?.tunnel === 'yes' || e.tags?.tunnel === 'building_passage' || null,
+        crossing: e.tags?.footway === 'crossing' ? (e.tags?.crossing ?? 'unmarked') : null,
       },
       geometry: { type: 'LineString', coordinates: e.geometry.map(p => [Number(p.lon.toFixed(5)), Number(p.lat.toFixed(5))]) },
     }));

@@ -19,6 +19,18 @@ describe('OpenStreetMap park paths', () => {
     expect(features[0].geometry.coordinates[0]).toEqual([103.73, 1.43]);
   });
 
+  it('keeps a roof, an underpass and a road crossing for the gaps', () => {
+    const line = [{ lat: 1.41, lon: 103.91 }, { lat: 1.411, lon: 103.911 }];
+    const [covered, crossing, open] = toFeatures('Coast to Coast Trail', [
+      { type: 'way', id: 1, tags: { highway: 'footway', covered: 'yes' }, geometry: line },
+      { type: 'way', id: 2, tags: { highway: 'footway', footway: 'crossing', crossing: 'traffic_signals' }, geometry: line },
+      { type: 'way', id: 3, tags: { highway: 'footway', covered: 'no', tunnel: 'yes' }, geometry: line },
+    ], 'coast-to-coast');
+    expect(covered.properties).toMatchObject({ covered: true, crossing: null, link: 'coast-to-coast' });
+    expect(crossing.properties).toMatchObject({ covered: null, crossing: 'traffic_signals' });
+    expect(open.properties).toMatchObject({ covered: null, tunnel: true });
+  });
+
   it('asks for streets as well as paths only across a route gap', () => {
     expect(query({ bbox: [1, 2, 3, 4], link: 'x' })).toContain('residential');
     expect(query({ bbox: [1, 2, 3, 4] })).not.toContain('residential');
