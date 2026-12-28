@@ -245,7 +245,8 @@ export default function ExploreMap({
     () => (selectedName ? trailShape(selectedName, tracks, routes) : null),
     [selectedName, tracks, routes],
   );
-  const settled = (tracks !== null || failed.tracks) && (routes !== null || failed.routes);
+  // Without a key there's no map, and the map is what loads them.
+  const settled = !apiKey || ((tracks !== null || failed.tracks) && (routes !== null || failed.routes));
   useEffect(() => {
     onLinesRef.current(selectedName && settled ? knownLines(selectedName, tracks, routes) : null);
   }, [selectedName, settled, tracks, routes]);

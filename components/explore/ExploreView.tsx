@@ -73,8 +73,8 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
   const selected = trails.find(t => t.id === selectedId) ?? null;
   const { walking, start, end } = useWalk(selected?.name ?? null, trails.find(t => t.id === initialTrailId)?.name ?? null);
   const [camera, setCamera] = useState<WalkCamera>('trail');
-  // The chosen trail's lines, and null until they're in. Without a map they never come.
-  const [lines, setLines] = useState<Position[][] | null>(apiKey ? null : []);
+  // The chosen trail's lines, and null until they're in.
+  const [lines, setLines] = useState<Position[][] | null>(null);
   // Someone tapped End, so the keyboard goes back to Start.
   const [ended, setEnded] = useState(false);
   const { fix, off, now } = useLivePosition(walking);
