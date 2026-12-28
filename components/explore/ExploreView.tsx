@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Bounds, LatLng, Position } from '@/lib/geo';
 import { FILTER_GROUPS, filterTrails } from '@/lib/filters';
 import { OSM_CREDIT, openDataCredit } from '@/lib/openDataSources';
-import { formatDistanceAway, sortByDistance, type ExploreTrail } from '@/lib/explore';
+import { formatDistanceAway, nearestTrails, sortByDistance, type ExploreTrail } from '@/lib/explore';
 import { haversineKm } from '@/lib/weather';
 import { LIST_STOPS, MAP_STRIP_PX, shownHeight, TRAIL_STOPS, WALK_STOPS, type SheetSnap } from '@/lib/sheet';
 import { distanceToTrailKm } from '@/lib/nearbyAttractions';
@@ -66,6 +66,11 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
   // The same, but only used to tell that someone has reached a trail's start.
   const [here, setHere] = useState<LatLng | null>(null);
   const [locating, setLocating] = useState<Locating>('idle');
+  // "Near me" is on: the map and list show only the few nearest trails.
+  const [near, setNear] = useState(false);
+  // A button that removes itself hands the keyboard to the trail count.
+  const countRef = useRef<HTMLParagraphElement>(null);
+  const focusCount = useRef(false);
   const [showPaths, setShowPaths] = useState(false);
   const sheetAreaRef = useRef<HTMLDivElement>(null);
 
@@ -79,18 +84,18 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
   const { fix, off, now } = useLivePosition(walking);
   const screen = useKeepScreenOn(walking);
   const visible = useMemo(() => filterTrails(trails, filters), [trails, filters]);
-  const visibleIds = useMemo(() => new Set(visible.map(t => t.id)), [visible]);
-
   const pins = useMemo(() => {
     const result: Record<number, LatLng | null> = {};
     for (const t of trails) result[t.id] = t.start?.at ?? null;
     return result;
   }, [trails]);
 
-  const ordered = useMemo(
-    () => (userLocation ? sortByDistance(visible, pins, userLocation) : visible),
-    [visible, pins, userLocation],
-  );
+  const nearFrom = near ? userLocation : null;
+  const shown = useMemo(() => {
+    if (nearFrom) return nearestTrails(visible, pins, nearFrom);
+    return userLocation ? sortByDistance(visible, pins, userLocation) : visible;
+  }, [visible, pins, userLocation, nearFrom]);
+  const shownIds = useMemo(() => new Set(shown.map(t => t.id)), [shown]);
 
   const away = useCallback(
     (id: number) => {
@@ -102,6 +107,14 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
   );
 
   useEffect(() => writeUrl(selectedId, filters), [selectedId, filters]);
+
+  const selectedIdRef = useRef(selectedId);
+  selectedIdRef.current = selectedId;
+  useEffect(() => {
+    if (!focusCount.current || !countRef.current) return;
+    focusCount.current = false;
+    countRef.current.focus({ preventScroll: true });
+  }, [near, selectedId]);
 
   // How much of the map the sheet covers, so the camera fits trails above it.
   // Worked out during render, so a selection and its sheet stop arrive together.
@@ -219,7 +232,20 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
     if (next.length > 0) track('trails_filtered', { filters: next, results: filterTrails(trails, next).length });
   }
 
-  function locate() {
+  function showNearest(from: LatLng) {
+    setUserLocation(from);
+    setNear(true);
+    setLocating('idle');
+    // Half way, so the map and the list both show them.
+    setSnap('half');
+  }
+
+  function toggleNear() {
+    if (locating === 'busy') return;
+    if (near) {
+      setNear(false);
+      return;
+    }
     if (!navigator.geolocation) {
       setLocating('failed');
       return;
@@ -227,8 +253,9 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
     setLocating('busy');
     navigator.geolocation.getCurrentPosition(
       position => {
-        setUserLocation({ lat: position.coords.latitude, lng: position.coords.longitude });
-        setLocating('idle');
+        // They opened a trail while the phone was looking, so leave them there.
+        if (selectedIdRef.current !== null) setLocating('idle');
+        else showNearest({ lat: position.coords.latitude, lng: position.coords.longitude });
       },
       () => setLocating('failed'),
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 },
@@ -239,11 +266,15 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
   // A walk's sheet is only a handle and the bar.
   const header = walking ? <></> : selected ? null : (
     <div className="flex items-center justify-between gap-2 px-4 pb-2">
-      <p className="text-lg font-bold text-ink">
+      <p ref={countRef} tabIndex={-1} className="text-lg font-bold text-ink outline-none">
         <span aria-live="polite">
-          {visible.length === trails.length ? `${trails.length} trails` : `${visible.length} of ${trails.length} trails`}
+          {near
+            ? `${shown.length} nearest trail${shown.length === 1 ? '' : 's'}`
+            : visible.length === trails.length
+              ? `${trails.length} trails`
+              : `${visible.length} of ${trails.length} trails`}
         </span>
-        {userLocation && <span className="ml-2 text-sm font-normal text-gray-500">nearest first</span>}
+        {userLocation && !near && <span className="ml-2 text-sm font-normal text-gray-500">nearest first</span>}
       </p>
       <button
         type="button"
@@ -265,9 +296,9 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
       >
         <button
           type="button"
-          onClick={locate}
-          aria-pressed={Boolean(userLocation)}
-          className={`${chip} ${userLocation ? 'bg-brand-dark text-white ring-brand-dark' : 'bg-white text-brand-dark ring-brand-dark/20'}`}
+          onClick={toggleNear}
+          aria-pressed={near}
+          className={`${chip} ${near ? 'bg-brand-dark text-white ring-brand-dark' : 'bg-white text-brand-dark ring-brand-dark/20'}`}
         >
           <i className={`fas ${locating === 'busy' ? 'fa-spinner fa-spin' : 'fa-location-arrow'} mr-1.5`} aria-hidden="true" />
           Near me
@@ -313,11 +344,12 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
         <ExploreMap
           apiKey={apiKey}
           trails={trails}
-          visibleIds={visibleIds}
+          visibleIds={shownIds}
           pins={pins}
           selected={selected}
           trailLines={framing}
           insets={insets}
+          near={nearFrom}
           you={you}
           camera={walking ? camera : null}
           onDrag={() => walking && setCamera('free')}
@@ -334,6 +366,7 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
             Map key
           </summary>
           <MapKey
+            you={you !== null}
             pins={!selected}
             trail={!missingLine}
             nearby={Boolean(selected) && !missingLine}
@@ -369,6 +402,23 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
             Keep screen on
           </button>
         )}
+        {walking && mapButtons && fix && position.kind === 'far' && (
+          <button
+            type="button"
+            onClick={() => {
+              focusCount.current = true;
+              end();
+              clearSelection();
+              showNearest({ lat: fix.lat, lng: fix.lng });
+            }}
+            // ph-no-capture: it only shows to people away from the trail.
+            className="ph-no-capture absolute bottom-[calc(var(--walk-peek)+14px)] left-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-brand-dark shadow-md ring-1 ring-black/5 lg:bottom-6"
+            style={{ ['--walk-peek' as string]: `${WALK_STOPS.peek}px` }}
+          >
+            <i className="fas fa-location-arrow" aria-hidden="true" />
+            Trails near me
+          </button>
+        )}
         {walking && mapButtons && fix && (
           <button
             type="button"
@@ -399,6 +449,8 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
               trail={selected}
               position={position}
               onEnd={() => {
+                // Back in the list, trails sort from where the walk left them.
+                if (fix && !faded) setUserLocation({ lat: fix.lat, lng: fix.lng });
                 end();
                 setEnded(true);
               }}
@@ -407,19 +459,35 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
             <TrailDirections trail={selected} route={selectedRoute} arrived={arrived} focusStart={ended} onStart={start} />
           ))
         }
-        contentKey={selected ? `trail-${selected.id}` : 'list'}
+        contentKey={selected ? `trail-${selected.id}` : near ? 'near' : 'list'}
         label={selected ? selected.name : 'Trails'}
       >
         {selected ? (
           <TrailPreview trail={selected} away={away(selected.id)} route={selectedRoute} missingLine={missingLine} onBack={walking ? null : clearSelection} />
         ) : (
           <>
-            {ordered.length > 0 ? (
-              <ul className="space-y-1 px-2 py-2">
-                {ordered.map(trail => (
-                  <TrailListItem key={trail.id} trail={trail} away={away(trail.id)} onSelect={select} />
-                ))}
-              </ul>
+            {shown.length > 0 ? (
+              <>
+                <ul className="space-y-1 px-2 py-2">
+                  {shown.map(trail => (
+                    <TrailListItem key={trail.id} trail={trail} away={away(trail.id)} onSelect={select} />
+                  ))}
+                </ul>
+                {near && shown.length < visible.length && (
+                  <div className="px-4 pb-4 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        focusCount.current = true;
+                        setNear(false);
+                      }}
+                      className="min-h-11 w-full rounded-full bg-white px-4 text-sm font-semibold text-brand-dark ring-1 ring-brand-dark/15"
+                    >
+                      Show all {visible.length} trails
+                    </button>
+                  </div>
+                )}
+              </>
             ) : (
               <div className="px-6 py-10 text-center">
                 <p className="font-medium text-ink">No trails match those filters.</p>

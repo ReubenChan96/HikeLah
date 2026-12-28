@@ -24,8 +24,11 @@ export function displayType(properties: Record<string, unknown> | null | undefin
 export const TRAIL_LINE = { label: 'Trail', colour: '#3D550C', stitch: '#F6B93B' } as const;
 /** The white edge around the chosen trail and every pin. */
 export const EDGE_COLOUR = '#FFFFFF';
-/** Where the user is. */
-export const YOU_COLOUR = '#0B57D0';
+/**
+ * Where the user is: a plain blue dot in a cream ring, as other maps draw it.
+ * Green and yellow would read as part of the trail.
+ */
+export const YOU = { label: 'You', colour: '#1746C8', ring: '#FFF9EC' } as const;
 /** Nearby attractions: white signposts with a dark ring and number (Tailwind `ink`). */
 export const PLACE_COLOUR = '#1F2A14';
 

@@ -57,7 +57,7 @@ describe('what the bar says about the pin', () => {
   });
 
   it("tells someone at home how far away the trail is, but not when it can't be sure", () => {
-    expect(words(fix(), { awayKm: 6.24 })).toBe("You're 6.2 km from the trail on our map");
+    expect(words(fix(), { awayKm: 6.24 })).toBe('6.2 km from the trail on our map');
     expect(words(fix(), { awayKm: 1.9 })).toBe('Within about 10 m');
     // A phone that's only sure to 3 km might be on the trail.
     expect(words(fix({ accuracy: 3000 }), { awayKm: 4 })).toMatch(/^Rough guess/);

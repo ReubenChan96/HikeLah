@@ -11,7 +11,7 @@ import {
   TRAIL_LINE,
   TRAIL_LINE_STYLES,
   trailLineOptions,
-  YOU_COLOUR,
+  YOU,
 } from '@/lib/trailLines';
 import { contrast, difference, VISION } from './colour';
 
@@ -61,9 +61,15 @@ describe('lines and pins against the base map', () => {
   });
 
   it('gives every pin an edge that shows', () => {
-    for (const colour of [YOU_COLOUR, PLACE_COLOUR, SUGGESTED_LINK.colour]) {
+    for (const colour of [PLACE_COLOUR, SUGGESTED_LINK.colour]) {
       expect(contrast(colour, EDGE_COLOUR)).toBeGreaterThanOrEqual(4.5);
     }
+    expect(contrast(YOU.colour, YOU.ring)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it.each([...fills, ...Object.entries(TRAIL_BASE)])('your dot stands out from %s, water included', (_, fill) => {
+    expect(contrast(YOU.colour, fill)).toBeGreaterThanOrEqual(3);
+    expect(worst(YOU.colour, fill)).toBeGreaterThanOrEqual(20);
   });
 });
 
@@ -128,8 +134,13 @@ describe('telling things apart without full colour vision', () => {
     }
   });
 
-  it('your location, a trail stop and a numbered signpost differ clearly', () => {
-    expect(worst(YOU_COLOUR, TRAIL_LINE.stitch)).toBeGreaterThanOrEqual(15);
+  it('your dot never looks like part of the trail, a stop or a nearby path', () => {
+    for (const colour of [TRAIL_LINE.colour, TRAIL_LINE.stitch, SUGGESTED_LINK.colour, NEARBY_PATH.colour, EDGE_COLOUR]) {
+      expect(worst(YOU.colour, colour)).toBeGreaterThanOrEqual(15);
+    }
+  });
+
+  it('a trail stop and a numbered signpost differ clearly', () => {
     expect(worst(EDGE_COLOUR, TRAIL_LINE.stitch)).toBeGreaterThanOrEqual(15);
   });
 
