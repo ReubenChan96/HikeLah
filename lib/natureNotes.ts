@@ -3,6 +3,7 @@
 // Each trail's lines are written in our own words from the park guide pages
 // listed under `sources` (read 27 Dec 2026), never copied from them. What a
 // line says about looks or habits is checked against the page in `checked`.
+// Each name has a photo in lib/spotPhotos.ts.
 // Reuben checks every line before it goes live. A trail with no entry shows no
 // section: we'd rather say nothing than guess.
 
@@ -77,7 +78,6 @@ export const NATURE_NOTES: Record<string, NatureNote> = {
   },
   'Kranji Marshes': {
     spots: [
-      { name: 'Purple Swamphen', line: 'A purple bird with a big red beak and long red legs.', checked: 'https://singaporebirds.com/species/purple-swamphen' },
       { name: 'Common Moorhen', line: 'A black bird with a red forehead that swims like a little duck.', checked: 'https://singaporebirds.com/species/common-moorhen' },
       { name: 'Migrating hawks', line: 'From November to March, look up for birds of prey like the Black Baza passing through.', checked: 'https://www.nparks.gov.sg/visit/parks/park-detail/kranji-marshes' },
     ],
@@ -88,7 +88,7 @@ export const NATURE_NOTES: Record<string, NatureNote> = {
     spots: [
       { name: 'Plantain Squirrel', line: 'A small squirrel with a thin dark stripe along each side.', checked: 'https://biodiversitysg.nparks.gov.sg/our-biodiversity/mammals/other-mammals/plantain-squirrel/' },
       { name: 'Black-naped Oriole', line: 'A bright yellow bird with a black band through its eye.', checked: 'https://biodiversitysg.nparks.gov.sg/our-biodiversity/birds/other-birds/black-naped-oriole/' },
-      { name: 'Sea Grape tree', line: 'A seaside tree with reddish fruit that look like grapes.', checked: 'https://www.nparks.gov.sg/visit/parks/labrador-nature-reserve' },
+      { name: 'Sea Grape tree', line: 'A seaside tree with round leaves and fruit that looks like grapes.', checked: 'https://www.nparks.gov.sg/visit/parks/labrador-nature-reserve' },
     ],
     sources: [park('labrador-nature-reserve', 'Labrador Nature Reserve')],
   },

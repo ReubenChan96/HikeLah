@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { homeBanner, RELEASES } from '@/lib/releaseNotes';
 import { openTrailList, openTrailPage, picture, SAMPLE_WEATHER, sidewaysScroll } from './phone';
 
-// Five journeys a parent makes on a phone. The Google map needs a key that
+// Six journeys a parent makes on a phone. The Google map needs a key that
 // these tests don't have, so nothing here checks lines, pins or the map's
 // look: see "What they can't see" in docs/browser-tests.md.
 
@@ -66,6 +66,18 @@ test('a trail page answers how long, how hard and how to get there', async ({ pa
   // Nothing sticks out past the edge of the phone.
   expect(await sidewaysScroll(page)).toBe(0);
   await picture(page, '3-trail-page-NO-GOOGLE-MAP', { fullPage: true });
+});
+
+test('a trail page shows what the animals and plants look like', async ({ page }) => {
+  await openTrailPage(page, EASY_WALK);
+  const section = page.getByRole('region', { name: 'What you might spot' });
+  await expect(section.getByRole('img')).toHaveCount(3);
+  // The photos load as they come near the screen, so pass each one before the picture.
+  for (const photo of await section.getByRole('img').all()) await photo.scrollIntoViewIfNeeded();
+  await expect(section.getByRole('link', { name: 'Photo', exact: true })).toHaveCount(3);
+  await expect(section.getByText('In the photo: rambutan')).toBeVisible();
+  expect(await sidewaysScroll(page)).toBe(0);
+  await picture(page, '6-what-to-spot-NO-GOOGLE-MAP', { fullPage: true });
 });
 
 test('from a trail page you can reach its place on the map and directions to the start', async ({ page, context }) => {

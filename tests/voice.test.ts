@@ -27,6 +27,7 @@ const ALLOWED: Record<string, string[]> = {
   'components/HeritageTrees.tsx': ['Contains information from NParks Heritage Trees'],
   'components/WeatherWidget.tsx': ['Source: NEA via data.gov.sg'],
   'lib/openDataSources.ts': ['NParks'], // fallback dataset name in the map credit
+  'lib/spotPhotos.ts': ['Rushen, Thai National Parks'], // a photographer's own credit name
   // Says what Hikelah is not
   'components/Footer.tsx': ['not a government service'],
   // Who publishes an outside link or a closure notice
