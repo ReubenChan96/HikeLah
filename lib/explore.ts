@@ -1,4 +1,5 @@
 import type { Trail, TrailMeta } from '@/types/trail';
+import { routeLengthTrusted, trailLengthKm } from '@/lib/trailLength';
 import type { LatLng } from '@/lib/geo';
 import { closureLevel, currentClosures, type ClosureLevel } from '@/lib/closures';
 import { buildCardClasses, buildPills, trailImage } from '@/lib/buildTrailData';
@@ -72,6 +73,7 @@ const CLOSURE_NOTE: Record<ClosureLevel, string> = { none: '', part: 'Section cl
 export function buildExploreTrail(trail: Trail, meta: TrailMeta | undefined, now: Date = new Date()): ExploreTrail {
   const storedPoint = trail.lat !== null && trail.lng !== null ? { lat: trail.lat, lng: trail.lng } : null;
   const closure = closureLevel(trail, now);
+  const shownKm = trailLengthKm(trail);
   return {
     id: trail.id,
     name: trail.name,
@@ -82,7 +84,7 @@ export function buildExploreTrail(trail: Trail, meta: TrailMeta | undefined, now
     closures: trailClosures(trail, now),
     level: levelOf(trail.difficulty),
     walks: walksSummary(trail.name),
-    distance: trail.lengthKm !== null ? `${trail.lengthKm} km` : null,
+    distance: shownKm !== null ? `${shownKm} km` : null,
     lengthKm: trail.lengthKm,
     duration: formatDuration(trail.estimatedHours),
     nearestMRT: trail.nearestMRT?.trim() || null,
@@ -116,9 +118,6 @@ export function formatDistanceAway(km: number): string {
   return `${Math.round(km)} km`;
 }
 
-// How far a traced route may differ from the trail's published length before
-// we stop showing its distances. 10%: on an all-day walk, 15% is over an hour.
-export const ROUTE_LENGTH_TOLERANCE = 0.1;
 
 /**
  * Which length the trail panel shows. A traced route close to the published
@@ -132,6 +131,6 @@ export function panelLengths(
   route: { km: number } | null,
 ): { fullTrail: string | null; walkKm: boolean } {
   if (!route) return { fullTrail: trail.distance, walkKm: false };
-  const close = trail.lengthKm === null || Math.abs(route.km / trail.lengthKm - 1) <= ROUTE_LENGTH_TOLERANCE;
+  const close = routeLengthTrusted(trail.lengthKm, route.km);
   return close ? { fullTrail: null, walkKm: true } : { fullTrail: trail.distance, walkKm: false };
 }

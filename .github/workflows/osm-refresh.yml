@@ -1,0 +1,48 @@
+name: OpenStreetMap park paths
+
+# Downloads walking paths for the parks no data.gov.sg dataset maps, from
+# OpenStreetMap, and opens (or updates) one pull request. Run by hand from the
+# Actions tab, or on the first of each month. It never merges or deploys.
+
+on:
+  schedule:
+    - cron: '0 2 1 * *'
+  workflow_dispatch:
+
+# Nothing by default; the one job below asks only for what it needs.
+permissions: {}
+
+concurrency:
+  group: osm-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Write access only to push the osm/refresh branch and open its pull
+    # request. No secrets: the Overpass API needs no key.
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Download park paths
+        run: node scripts/osm/parks.mjs
+
+      - name: Open or update the pull request
+        uses: peter-evans/create-pull-request@84ae59a2cdc2258d6fa0732dd66352dddae2a412 # v7.0.9
+        with:
+          branch: osm/refresh
+          delete-branch: true
+          commit-message: 'data: refresh OpenStreetMap park paths'
+          title: 'Refresh OpenStreetMap park paths'
+          body: 'Walking paths for Sungei Buloh, Kranji Marshes, Coney Island, Bidadari and Sentosa from OpenStreetMap, © OpenStreetMap contributors, under the Open Database Licence (ODbL). The run summary has the counts and the download date is in the file. Pull requests opened by this job do not start CI, so check the lines and run the checks before merging.'
+          add-paths: public/data/osm-park-paths.geojson

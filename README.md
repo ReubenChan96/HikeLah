@@ -59,14 +59,14 @@ Without a reachable database the home page still loads, and /explore shows the
 2. Test locally (`npm run check`, then `npm run build`), and push once, when the
    pull request is finished. Put small related fixes in one pull request.
 3. Open the pull request. Whatever the branch is called, GitHub runs lint,
-   typecheck, tests, a build and four journeys in a phone-size browser, and
+   typecheck, tests, a build and five journeys in a phone-size browser, and
    keeps the screenshots (`docs/browser-tests.md`).
 4. Merge to `main`. Vercel deploys to production in a few minutes.
 
-Vercel's free plan allows 100 deployments a day. Every push to a preview branch
-and every merge to `main` uses one. The branch rules are in `vercel.json`
+Every push to a preview branch and every merge to `main` is a Vercel build, and
+builds use up the plan's allowance. The branch rules are in `vercel.json`
 (`git.deploymentEnabled`). An Ignored Build Step is no substitute: the builds it
-skips still count.
+skips still count as deployments.
 
 Database changes, trail descriptions included, go through Prisma migrations,
 never `prisma db push` (see `docs/database.md`). Read `docs/voice.md` before
@@ -80,8 +80,8 @@ changing any words a visitor sees; a test checks them.
 - **A page shows "We lost the path for a moment":** read the error reference on
   the page, then look it up in Vercel's runtime logs or PostHog error tracking.
 - **"max clients reached" from the database:** the Supabase pooler is full.
-  `lib/prisma.ts` keeps one connection per server; `DATABASE_URL` should use
-  Supabase's transaction pooler (port 6543, `?pgbouncer=true&connection_limit=1`).
+  `lib/prisma.ts` keeps one connection per server and moves a session-pooler
+  URL to the transaction pooler (port 6543); see docs/database.md#how-the-app-connects.
 - **A trail shows an old closure, or misses one:** edit `lib/closures.ts`
   (`docs/closures.md` says how; the weekly check below catches most).
 
@@ -90,6 +90,7 @@ changing any words a visitor sees; a test checks them.
 | Job | When | Where |
 | --- | --- | --- |
 | Open data check | Mondays 10 am SGT | `.github/workflows/opendata-refresh.yml` opens a PR when a dataset changes |
+| OpenStreetMap paths | The 1st of each month, 10 am SGT | `.github/workflows/osm-refresh.yml` opens a PR when a park's paths change (`docs/opendata.md`) |
 | Closure check | Mondays 9:30 am SGT | `.github/workflows/closure-check.yml` keeps one issue listing closure notices to look at (`docs/closures.md`) |
 | Keep Supabase awake | Every six hours | `.github/workflows/keep-supabase-alive.yml` loads the live Explore page (`docs/database.md`) |
 | Security scans | Every pull request, and weekly | `.github/workflows/security.yml` (`docs/security.md`) |

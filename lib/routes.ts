@@ -461,7 +461,36 @@ export const ROUTES: RouteDefinition[] = [
       { name: 'Coney Island Park (west entrance)', at: [103.915, 1.411], link: 'suggested' },
     ],
     reference: { km: 36, source: 'NParks, Coast-to-Coast Trail guide (Dec 2024, read 27 Dec 2026)' },
+  },  {
+    id: 'round-island-phase-1',
+    trail: 'Round Island Park Connector',
+    // Only phase 1 is open: about 75 km from Rower's Bay to Berlayer Creek,
+    // round the east of the island (NParks Round Island Route page, updated
+    // 16 Nov 2026). The full 150 km isn't open yet, so the name says so.
+    name: "Phase 1, Rower's Bay to Labrador",
+    shape: 'one-way',
+    network: 'connectors',
+    stops: [
+      { name: "Rower's Bay", at: [103.8635, 1.42215] },
+      { name: 'Sengkang Riverside Park', at: [103.88397, 1.39624] },
+      { name: 'Punggol Point', at: [103.91369, 1.41876] },
+      { name: 'Lorong Halus', at: [103.92978, 1.3885] },
+      { name: 'Pasir Ris Park', at: [103.95229, 1.37705] },
+      { name: 'Changi Beach Park', at: [103.98962, 1.39201] },
+      { at: [103.99847, 1.38906] },
+      // The beach path's pieces here aren't joined up in the data.
+      { at: [103.9993, 1.3879], link: 'suggested' },
+      { name: 'Changi Bay Point', at: [104.03165, 1.35631] },
+      { name: 'East Coast Park', at: [103.97537, 1.31687] },
+      { at: [103.86826, 1.29442] },
+      { name: 'Gardens by the Bay', at: [103.8689, 1.28813] },
+      { name: 'Singapore River', at: [103.84401, 1.29007] },
+      { name: 'Alexandra Canal', at: [103.81054, 1.29493] },
+      { name: 'Berlayer Creek, Labrador', at: [103.80163, 1.26666] },
+    ],
+    reference: { km: 75, source: 'NParks, Round Island Route phase 1 (read 27 Dec 2026)' },
   },
+
 
 ];
 

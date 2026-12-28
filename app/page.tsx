@@ -11,7 +11,11 @@ import FamilyTrailCard from '@/components/FamilyTrailCard';
 import LineIcon, { type IconName } from '@/components/LineIcon';
 import FirstVisitIntro from '@/components/home/FirstVisitIntro';
 import HeroPhoto from '@/components/home/HeroPhoto';
+import PhotoCredit from '@/components/PhotoCredit';
+import { HERO_PHOTO } from '@/lib/heroPhoto';
+import NewsBanner from '@/components/home/NewsBanner';
 import { openDataCredit } from '@/lib/openDataSources';
+import { homeBanner } from '@/lib/releaseNotes';
 import './home.css';
 
 export const metadata: Metadata = {
@@ -20,7 +24,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/' },
 };
 
-// Rebuild the page at most once an hour; the trail list changes rarely.
+// Rebuild the page at most once an hour; the trail list and the banner change rarely.
 export const revalidate = 3600;
 
 async function loadTrails(): Promise<Trail[]> {
@@ -73,12 +77,14 @@ export default async function HomePage() {
   const trails = await loadTrails();
   const featured = pickFamilyTrails(trails, trailMetadata);
   const facts = countTrailFacts(trails);
+  const news = homeBanner(new Date());
 
   return (
-    <div className="text-[17px] leading-[1.6] text-ink">
+    <div className={`text-[17px] leading-[1.6] text-ink ${news ? 'home-news' : ''}`}>
       <FirstVisitIntro />
+      {news && <NewsBanner text={news} />}
 
-      <section className="relative flex flex-col justify-center overflow-clip rounded-b-[32px] bg-brand-deep text-brand-bg min-[861px]:min-h-[640px]">
+      <section className="relative flex flex-col justify-center overflow-clip rounded-b-[32px] bg-brand-deep text-brand-bg min-[861px]:min-h-[max(640px,30vw)]">
         <div className="relative z-[1] px-5 pb-2 pt-10 min-[861px]:max-w-[calc(620px_+_max(0px,_(100%_-_1240px)_/_2))] min-[861px]:py-16 min-[861px]:pl-[calc(20px_+_max(0px,_(100%_-_1240px)_/_2))] min-[861px]:pr-0">
           <h1 className="text-balance font-display text-[clamp(50px,6.1vw,88px)] font-semibold leading-none tracking-[-0.02em] min-[861px]:max-w-[min(42vw,560px)]">
             Walk more of Singapore.
@@ -96,6 +102,11 @@ export default async function HomePage() {
         </div>
         <HeroPhoto />
       </section>
+      <PhotoCredit
+        credit={HERO_PHOTO.credit}
+        changes="cropped, with a trail drawn on it"
+        className="mx-auto max-w-[1240px] px-5 pt-3 min-[861px]:text-right"
+      />
 
       {featured.length > 0 && (
         <section id="basic" aria-labelledby="basic-title" className="mx-auto max-w-[1240px] px-5 pt-[104px]">
