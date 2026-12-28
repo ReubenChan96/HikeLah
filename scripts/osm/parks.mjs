@@ -30,7 +30,7 @@ export const OSM_LINKS = [
   // Adam Park Connector up to the Lornie Trail.
   { trail: 'Coast to Coast Trail', link: 'coast-to-coast', bbox: [1.329, 103.815, 1.338, 103.821] },
   // The Lornie Trail's east end up Thomson Road to the Upper Thomson connector.
-  { trail: 'Coast to Coast Trail', link: 'coast-to-coast', bbox: [1.3395, 103.8255, 1.363, 103.833] },
+  { trail: 'Coast to Coast Trail', link: 'coast-to-coast', bbox: [1.3395, 103.8255, 1.369, 103.84] },
   // Punggol Waterway to the Coney Island bridge.
   { trail: 'Coast to Coast Trail', link: 'coast-to-coast', bbox: [1.407, 103.904, 1.417, 103.9165] },
 ];

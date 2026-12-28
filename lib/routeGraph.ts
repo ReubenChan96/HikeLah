@@ -43,10 +43,18 @@ export const ROADSIDE_CYCLING_PATH = 'Cycling path beside a road';
 // Paths inside the small parks no open government dataset maps, from
 // OpenStreetMap (public/data/osm-park-paths.geojson, docs/opendata.md).
 export const OSM_PATH = 'OpenStreetMap path';
+// Streets from OpenStreetMap across a route's gaps (scripts/osm/parks.mjs
+// OSM_LINKS): a walker can use their pavements, but a footpath is better.
+export const OSM_STREET = 'OpenStreetMap street';
+// The pavement of a main road: the way across only where nothing quieter is.
+export const OSM_MAIN_ROAD = 'OpenStreetMap main road';
+const STREET_HIGHWAYS = new Set(['living_street', 'residential', 'service', 'unclassified', 'tertiary', 'secondary']);
 const TYPE_COST: Record<string, number> = {
   'Service Track/Road': 1.25,
   'Cycle Track': 1.1,
   [ROADSIDE_CYCLING_PATH]: 1.4,
+  [OSM_STREET]: 1.5,
+  [OSM_MAIN_ROAD]: 2,
   [BIKE_ONLY]: BRIDGE_PENALTY,
 };
 
@@ -71,8 +79,22 @@ export function routeNetwork(
     (collection?.features ?? []).map(f => ({ type: 'Feature' as const, properties: { type, walk: true }, geometry: f.geometry }));
   return {
     ...tracks,
-    features: [...tracks.features, ...tagged(loops, PARK_CONNECTOR), ...tagged(cycling, ROADSIDE_CYCLING_PATH), ...tagged(osm, OSM_PATH)],
+    features: [
+      ...tracks.features,
+      ...tagged(loops, PARK_CONNECTOR),
+      ...tagged(cycling, ROADSIDE_CYCLING_PATH),
+      ...osmLines(osm),
+    ],
   } as TrackCollection;
+}
+
+/** OpenStreetMap's lines: paths at a path's cost, streets at a street's. */
+function osmLines(osm: LineCollection | null | undefined) {
+  return (osm?.features ?? []).map(f => {
+    const highway = (f.properties as { highway?: string } | undefined)?.highway ?? '';
+    const type = highway === 'primary' ? OSM_MAIN_ROAD : STREET_HIGHWAYS.has(highway) ? OSM_STREET : OSM_PATH;
+    return { type: 'Feature' as const, properties: { type, walk: true }, geometry: f.geometry };
+  });
 }
 
 export interface Edge {
