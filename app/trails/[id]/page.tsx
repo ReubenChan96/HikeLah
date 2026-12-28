@@ -19,8 +19,10 @@ import { trailLengthKm } from '@/lib/trailLength';
 import { LEVELS, levelOf } from '@/lib/levels';
 import { LEVEL_STYLES } from '@/components/levelStyles';
 import { walksOf } from '@/lib/walks';
+import { mapRoutes } from '@/lib/routes';
 import TrailCaution from '@/components/TrailCaution';
 import TrailWalks from '@/components/TrailWalks';
+import RouteCrossings from '@/components/RouteCrossings';
 import ComePrepared from '@/components/ComePrepared';
 import { trailNavigation, trailPin } from '@/lib/trailNavigation';
 import WeatherWidget from '@/components/WeatherWidget';
@@ -94,6 +96,7 @@ export default async function TrailPage({ params }: Props) {
 
   const level = levelOf(trail.difficulty);
   const walks = walksOf(trail.name);
+  const crossings = mapRoutes().find(r => r.trail === trail.name)?.crossings ?? [];
   const advancedWalk = walks.find(walk => walk.level === 'advanced')?.name ?? null;
 
   const closures = currentClosures(trail.name);
@@ -219,6 +222,8 @@ export default async function TrailPage({ params }: Props) {
             )}
 
             <TrailWalks walks={walks} />
+
+            <RouteCrossings crossings={crossings} />
 
             {/* What to expect */}
             <section className="bg-white border border-gray-200 rounded-xl p-6">

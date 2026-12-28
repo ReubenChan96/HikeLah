@@ -46,6 +46,12 @@ export interface RouteDefinition {
    * maps; the map and trail page then credit OpenStreetMap.
    */
   network?: 'connectors' | 'osm';
+  /**
+   * How to get from one pathway to the next where the route leaves them, as
+   * shown on the trail page: the paths and streets to follow, by their names
+   * in the map data, and a line in our own words.
+   */
+  crossings?: { from: string; to: string; via: string[]; note: string }[];
 }
 
 export const SHAPE_LABELS: Record<RouteDefinition['shape'], string> = {
@@ -436,33 +442,49 @@ export const ROUTES: RouteDefinition[] = [
     trail: 'Coast to Coast Trail',
     name: 'Jurong Lake Gardens to Coney Island',
     shape: 'one-way',
-    network: 'connectors',
+    network: 'osm',
     // Checkpoints in order from the official trail guide (Dec 2024). Three
-    // stretches aren't in any open dataset: the path from Adam Park
-    // Connector up to Lornie, Upper Thomson Road, and the crossing to Coney
-    // Island. They show as suggested links.
+    // stretches between the pathways aren't in any open government dataset,
+    // so they're traced on OpenStreetMap's footpaths and streets
+    // (scripts/osm/parks.mjs OSM_LINKS), and `crossings` names the way.
     stops: [
       { name: 'Jurong Lake Gardens', at: [103.72632, 1.33685] },
       { name: 'Bukit Batok Nature Park', at: [103.7645, 1.35] },
       { name: 'Hindhede Drive', at: [103.777, 1.3455] },
       { name: 'Adam Road', at: [103.8139, 1.3247] },
       { at: [103.8176, 1.33144] },
-      { at: [103.81825, 1.33552], link: 'suggested' },
-      // The guide walks along Upper Thomson Road from the end of the Lornie
-      // connector; that stretch isn't mapped, and the forest trails that are
-      // would send people the wrong way.
+      { at: [103.81825, 1.33552] },
       { at: [103.8305, 1.3408] },
-      { at: [103.82803, 1.36155], link: 'suggested' },
       { name: 'Bishan-Ang Mo Kio Park', at: [103.83188, 1.36736] },
       { name: 'Ang Mo Kio Town Garden West', at: [103.8424, 1.37453] },
       { name: 'Luxus Hills Park', at: [103.87503, 1.37953] },
       { name: 'Sengkang Floating Wetland', at: [103.886, 1.399] },
       { name: 'Punggol Waterway Park', at: [103.906, 1.4095] },
-      // The crossing from the waterway to the Coney Island bridge isn't
-      // mapped; the mapped paths loop 3 km round the waterway instead.
-      { name: 'Coney Island Park (west entrance)', at: [103.915, 1.411], link: 'suggested' },
+      { name: 'Coney Island Park (west entrance)', at: [103.9152, 1.4163] },
     ],
     reference: { km: 36, source: 'NParks, Coast-to-Coast Trail guide (Dec 2024, read 27 Dec 2026)' },
+    // The ways the trace takes, in our own words, from the path and street
+    // names in OpenStreetMap (tests/routes.test.ts checks each name is there).
+    crossings: [
+      {
+        from: 'Adam Road',
+        to: 'the Lornie Trail',
+        via: ['Adam Park Connector', 'Kheam Hock Park Connector', 'Coast-to-Coast Trail', 'Lornie Park Connector'],
+        note: 'Up the Kheam Hock Park Connector, with steps, then the signed Coast-to-Coast path to Lornie.',
+      },
+      {
+        from: 'the Lornie Trail',
+        to: 'Bishan-Ang Mo Kio Park',
+        via: ['Lornie Park Connector', 'Upper Thomson Park Connector', 'Upper Thomson Road', 'Bright Hill Crescent'],
+        note: 'North along the park connector beside Upper Thomson Road, then the quieter side road and Bright Hill Crescent into the park.',
+      },
+      {
+        from: 'Punggol Waterway Park',
+        to: 'Coney Island',
+        via: ['Punggol Waterway Park', 'Campus Boulevard', 'Punggol Promenade Nature Walk', 'Coney Island Park Connector'],
+        note: 'Through Punggol Digital District on Campus Boulevard to the promenade, then over the bridge to the island.',
+      },
+    ],
   },  {
     id: 'round-island-phase-1',
     trail: 'Round Island Park Connector',

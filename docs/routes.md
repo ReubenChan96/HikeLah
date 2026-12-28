@@ -72,12 +72,15 @@ the tracks file, so a route doesn't depend on park names in the dataset.
 
 - Rail Corridor: only Bukit Timah Railway Station to Kranji is in the file;
   the southern half is missing, so that's the route.
-- Coast to Coast measures 36.8 km against the guide's 36 km. The stops are
+- Coast to Coast measures 39.1 km against the guide's 36 km. The stops are
   the guide's checkpoints in order. Three stretches aren't in any open
-  dataset, so they're suggested links: Adam Park Connector up to Lornie,
-  Upper Thomson Road from the Lornie connector (the mapped forest trails
-  west of MacRitchie go another way), and the crossing from Punggol
-  Waterway to Coney Island (the mapped paths loop 3 km round). The guide
+  government dataset, so they're traced on OpenStreetMap's footpaths and
+  streets (`network: 'osm'`, boxes in `scripts/osm/parks.mjs` OSM_LINKS):
+  Adam Park Connector up to Lornie, Lornie along Upper Thomson Road to
+  Bishan-Ang Mo Kio Park, and Punggol Waterway through Campus Boulevard to
+  the Coney Island bridge. Streets cost 1.5x a path and main-road pavements
+  2x, so the trace keeps to paths where it can. The route's `crossings` name
+  the way on the trail page. The guide
   also lists a tenth checkpoint, Rower's Bay Park, which isn't drawn. Part
   of the Ang Mo Kio Ave 6 connector is closed to the end of 2028 (see
   `lib/closures.ts`).
@@ -100,9 +103,6 @@ the tracks file, so a route doesn't depend on park names in the dataset.
   include every connector in the west, so the route follows the 20 km loop
   through the parks NParks names.
 - No line at all, so the map shows a pin and the page says so
-  (`components/NoLineNote.tsx`): Coast to Coast (no open data for Adam Road to
-  the Lornie connector, about 460 m, or MacRitchie to Bishan-Ang Mo Kio Park,
-  about 1 km), Round Island, and the trails that aren't in the NParks file
-  (Coney Island, Sungei Buloh, Kranji Marshes, Bidadari, Sentosa).
+  (`components/NoLineNote.tsx`): Kranji Marshes and Sentosa.
 - Chestnut shows its park's paths but has no route: couldn't confirm the
   hiking loop.
