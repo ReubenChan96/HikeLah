@@ -101,6 +101,8 @@ describe('when the trace is off', () => {
   it('leaves the length out of the summary', () => {
     expect(walkSummary(oneWay, false)).toBe('One way to Park.');
     expect(walkSummary(loop, false)).toBe('Loop from Jetty, back to where you start.');
+    expect(walkAhead(oneWay, false)).toBe('On to Park');
+    expect(walkAhead(loop, false)).toBe('A loop, back to here');
   });
 
   it('leaves the stop distances out but keeps Start', () => {

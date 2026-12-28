@@ -6,14 +6,14 @@ import type { LatLng } from '@/lib/geo';
 // Maps app if it's installed, otherwise maps.google.com.
 
 /**
- * Directions from wherever the phone is to a point, or to a place by name.
+ * Directions from wherever the phone is to a point.
  * Unless they're walking, Google offers the ways that suit the trip (MRT, bus,
  * car), which is what someone deciding how to get there wants.
  */
-export function directionsUrl(to: LatLng | string, walking = false): string {
+export function directionsUrl(to: LatLng, walking = false): string {
   const params = new URLSearchParams({
     api: '1',
-    destination: typeof to === 'string' ? to : `${to.lat},${to.lng}`,
+    destination: `${to.lat},${to.lng}`,
   });
   if (walking) params.set('travelmode', 'walking');
   return `https://www.google.com/maps/dir/?${params.toString()}`;

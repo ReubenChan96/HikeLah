@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import DirectionsLink from '@/components/DirectionsLink';
 import type { RouteSummary } from '@/lib/buildRoutes';
 import StationTag from '@/components/StationTag';
-import type { ExploreTrail } from '@/lib/explore';
+import { panelLengths, type ExploreTrail } from '@/lib/explore';
 import { fromStation, startUrl } from '@/lib/trailStarts';
 import { walkAhead } from '@/lib/trailWalk';
 
@@ -59,7 +59,7 @@ export default function TrailDirections({ trail, route, arrived, focusStart, onS
       {(arrived || start) && (
         <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-sm leading-[18px] text-[#DDE3C8]" aria-live="polite">
           {!arrived && start && <StationTag station={start.station} />}
-          <span>{arrived ? walkAhead(route) : start && fromStation(start)}</span>
+          <span>{arrived ? walkAhead(route, panelLengths(trail, route).walkKm) : start && fromStation(start)}</span>
         </p>
       )}
     </div>

@@ -39,12 +39,15 @@ export function walkSummary(route: RouteSummary, showKm = true): string {
   return say(startIndex(route) > 0 ? `${km}one way from ${first} to ${last}.` : `${km}one way to ${last}.`);
 }
 
-/** How far is left once you're at the start: "5.6 km to Kent Ridge Park". */
-export function walkAhead(route: RouteSummary | null): string {
+/** How far is left once you're at the start: "5.6 km to Kent Ridge Park". Without showKm, only where to. */
+export function walkAhead(route: RouteSummary | null, showKm = true): string {
   if (!route) return 'Follow the trail signs on the ground';
   const last = route.stops[route.stops.length - 1];
-  if (route.shape === 'one-way' && last) return `${formatKm(last.km - route.stops[startIndex(route)].km)} to ${last.name}`;
-  return `${formatKm(route.km)} ${route.shape === 'loop' ? 'loop' : 'there and back'}`;
+  if (route.shape === 'one-way' && last) {
+    return showKm ? `${formatKm(last.km - route.stops[startIndex(route)].km)} to ${last.name}` : `On to ${last.name}`;
+  }
+  if (route.shape === 'loop') return showKm ? `${formatKm(route.km)} loop` : 'A loop, back to here';
+  return showKm ? `${formatKm(route.km)} there and back` : 'There and back';
 }
 
 /** The walk's stops in order. A loop ends with its first stop again. */

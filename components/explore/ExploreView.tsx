@@ -450,7 +450,11 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
               position={position}
               onEnd={() => {
                 // Back in the list, trails sort from where the walk left them.
-                if (fix && !faded) setUserLocation({ lat: fix.lat, lng: fix.lng });
+                if (fix && !faded) {
+                  const at = { lat: fix.lat, lng: fix.lng };
+                  setUserLocation(at);
+                  setHere(at); // or the bar still says they're where they opened the trail
+                }
                 end();
                 setEnded(true);
               }}
