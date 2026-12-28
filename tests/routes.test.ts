@@ -21,6 +21,11 @@ const connectorGraph = buildGraph(routeNetwork(tracks, loops, cycling));
 const osmGraph = buildGraph(routeNetwork(tracks, loops, cycling, readData('osm-park-paths.geojson')));
 
 describe('routes', () => {
+  it("names only ways the map data has, where a route says how to cross between pathways", () => {
+    const names = new Set(readData('osm-park-paths.geojson').features.map((f: { properties: { name: string | null } }) => f.properties.name));
+    for (const route of ROUTES) for (const c of route.crossings ?? []) for (const name of c.via) expect(names).toContain(name);
+  });
+
   it('have unique ids and belong to a trail we know', () => {
     expect(new Set(ROUTES.map(r => r.id)).size).toBe(ROUTES.length);
     for (const route of ROUTES) expect(Object.keys(TRAIL_STARTS)).toContain(route.trail);

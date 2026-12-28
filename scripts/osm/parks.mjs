@@ -22,8 +22,26 @@ export const OSM_PARKS = [
   { trail: 'Sentosa Nature Trails', bbox: [1.2505, 103.8115, 1.2585, 103.8235] },
 ];
 
+// Gaps between pathways on a long route, where no open government dataset
+// maps the way across: footpaths, crossings and the quieter streets in a box
+// around each one, so the route can be traced on them instead of drawn as a
+// straight line. link: the route's id in lib/routes.ts.
+export const OSM_LINKS = [
+  // Adam Park Connector up to the Lornie Trail.
+  { trail: 'Coast to Coast Trail', link: 'coast-to-coast', bbox: [1.329, 103.815, 1.338, 103.821] },
+  // The Lornie Trail's east end up Thomson Road to the Upper Thomson connector.
+  { trail: 'Coast to Coast Trail', link: 'coast-to-coast', bbox: [1.3395, 103.8255, 1.369, 103.84] },
+  // Punggol Waterway to the Coney Island bridge.
+  { trail: 'Coast to Coast Trail', link: 'coast-to-coast', bbox: [1.407, 103.904, 1.417, 103.9165] },
+];
+
+
 // Ways people walk on. Roads and service lanes are left out.
 const WALKABLE = 'footway|path|pedestrian|track|steps|cycleway|bridleway';
+// For the gaps, streets a walker can use too: footpaths beside roads are often
+// mapped as part of the road, as on Thomson Road, which the Coast to Coast
+// guide walks along. Expressways and their ramps are left out.
+const LINK_WALKABLE = `${WALKABLE}|living_street|residential|service|unclassified|tertiary|secondary|primary`;
 const ENDPOINT = 'https://overpass-api.de/api/interpreter';
 export const OUTPUT = 'public/data/osm-park-paths.geojson';
 
@@ -33,16 +51,16 @@ export const SINGAPORE = [1.13, 103.55, 1.48, 104.1];
 const inSingapore = ([lon, lat]) =>
   lat >= SINGAPORE[0] && lat <= SINGAPORE[2] && lon >= SINGAPORE[1] && lon <= SINGAPORE[3];
 
-/** @param {{ area?: string, bbox?: number[] }} park */
-export function query({ area, bbox }) {
-  const ways = `["highway"~"^(${WALKABLE})$"]["access"!~"^(private|no)$"]`;
+/** @param {{ area?: string, bbox?: number[], link?: string }} park */
+export function query({ area, bbox, link }) {
+  const ways = `["highway"~"^(${link ? LINK_WALKABLE : WALKABLE})$"]["access"!~"^(private|no)$"]["foot"!~"^(no)$"]`;
   if (bbox) return `[out:json][timeout:60];\nway(${bbox.join(',')})${ways};\nout geom tags;`;
   const name = area.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
   return `[out:json][timeout:60];\narea["name"="${name}"]->.park;\nway(area.park)(${SINGAPORE.join(',')})${ways};\nout geom tags;`;
 }
 
 /** One park's ways as GeoJSON LineStrings, with the tags a walker cares about. */
-export function toFeatures(trail, elements) {
+export function toFeatures(trail, elements, link = null) {
   return elements
     .filter(e => e.type === 'way' && Array.isArray(e.geometry) && e.geometry.length > 1)
     .filter(e => e.geometry.every(p => inSingapore([p.lon, p.lat])))
@@ -50,6 +68,7 @@ export function toFeatures(trail, elements) {
       type: 'Feature',
       properties: {
         trail,
+        ...(link ? { link } : {}),
         osmId: e.id,
         highway: e.tags?.highway ?? null,
         name: e.tags?.name ?? null,
@@ -84,7 +103,7 @@ export async function fetchPark(park) {
   // Overpass answers 200 with a remark when it runs out of time or memory,
   // and the paths are then only part of the park.
   if (json.remark) throw new Error(`Overpass: ${json.remark} for ${label}`);
-  const features = toFeatures(trail, json.elements ?? []);
+  const features = toFeatures(trail, json.elements ?? [], park.link ?? null);
   if (features.length === 0) throw new Error(`No paths found for ${label}: check its name or box in OpenStreetMap`);
   return features;
 }
@@ -92,10 +111,10 @@ export async function fetchPark(park) {
 async function main() {
   const features = [];
   const summary = [];
-  for (const park of OSM_PARKS) {
+  for (const park of [...OSM_PARKS, ...OSM_LINKS]) {
     const found = await fetchPark(park);
     features.push(...found);
-    summary.push(`- ${park.trail}: ${found.length} paths`);
+    summary.push(`- ${park.link ? `${park.trail} gap` : park.trail}: ${found.length} paths`);
     await new Promise(r => setTimeout(r, 2000)); // be kind to the public Overpass server
   }
   const collection = buildCollection(features, new Date());

@@ -44,5 +44,5 @@ jobs:
           delete-branch: true
           commit-message: 'data: refresh OpenStreetMap park paths'
           title: 'Refresh OpenStreetMap park paths'
-          body: 'Walking paths for Sungei Buloh, Kranji Marshes, Coney Island, Bidadari and Sentosa from OpenStreetMap, © OpenStreetMap contributors, under the Open Database Licence (ODbL). The run summary has the counts and the download date is in the file. Pull requests opened by this job do not start CI, so check the lines and run the checks before merging.'
+          body: 'Walking paths for Sungei Buloh, Kranji Marshes, Coney Island, Bidadari and Sentosa, and footpaths and streets across the gaps on Coast to Coast, from OpenStreetMap, © OpenStreetMap contributors, under the Open Database Licence (ODbL). The run summary has the counts and the download date is in the file. Pull requests opened by this job do not start CI, so check the lines and run the checks before merging.'
           add-paths: public/data/osm-park-paths.geojson

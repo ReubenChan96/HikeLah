@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { OSM_PARKS, buildCollection, fetchPark, query, toFeatures } from '../scripts/osm/parks.mjs';
+import { OSM_LINKS, OSM_PARKS, buildCollection, fetchPark, query, toFeatures } from '../scripts/osm/parks.mjs';
+import { ROUTES } from '@/lib/routes';
 import { TRAIL_STARTS } from '@/lib/trailNavigation';
 
 describe('OpenStreetMap park paths', () => {
@@ -16,6 +17,13 @@ describe('OpenStreetMap park paths', () => {
     expect(features).toHaveLength(1);
     expect(features[0].properties).toMatchObject({ trail: 'Kranji Marshes', osmId: 1, highway: 'footway', bridge: true });
     expect(features[0].geometry.coordinates[0]).toEqual([103.73, 1.43]);
+  });
+
+  it('asks for streets as well as paths only across a route gap', () => {
+    expect(query({ bbox: [1, 2, 3, 4], link: 'x' })).toContain('residential');
+    expect(query({ bbox: [1, 2, 3, 4] })).not.toContain('residential');
+    expect(query({ bbox: [1, 2, 3, 4], link: 'x' })).not.toMatch(/trunk|motorway/);
+    for (const gap of OSM_LINKS) expect(ROUTES.map(r => r.id)).toContain(gap.link);
   });
 
   it('asks for a park by name, or by box where no name fits', () => {
