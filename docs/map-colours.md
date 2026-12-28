@@ -47,7 +47,7 @@ them, so a new colour that breaks one fails CI.
 | Steps | olive line with ticks across it |
 | Bikes only | grey dashes `#5F6368` |
 | Nearby attraction | white signpost, dark ring and number |
-| You | blue dot, white edge |
+| You | blue dot, white edge. On a walk, a pale blue circle shows how sure the phone is, and the dot fades when it may be wrong |
 
 ## Why it changed (December 2026)
 

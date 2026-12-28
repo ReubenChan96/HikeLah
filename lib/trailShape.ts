@@ -72,3 +72,17 @@ export function trailShape(
 export function shapeBounds(shape: TrailShape): Bounds | null {
   return boundsOf(shape.lines.flat());
 }
+
+/**
+ * Every line we have for a trail, for telling whether someone is on it. Wider
+ * than what the map draws: it adds the park's own paths, because a trail can
+ * have several walks and the map shows one (mapRoutes in lib/routes.ts).
+ */
+export function knownLines(trail: string, tracks: TrailTrackCollection | null, routes: RouteCollection | null): Position[][] {
+  return [
+    ...(tracks?.features ?? []).filter(f => f.properties.trails.includes(trail)).flatMap(f => f.geometry.coordinates),
+    ...(routes?.features ?? []).flatMap(({ properties, geometry }) =>
+      properties.trail === trail && geometry.type === 'LineString' ? [geometry.coordinates] : [],
+    ),
+  ];
+}

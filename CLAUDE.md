@@ -73,7 +73,9 @@ components/                 → React components ('use client' where interactivi
   explore/ExploreMap.tsx    → Google Map: trail pins, trail lines, selected-trail highlight, park paths (off until asked for)
   explore/BottomSheet.tsx   → Draggable sheet with peek/half/full stops on phones
   explore/TrailPreview.tsx  → Selected trail's panel: photo, figures, closures, the walk stop by stop, facilities
-  explore/TrailDirections.tsx → The panel's bottom bar: directions to the start, or "Start walking" once you're there
+  explore/TrailDirections.tsx → The panel's bottom bar: directions to the start, and Start
+  explore/WalkBar.tsx       → The same bar during a walk: how sure the pin is, and End
+  StartWalkLink.tsx         → Start, from the trail page: opens the walk on Explore
   LineIcon.tsx              → Hikelah's line icons
   explore/TrailListItem.tsx / TrailPhoto.tsx → A row in the list; a photo or a leaf tile
   NavigateButtons.tsx       → Directions / route / send links into Google Maps (explore + trail page)
@@ -108,6 +110,8 @@ lib/
   trailLines.ts / mapStyle.ts → Every map colour and pattern; the base map (docs/map-colours.md)
   trailWalk.ts              → A linked route in words: summary, stops with distances, closures by stop
   trailShape.ts / trailOverlay.ts → What to draw for a chosen trail, and how, on both maps
+  walk.ts / useWalk.ts      → A walk under way: what the bar says about the position; starting, resuming, counting
+  useLivePosition.ts / useKeepScreenOn.ts → Follows the phone while a walk is on screen; the screen switch
   geo.ts / sheet.ts         → Line simplification and bounds; bottom sheet stops
   weather.ts / weatherQuery.ts → Weather icon, distance, time formatting; checks /api/weather's query
   nea.ts                    → Parsers for NEA's data.gov.sg real-time APIs (station readings, 2-hour, 24-hour)
@@ -133,7 +137,7 @@ scripts/
   closures.mjs              → weekly closure check: read the pages, compare, keep one GitHub issue
   closures/                 → pure comparison (check.mjs), page reader, issue sync (tested)
 tests/                      → Vitest unit tests for lib/ (fixtures in tests/fixtures.ts)
-  browser/                  → Playwright: six journeys at phone size (docs/browser-tests.md)
+  browser/                  → Playwright: seven journeys at phone size (docs/browser-tests.md)
 docs/
   browser-tests.md          → What the browser tests cover, and that they can't see the Google map
   database.md               → Migrations, planned schema changes, RLS note

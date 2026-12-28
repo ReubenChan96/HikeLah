@@ -15,6 +15,9 @@ export const LIST_STOPS: SheetStops = { peek: 152, half: 0.55 };
 /** One trail open: its name and directions stay in reach, or its details with the trail drawn above them. */
 export const TRAIL_STOPS: SheetStops = { peek: 260, half: 0.65 };
 
+/** Walking: only the bar shows, so the map has the screen. The details are a drag away. */
+export const WALK_STOPS: SheetStops = { peek: 100, half: 0.65 };
+
 /** Map left showing above a full sheet, so it never disappears completely. */
 export const MAP_STRIP_PX = 56;
 

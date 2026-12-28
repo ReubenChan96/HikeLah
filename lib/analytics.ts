@@ -11,6 +11,10 @@ export interface AnalyticsEvents {
   trail_opened: { trail: string };
   /** Someone hands the trip to Google Maps: to the start, along the route, or from an MRT exit. */
   directions_opened: { trail: string; to: 'start' | 'route' | 'mrt' };
+  /** Someone taps Start, wherever they are. Never add whether they were at the trail. */
+  trail_started: { trail: string };
+  /** A started walk is open on screen ten minutes later. A time, never a place. */
+  walk_still_open: { trail: string };
   /** Someone sends a trail to another person. */
   trail_shared: { trail: string; how: 'share_sheet' | 'copied' };
   /** Someone picks an Explore filter: everything that's on now, and how many trails match. */

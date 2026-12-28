@@ -29,7 +29,8 @@ interface TrailPreviewProps {
   route: RouteSummary | null;
   /** We have no line for this trail, so the map shows only its pin. */
   missingLine: boolean;
-  onBack: () => void;
+  /** Null during a walk, where only End leaves. */
+  onBack: (() => void) | null;
 }
 
 /** One trail in the Explore panel: photo, figures, closures, the walk stop by stop and what's along it. */
@@ -54,14 +55,16 @@ export default function TrailPreview({ trail, away, route, missingLine, onBack }
           </>
         )}
         <div className="absolute inset-x-3.5 top-3.5 flex justify-between">
-          <button type="button" onClick={onBack} className={`${onPhoto} gap-2 pl-3 pr-[18px] text-base font-semibold`}>
-            <LineIcon name="back" size={20} strokeWidth={2} />
-            All trails
-          </button>
+          {onBack && (
+            <button type="button" onClick={onBack} className={`${onPhoto} gap-2 pl-3 pr-[18px] text-base font-semibold`}>
+              <LineIcon name="back" size={20} strokeWidth={2} />
+              All trails
+            </button>
+          )}
           <button
             type="button"
             onClick={() => share(trail.name, new URL(trail.href, window.location.origin).toString())}
-            className={`${onPhoto} ${copied ? 'gap-2 px-4 text-sm font-semibold' : 'w-11 justify-center'}`}
+            className={`${onPhoto} ml-auto ${copied ? 'gap-2 px-4 text-sm font-semibold' : 'w-11 justify-center'}`}
           >
             <LineIcon name={copied ? 'tick' : 'share'} size={21} />
             <span className={copied ? '' : 'sr-only'} aria-live="polite">

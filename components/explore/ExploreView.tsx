@@ -1,21 +1,28 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { Bounds, LatLng } from '@/lib/geo';
+import type { Bounds, LatLng, Position } from '@/lib/geo';
 import { FILTER_GROUPS, filterTrails } from '@/lib/filters';
 import { OSM_CREDIT, openDataCredit } from '@/lib/openDataSources';
 import { formatDistanceAway, sortByDistance, type ExploreTrail } from '@/lib/explore';
 import { trailPin } from '@/lib/trailNavigation';
 import { haversineKm } from '@/lib/weather';
-import { LIST_STOPS, MAP_STRIP_PX, shownHeight, TRAIL_STOPS, type SheetSnap } from '@/lib/sheet';
+import { LIST_STOPS, MAP_STRIP_PX, shownHeight, TRAIL_STOPS, WALK_STOPS, type SheetSnap } from '@/lib/sheet';
+import { distanceToTrailKm } from '@/lib/nearbyAttractions';
 import { isAtStart } from '@/lib/trailWalk';
+import { FAR_KM, pinFades, positionState } from '@/lib/walk';
 import { track } from '@/lib/analytics';
+import { useKeepScreenOn } from '@/lib/useKeepScreenOn';
+import { useLivePosition } from '@/lib/useLivePosition';
+import { useWalk } from '@/lib/useWalk';
+import LineIcon from '@/components/LineIcon';
 import MapKey from '@/components/MapKey';
 import BottomSheet from './BottomSheet';
-import ExploreMap, { type MapInsets } from './ExploreMap';
+import ExploreMap, { type MapInsets, type WalkCamera, type You } from './ExploreMap';
 import TrailDirections from './TrailDirections';
 import TrailListItem from './TrailListItem';
 import TrailPreview from './TrailPreview';
+import WalkBar from './WalkBar';
 import type { RouteSummary } from '@/lib/buildRoutes';
 
 interface ExploreViewProps {
@@ -39,6 +46,9 @@ function writeUrl(trailId: number | null, filters: string[]) {
   window.history.replaceState(null, '', `${window.location.pathname}${query ? `?${query}` : ''}`);
 }
 
+/** A vaguer position than this isn't worth zooming in on. */
+const FOLLOW_WITHIN_M = 100;
+
 const chip =
   'flex-none rounded-full px-3 py-1.5 text-sm font-medium ring-1 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-dark';
 
@@ -61,6 +71,14 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
   const sheetAreaRef = useRef<HTMLDivElement>(null);
 
   const selected = trails.find(t => t.id === selectedId) ?? null;
+  const { walking, start, end } = useWalk(selected?.name ?? null, trails.find(t => t.id === initialTrailId)?.name ?? null);
+  const [camera, setCamera] = useState<WalkCamera>('trail');
+  // The chosen trail's lines, and null until they're in. Without a map they never come.
+  const [lines, setLines] = useState<Position[][] | null>(apiKey ? null : []);
+  // Someone tapped End, so the keyboard goes back to Start.
+  const [ended, setEnded] = useState(false);
+  const { fix, off, now } = useLivePosition(walking);
+  const screen = useKeepScreenOn(walking);
   const visible = useMemo(() => filterTrails(trails, filters), [trails, filters]);
   const visibleIds = useMemo(() => new Set(visible.map(t => t.id)), [visible]);
 
@@ -107,7 +125,7 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
       query.removeEventListener('change', update);
     };
   }, []);
-  const stops = selected ? TRAIL_STOPS : LIST_STOPS;
+  const stops = walking ? WALK_STOPS : selected ? TRAIL_STOPS : LIST_STOPS;
   // An open trail leaves a strip of map on phones, so the map's buttons step aside.
   const mapButtons = desktop || !selected || snap === 'peek';
   const insets = useMemo<MapInsets>(() => {
@@ -124,16 +142,28 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
   const clearSelection = useCallback(() => {
     setSelectedId(null);
     setSnap('half');
+    setEnded(false);
   }, []);
 
+  // A walk gets the map to itself, and it comes back that way after a reload.
   useEffect(() => {
-    if (selectedId === null) return;
+    if (!walking) return;
+    setSnap('peek');
+    return () => {
+      setSnap('half');
+      setCamera('trail');
+    };
+  }, [walking]);
+
+  useEffect(() => {
+    // Only End ends a walk.
+    if (selectedId === null || walking) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') clearSelection();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [selectedId, clearSelection]);
+  }, [selectedId, walking, clearSelection]);
 
   // If they've already allowed location, notice when they're at the start. This never asks.
   useEffect(() => {
@@ -165,6 +195,27 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
   const startPoint = routeStart ? { lat: routeStart[1], lng: routeStart[0] } : selected ? pins[selected.id] : null;
   const arrived = isAtStart(here ?? userLocation, startPoint);
 
+  // How far the walker is from the trail: from its lines, or its pin when it has none.
+  const awayKm = fix && selected && lines ? distanceToTrailKm(fix, { lines, pin: pins[selected.id] }) : null;
+  const position = positionState(
+    fix,
+    off,
+    awayKm !== null && Number.isFinite(awayKm) ? awayKm : null,
+    lines?.length ? FAR_KM.line : FAR_KM.pin,
+    now,
+  );
+  const faded = pinFades(position);
+  const you = useMemo<You | null>(() => {
+    if (walking) return fix && { lat: fix.lat, lng: fix.lng, accuracy: fix.accuracy, faded };
+    return userLocation && { ...userLocation, accuracy: null, faded: false };
+  }, [walking, fix, faded, userLocation]);
+
+  // The whole trail shows first, then the walker once they're on it.
+  const onTrail = awayKm !== null && (position.kind === 'sure' || (position.kind === 'rough' && position.metres <= FOLLOW_WITHIN_M));
+  useEffect(() => {
+    if (onTrail) setCamera(c => (c === 'trail' ? 'you' : c));
+  }, [onTrail]);
+
   function toggleFilter(value: string) {
     const next = filters.includes(value) ? filters.filter(f => f !== value) : [...filters, value];
     setFilters(next);
@@ -188,7 +239,8 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
   }
 
   // An open trail brings its own header: the photo, with the way back on it.
-  const header = selected ? null : (
+  // A walk's sheet is only a handle and the bar.
+  const header = walking ? <></> : selected ? null : (
     <div className="flex items-center justify-between gap-2 px-4 pb-2">
       <p className="text-lg font-bold text-ink">
         <span aria-live="polite">
@@ -269,12 +321,15 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
           selected={selected}
           trailLines={framing}
           insets={insets}
-          userLocation={userLocation}
+          you={you}
+          camera={walking ? camera : null}
+          onDrag={() => walking && setCamera('free')}
           showStations={mapButtons}
           showPaths={showPaths}
           onSelect={select}
           onTrailLines={setTrailLines}
           onRoutes={(byTrail, bounds) => setRoutes({ byTrail, bounds })}
+          onLines={setLines}
         />
         <details className={`group absolute left-3 top-3 max-w-[calc(100%-10.5rem)] ${mapButtons ? '' : 'hidden'}`}>
           <summary className="inline-flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-brand-dark shadow-md ring-1 ring-black/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-dark [&::-webkit-details-marker]:hidden">
@@ -291,7 +346,7 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
           />
         </details>
         {/* An open trail already shows the paths around it. */}
-        <div className={`absolute right-3 top-3 ${mapButtons && (!selected || missingLine) ? '' : 'hidden'}`}>
+        <div className={`absolute right-3 top-3 ${mapButtons && !walking && (!selected || missingLine) ? '' : 'hidden'}`}>
           <button
             type="button"
             onClick={() => setShowPaths(v => !v)}
@@ -304,6 +359,34 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
             Park paths
           </button>
         </div>
+        {walking && mapButtons && screen.canKeep && (
+          <button
+            type="button"
+            onClick={screen.toggle}
+            aria-pressed={screen.on}
+            className={`absolute right-3 top-3 inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-sm font-semibold shadow-md ring-1 ring-black/5 ${
+              screen.on ? 'bg-brand-dark text-white' : 'bg-white text-brand-dark'
+            }`}
+          >
+            <i className="fas fa-sun" aria-hidden="true" />
+            Keep screen on
+          </button>
+        )}
+        {walking && mapButtons && fix && (
+          <button
+            type="button"
+            onClick={() => setCamera('you')}
+            aria-pressed={camera === 'you'}
+            aria-label="Keep the map on me"
+            // ph-no-capture: whether the map is on them says if they're at the trail.
+            className={`ph-no-capture absolute bottom-[calc(var(--walk-peek)+12px)] right-3 inline-flex h-12 w-12 items-center justify-center rounded-full shadow-md ring-1 ring-black/5 lg:bottom-6 lg:right-16 ${
+              camera === 'you' ? 'bg-brand-dark text-white' : 'bg-white text-brand-dark'
+            }`}
+            style={{ ['--walk-peek' as string]: `${WALK_STOPS.peek}px` }}
+          >
+            <LineIcon name="aim" size={24} />
+          </button>
+        )}
       </div>
 
       <BottomSheet
@@ -312,12 +395,26 @@ export default function ExploreView({ trails, apiKey, initialTrailId, initialFil
         stops={stops}
         header={header}
         toolbar={toolbar}
-        footer={selected && <TrailDirections trail={selected} route={selectedRoute} arrived={arrived} />}
+        footer={
+          selected &&
+          (walking ? (
+            <WalkBar
+              trail={selected}
+              position={position}
+              onEnd={() => {
+                end();
+                setEnded(true);
+              }}
+            />
+          ) : (
+            <TrailDirections trail={selected} route={selectedRoute} arrived={arrived} focusStart={ended} onStart={start} />
+          ))
+        }
         contentKey={selected ? `trail-${selected.id}` : 'list'}
         label={selected ? selected.name : 'Trails'}
       >
         {selected ? (
-          <TrailPreview trail={selected} away={away(selected.id)} route={selectedRoute} missingLine={missingLine} onBack={clearSelection} />
+          <TrailPreview trail={selected} away={away(selected.id)} route={selectedRoute} missingLine={missingLine} onBack={walking ? null : clearSelection} />
         ) : (
           <>
             {ordered.length > 0 ? (

@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { homeBanner, RELEASES } from '@/lib/releaseNotes';
 import { openTrailList, openTrailPage, picture, SAMPLE_WEATHER, sidewaysScroll } from './phone';
 
-// Six journeys a parent makes on a phone. The Google map needs a key that
+// Seven journeys a parent makes on a phone. The Google map needs a key that
 // these tests don't have, so nothing here checks lines, pins or the map's
 // look: see "What they can't see" in docs/browser-tests.md.
 
@@ -107,4 +107,44 @@ test('from a trail page you can reach its place on the map and directions to the
   await expect(await newTab).toHaveURL(
     url => url.pathname === '/maps/dir/' && url.searchParams.get('destination') === 'HarbourFront MRT Station, Singapore',
   );
+});
+
+test('a walk stays on our map: it finds you, survives a reload and ends when you say', async ({ page, context }) => {
+  const events: string[] = [];
+  page.on('console', message => {
+    if (message.text().includes('[analytics, not sent]')) events.push(message.text());
+  });
+  // Beside the trail's pin (tests/browser/seed.sql).
+  await context.grantPermissions(['geolocation']);
+  await context.setGeolocation({ latitude: 1.3501, longitude: 103.7641, accuracy: 8 });
+  await openTrailPage(page, EASY_WALK);
+
+  await page.getByRole('link', { name: /^start/i }).tap();
+  await expect(page).toHaveURL(/\/explore\?trail=\d+$/);
+  await expect(page.getByText('Within about 10 m')).toBeInViewport();
+  await expect(page.getByRole('link', { name: /directions/i })).toBeHidden();
+  await picture(page, '7-walk-NO-GOOGLE-MAP');
+
+  await context.setGeolocation({ latitude: 1.3503, longitude: 103.7643, accuracy: 44 });
+  await expect(page.getByText('Rough guess, within about 45 m')).toBeInViewport();
+
+  await page.reload();
+  await expect(page.getByText('Rough guess, within about 45 m')).toBeInViewport();
+
+  // At home, it says how far the trail is and offers the way there.
+  await context.setGeolocation({ latitude: 1.4304, longitude: 103.8354, accuracy: 12 });
+  await expect(page.getByText(/^You're \d+ km from the trail on our map$/)).toBeInViewport();
+  await expect(page.getByRole('link', { name: /^directions/i })).toBeInViewport();
+  expect(await sidewaysScroll(page)).toBe(0);
+  await picture(page, '8-walk-from-home-NO-GOOGLE-MAP');
+
+  await page.getByRole('button', { name: /^end/i }).tap();
+  await expect(page.getByRole('button', { name: /^start/i })).toBeInViewport();
+  await page.reload();
+  await expect(page.getByRole('button', { name: /^start/i })).toBeInViewport();
+
+  // One tap, counted once, with the trail's name and no place.
+  const started = events.filter(text => text.includes('trail_started'));
+  expect(started).toHaveLength(1);
+  expect(started[0]).not.toMatch(/1\.35|103\.76/);
 });

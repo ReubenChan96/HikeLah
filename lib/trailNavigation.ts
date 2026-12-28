@@ -159,8 +159,7 @@ export interface TrailNavigation {
   directionsUrl: string;
   /** Where the directions lead, in words. Null when it's a point on the map. */
   startName: string | null;
-  /** `fromStart`: the route begins where the directions end, so it's what to open on arrival. */
-  route: { label: string; url: string; fromStart: boolean } | null;
+  route: { label: string; url: string } | null;
 }
 
 export function trailNavigation(name: string, fallback: LatLng | null): TrailNavigation | null {
@@ -170,7 +169,7 @@ export function trailNavigation(name: string, fallback: LatLng | null): TrailNav
   return {
     directionsUrl: directionsUrl(start),
     startName: typeof start === 'string' ? start.replace(/, Singapore$/, '') : null,
-    route: route ? { label: route.label, url: routeUrl(route), fromStart: route.origin === start } : null,
+    route: route ? { label: route.label, url: routeUrl(route) } : null,
   };
 }
 
