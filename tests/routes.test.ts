@@ -3,7 +3,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { buildGraph, routeNetwork } from '@/lib/routeGraph';
 import { buildRoute, networkFor } from '@/lib/buildRoutes';
-import { ROUTES, mapRoutes } from '@/lib/routes';
+import { ROUTES, crossingHeading, mapRoutes } from '@/lib/routes';
 import { routeLengths } from '@/lib/trailLength';
 import { TRAIL_STARTS } from '@/lib/trailNavigation';
 import type { TrackCollection } from '@/lib/trailTracks';
@@ -21,6 +21,10 @@ const connectorGraph = buildGraph(routeNetwork(tracks, loops, cycling));
 const osmGraph = buildGraph(routeNetwork(tracks, loops, cycling, readData('osm-park-paths.geojson')));
 
 describe('routes', () => {
+  it('starts every crossing heading with a capital letter', () => {
+    for (const route of ROUTES) for (const c of route.crossings ?? []) expect(crossingHeading(c)).toMatch(/^[A-Z]/);
+  });
+
   it("names only ways the map data has, where a route says how to cross between pathways", () => {
     const names = new Set(readData('osm-park-paths.geojson').features.map((f: { properties: { name: string | null } }) => f.properties.name));
     for (const route of ROUTES) for (const c of route.crossings ?? []) for (const name of c.via) expect(names).toContain(name);

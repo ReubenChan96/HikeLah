@@ -72,14 +72,21 @@ the tracks file, so a route doesn't depend on park names in the dataset.
 
 - Rail Corridor: only Bukit Timah Railway Station to Kranji is in the file;
   the southern half is missing, so that's the route.
-- Coast to Coast measures 39.1 km against the guide's 36 km. The stops are
+- Coast to Coast measures 38.9 km against the guide's 36 km. The stops are
   the guide's checkpoints in order. Three stretches aren't in any open
   government dataset, so they're traced on OpenStreetMap's footpaths and
   streets (`network: 'osm'`, boxes in `scripts/osm/parks.mjs` OSM_LINKS):
   Adam Park Connector up to Lornie, Lornie along Upper Thomson Road to
   Bishan-Ang Mo Kio Park, and Punggol Waterway through Campus Boulevard to
   the Coney Island bridge. Streets cost 1.5x a path and main-road pavements
-  2x, so the trace keeps to paths where it can. The route's `crossings` name
+  2x, so the trace keeps to paths where it can. On OpenStreetMap lines, a
+  metre under cover (a covered walkway or underpass) counts 0.8x, so the
+  trace takes shelter that adds up to a quarter more walking on that stretch,
+  and steps count 3x, so it goes round them where the step-free way is no
+  more than three times as long. Each crossing also says how much is under
+  cover, where the steps are and how to cross main roads (`shelter`, `steps`,
+  `roads`), measured on the trace in Dec 2026. That text is written by hand,
+  so check it against the trace after each OpenStreetMap refresh. The route's `crossings` name
   the way on the trail page. The guide
   also lists a tenth checkpoint, Rower's Bay Park, which isn't drawn. Part
   of the Ang Mo Kio Ave 6 connector is closed to the end of 2028 (see
