@@ -22,9 +22,12 @@ export default function NatureNotes({ note }: Props) {
         <i className="fas fa-binoculars mr-2" aria-hidden="true" />What you might spot
       </h2>
       <p className="text-sm text-gray-500 mb-4">Wild animals come and go, so it&apos;s a treat, not a promise.</p>
-      <ul className="grid gap-3 sm:grid-cols-2">
+      {/* On a phone the cards sit in one row to swipe, so the photos don't push the
+          map and weather a whole screen down. Each card has links, so Tab moves along the row. */}
+      <ul className="-mx-6 flex snap-x snap-proximity scroll-px-6 gap-3 overflow-x-auto px-6 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:p-0">
         {note.spots.map(s => (
-          <SpotCard key={s.name} spot={s} />
+          // The next card peeks in, to show there's more. A card on its own fills the row.
+          <SpotCard key={s.name} spot={s} className={note.spots.length > 1 ? 'w-[85%] sm:w-auto' : 'w-full sm:w-auto'} />
         ))}
       </ul>
       <ul className="mt-4 space-y-1 text-sm text-[#2D3748]">
@@ -49,10 +52,10 @@ export default function NatureNotes({ note }: Props) {
   );
 }
 
-function SpotCard({ spot }: { spot: Spot }) {
+function SpotCard({ spot, className }: { spot: Spot; className: string }) {
   const photo = SPOT_PHOTOS[spot.name];
   return (
-    <li className="overflow-hidden rounded-xl bg-gray-50">
+    <li className={`flex-none snap-start overflow-hidden rounded-xl bg-gray-50 ${className}`}>
       {photo && (
         // next/image waits to load each photo until it's near the screen.
         <div className="relative aspect-[3/2] bg-brand-pale">
@@ -60,7 +63,7 @@ function SpotCard({ spot }: { spot: Spot }) {
             src={photo.src}
             alt={photo.alt}
             fill
-            sizes="(min-width: 1024px) 25vw, (min-width: 640px) 45vw, 85vw"
+            sizes="(min-width: 1024px) 25vw, (min-width: 640px) 45vw, 80vw"
             className={photo.whole ? 'object-contain' : 'object-cover'}
             style={{ objectPosition: photo.position }}
           />

@@ -72,12 +72,24 @@ test('a trail page shows what the animals and plants look like', async ({ page }
   await openTrailPage(page, EASY_WALK);
   const section = page.getByRole('region', { name: 'What you might spot' });
   await expect(section.getByRole('img')).toHaveCount(3);
-  // The photos load as they come near the screen, so pass each one before the picture.
+
+  // The cards sit side by side to swipe, and the second one peeks in to show there's more.
+  const cards = section.getByRole('listitem').filter({ has: page.getByRole('img') });
+  await cards.first().scrollIntoViewIfNeeded();
+  await expect(cards.nth(1)).toBeInViewport();
+  await expect(cards.nth(2)).not.toBeInViewport();
+  const top = async (n: number) => (await cards.nth(n).boundingBox())?.y ?? NaN;
+  await expect.poll(async () => (await top(1)) - (await top(0))).toBe(0);
+
+  // The photos load as they come near the screen, so pass each one before its picture.
   for (const photo of await section.getByRole('img').all()) await photo.scrollIntoViewIfNeeded();
   await expect(section.getByRole('link', { name: 'Photo', exact: true })).toHaveCount(3);
   await expect(section.getByText('In the photo: rambutan')).toBeVisible();
   expect(await sidewaysScroll(page)).toBe(0);
-  await picture(page, '6-what-to-spot-NO-GOOGLE-MAP', { fullPage: true });
+  for (const n of [0, 1, 2]) {
+    await cards.nth(n).scrollIntoViewIfNeeded();
+    await picture(page, `6-what-to-spot-${n + 1}`);
+  }
 });
 
 test('from a trail page you can reach its place on the map and directions to the start', async ({ page, context }) => {
