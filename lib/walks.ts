@@ -160,7 +160,7 @@ export const WALKS: Walk[] = [
     shape: 'loop',
     about: 'A loop round the Buloh tidal ponds from the Wetland Centre, past bird hides. Best from August to April, when the shorebirds are here.',
     tips: ['Bring binoculars if you have them, and keep your voice low near the hides.'],
-    way: { via: ['Wetland Centre', 'Buloh Tidal Ponds', 'Aerie Tower', 'Wetland Centre'] },
+    way: { via: ['Wetland Centre', 'Buloh Tidal Ponds', 'Aerie Tower'] },
   },
 ];
 
