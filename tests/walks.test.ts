@@ -2,18 +2,22 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { buildCardClasses } from '@/lib/buildTrailData';
-import { buildRoute } from '@/lib/buildRoutes';
+import { buildRoute, networkFor } from '@/lib/buildRoutes';
 import { FAMILY_MAX_KM } from '@/lib/familyTrails';
-import { buildGraph } from '@/lib/routeGraph';
+import { buildGraph, routeNetwork } from '@/lib/routeGraph';
 import { mapRoutes, ROUTES } from '@/lib/routes';
 import { TRAIL_STARTS } from '@/lib/trailNavigation';
 import type { TrackCollection } from '@/lib/trailTracks';
 import { WALKS, walksOf, walksSummary, walkStops } from '@/lib/walks';
 import { makeTrail } from './fixtures';
 
-const graph = buildGraph(
-  JSON.parse(readFileSync(path.join(process.cwd(), 'public', 'data', 'merged-NParks-tracks.geojson'), 'utf8')) as TrackCollection,
-);
+const readData = (file: string) => JSON.parse(readFileSync(path.join(process.cwd(), 'public', 'data', file), 'utf8'));
+const tracks = readData('merged-NParks-tracks.geojson') as TrackCollection;
+const graph = buildGraph(tracks);
+const loops = readData('park-connector-loops.geojson');
+const cycling = readData('cycling-paths.geojson');
+const connectorGraph = buildGraph(routeNetwork(tracks, loops, cycling));
+const osmGraph = buildGraph(routeNetwork(tracks, loops, cycling, readData('osm-park-paths.geojson')));
 
 describe('walks', () => {
   it.each(WALKS.map(w => [w.name, w] as const))('%s fits its level, trail and route', (_, walk) => {
@@ -32,7 +36,7 @@ describe('walks', () => {
     const route = ROUTES.find(r => r.id === id);
     expect(route?.trail).toBe(walk.trail);
     expect(route?.shape).toBe(walk.shape);
-    const ratio = buildRoute(graph, route!).km / walk.km;
+    const ratio = buildRoute(networkFor(route!, graph, connectorGraph, osmGraph), route!).km / walk.km;
     expect(ratio).toBeGreaterThan(0.7);
     expect(ratio).toBeLessThan(1.3);
   });

@@ -534,11 +534,28 @@ export const ROUTES: RouteDefinition[] = [
     // The wheelchair-accessible Coastal Trail on the NParks park map, traced
     // on OpenStreetMap's paths. It passes the turn to Eagle Point but doesn't
     // take it: that boardwalk is closed to 28 Feb 2027 (NParks notice).
+    reference: { km: 1.3, source: 'NParks, Sungei Buloh nature walks page, Coastal Trail (read 28 Dec 2026)' },
     stops: [
       { name: 'Visitor Centre', at: [103.7357, 1.4398] },
       { at: [103.7368, 1.4418] },
       { at: [103.7345, 1.4446] },
       { name: 'Wetland Centre', at: [103.73, 1.4459] },
+    ],
+  },
+  {
+    id: 'coney-island-beaches',
+    trail: 'Coney Island Park',
+    name: 'West entrance to the beach path',
+    shape: 'out-and-back',
+    network: 'osm',
+    // Only the first few hundred metres of the main track from the west
+    // entrance, well short of the section closed to 31 Mar 2027 (NParks'
+    // 14 Dec 2026 notice), then the path along the northern beaches.
+    stops: [
+      { name: 'West entrance', at: [103.9152, 1.4163] },
+      { at: [103.9163, 1.4145] },
+      { at: [103.9172, 1.4153] },
+      { name: 'Beach path', at: [103.919, 1.4139] },
     ],
   },
 ];
