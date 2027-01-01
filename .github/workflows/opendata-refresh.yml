@@ -31,9 +31,9 @@ jobs:
       DATA_GOV_SG_API_KEY: ${{ secrets.DATA_GOV_SG_API_KEY }}
       DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -50,7 +50,7 @@ jobs:
       # inspected without rerunning the download.
       - name: Keep the rebuilt files
         if: always() && (steps.check.outputs.changed == 'true' || inputs.force)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: opendata-build
           path: |
@@ -68,7 +68,7 @@ jobs:
 
       - name: Open or update the pull request
         if: steps.check.outputs.changed == 'true' || inputs.force
-        uses: peter-evans/create-pull-request@v7
+        uses: peter-evans/create-pull-request@v8
         with:
           branch: opendata/refresh
           delete-branch: true

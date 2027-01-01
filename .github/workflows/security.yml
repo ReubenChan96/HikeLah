@@ -26,8 +26,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
       # Reads package-lock.json only; fails on high or critical advisories.
@@ -41,7 +41,7 @@ jobs:
       contents: read
       security-events: write # results appear under Security > Code scanning
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: github/codeql-action/init@v4
         with:
           languages: javascript-typescript, actions
@@ -55,7 +55,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # Passive scan: it browses the site and inspects responses; it sends no attacks.
       # Pinned to the v0.15.0 commit: third-party actions run with this repo's token,
       # so a moved tag could run different code.
